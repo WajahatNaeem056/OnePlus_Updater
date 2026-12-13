@@ -925,8 +925,8 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
 internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, selected: Int?, dl: DlState, onDownload: (OtaPackage) -> Unit) {
     val ctx = LocalContext.current
     val shown = builds.filter { it.android == selected }
-    // The newest build starts opened.
-    var open by remember(selected) { mutableStateOf(shown.firstOrNull()?.version) }
+    // All builds start closed; only a build that is downloading starts opened, so its progress stays visible.
+    var open by remember(selected) { mutableStateOf(shown.firstOrNull { dl.isFor(it.toPackage()) }?.version) }
     val cs = MaterialTheme.colorScheme
     // ARB of every listed build, one after another (each one range-reads its OTA, so not all at once).
     LaunchedEffect(shown.map { it.version }) { shown.forEach { vm.checkArbAwait(it.toPackage()) } }
@@ -936,7 +936,6 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
             val pkg = r.toPackage()
             val isOpen = open == r.version
             val busy = dl.isFor(pkg)
-            if (i == 1) SectionLabel("Older builds")
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
                 Row(Modifier.fillMaxWidth().clickable { open = if (isOpen) null else r.version }
                     .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically,
@@ -974,6 +973,8 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                     }
                 }
             }
+            // Heading under the opened build: everything below it is older.
+            if (isOpen && i < shown.lastIndex) SectionLabel("Older builds")
         }
     }
 }
