@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -659,14 +660,6 @@ internal fun ChangelogBody(text: String) {
     }
 }
 
-/** Makes a child [by] wider on each side than the space its parent gives it. */
-private fun Modifier.wider(by: Dp): Modifier = layout { m, c ->
-    val px = by.roundToPx()
-    val w = c.maxWidth + 2 * px
-    val p = m.measure(c.copy(minWidth = w, maxWidth = w))
-    layout(c.maxWidth, p.height) { p.place(-px, 0) }
-}
-
 /** Card with a title row + chevron; the body shows only when opened. */
 @Composable
 private fun FoldCard(title: String, content: @Composable () -> Unit) {
@@ -722,10 +715,34 @@ private fun TranslatableChangelog(text: String) {
     }
 }
 
-/** Official changelog of a build: the page is loaded the first time the card is opened. */
+/** "Changelog  View" row; the text opens in a scrollable popup with a fixed title and close button. */
+@Composable
+private fun ChangelogRow(content: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerHighest)
+        .clickable { open = true }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Changelog", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Text("View", style = MaterialTheme.typography.labelLarge, color = cs.secondary)
+    }
+    if (open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }) {
+        val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.78f).dp
+        Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().heightIn(max = maxH)) {
+            Column(Modifier.padding(vertical = 12.dp)) {
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Changelog", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { open = false }) { Text("✕", style = MaterialTheme.typography.titleLarge, color = cs.onSurface) }
+                }
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) { content() }
+            }
+        }
+    }
+}
+
+/** Official changelog of a build: the page is loaded when the popup is opened. */
 @Composable
 private fun OfficialChangelog(url: String) {
-    FoldCard("Changelog") {
+    ChangelogRow {
         val page by produceState<Result<String>?>(null, url) { value = ChangelogPage.load(url) }
         val res = page
         when {
@@ -740,7 +757,7 @@ private fun OfficialChangelog(url: String) {
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 ) { Text("Copy page link", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface) }
             }
-            else -> Text("Couldn't load the changelog. Check the connection and open this card again.", color = MaterialTheme.colorScheme.error)
+            else -> Text("Couldn't load the changelog. Check the connection and open it again.", color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -812,7 +829,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = cardColors) {
                         Column(Modifier.padding(18.dp)) {
                             Text(r.pkg.version, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            FlowRow(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            if (dl.isFor(r.pkg)) Spacer(Modifier.height(14.dp)) else FlowRow(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Chip(fmt(r.pkg.sizeBytes))
                                 Chip(when (r.pkg.source) {
@@ -837,7 +854,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                     }
                     // Official changelog page is read and shown here; the backup server text is the fallback.
                     val clUrl = r.pkg.changelogUrl
-                    if (clUrl != null) OfficialChangelog(clUrl) else r.pkg.changelog?.let { cl -> FoldCard("Changelog") { TranslatableChangelog(cl) } }
+                    if (clUrl != null) OfficialChangelog(clUrl) else r.pkg.changelog?.let { cl -> ChangelogRow { TranslatableChangelog(cl) } }
                     if (r.notes.isNotEmpty()) FoldCard("Source log") {
                         Text(r.notes.joinToString("\n") { "• $it" }, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -908,43 +925,52 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
 internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, selected: Int?, dl: DlState, onDownload: (OtaPackage) -> Unit) {
     val ctx = LocalContext.current
     val shown = builds.filter { it.android == selected }
-    var open by remember(selected) { mutableStateOf<String?>(null) }
+    // The newest build starts opened.
+    var open by remember(selected) { mutableStateOf(shown.firstOrNull()?.version) }
     val cs = MaterialTheme.colorScheme
     // ARB of every listed build, one after another (each one range-reads its OTA, so not all at once).
     LaunchedEffect(shown.map { it.version }) { shown.forEach { vm.checkArbAwait(it.toPackage()) } }
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
-        Column(Modifier.padding(vertical = 8.dp)) {
-            if (shown.isEmpty()) Text("No Android $selected builds listed for this device", color = cs.onSurfaceVariant, modifier = Modifier.padding(18.dp))
-            shown.forEachIndexed { i, r ->
-                val pkg = r.toPackage()
-                val isOpen = open == r.version
-                if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = cs.outlineVariant.copy(alpha = 0.4f))
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (shown.isEmpty()) Text("No Android $selected builds listed for this device", color = cs.onSurfaceVariant, modifier = Modifier.padding(18.dp))
+        shown.forEachIndexed { i, r ->
+            val pkg = r.toPackage()
+            val isOpen = open == r.version
+            val busy = dl.isFor(pkg)
+            if (i == 1) SectionLabel("Older builds")
+            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
                 Row(Modifier.fillMaxWidth().clickable { open = if (isOpen) null else r.version }
-                    .padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(r.version, fontFamily = FontFamily.Monospace, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                    Icon(if (isOpen) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
+                    .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(r.version, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        if (!isOpen) r.securityPatch?.let {
+                            Text("Patch $it", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                        }
+                    }
+                    Box(Modifier.size(32.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                        Icon(if (isOpen) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.secondary)
+                    }
                 }
                 if (isOpen) {
                     Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (r.sizeBytes > 0 && !dl.isFor(pkg)) Chip(fmt(r.sizeBytes))
-                            r.securityPatch?.let { Chip("Patch $it") }
-                            vm.arbText[r.version]?.let { Chip(it) }
-                        }
-                        if (dl.isFor(pkg)) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, dl) }
-                        } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { onDownload(pkg) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) {
-                                Icon(AppIcons.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-                                Text("Download")
+                        if (busy) DownloadBody(vm, dl) else {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (r.sizeBytes > 0) Chip(fmt(r.sizeBytes))
+                                r.securityPatch?.let { Chip("Patch $it") }
+                                vm.arbText[r.version]?.let { Chip(it) }
                             }
-                            FilledTonalButton(onClick = { vm.copyOldLink(r.url) { LinkTools.copy(ctx, "Link", it) } }, shape = RoundedCornerShape(24.dp), modifier = Modifier.height(48.dp)) {
-                                Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                                Text("Copy")
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { onDownload(pkg) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) {
+                                    Icon(AppIcons.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                                    Text("Download")
+                                }
+                                OutlinedButton(onClick = { vm.copyOldLink(r.url) { LinkTools.copy(ctx, "Link", it) } }, shape = RoundedCornerShape(24.dp), modifier = Modifier.height(48.dp)) {
+                                    Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
+                                    Text("Copy")
+                                }
                             }
                         }
-                        r.changelogUrl?.let { Box(Modifier.wider(12.dp)) { OfficialChangelog(it) } }
+                        r.changelogUrl?.let { OfficialChangelog(it) }
                     }
                 }
             }
@@ -981,18 +1007,17 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     val cs = MaterialTheme.colorScheme
                     val pct = if (s.total > 0) (s.done * 100.0 / s.total).coerceIn(0.0, 100.0) else -1.0
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                        Text(if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else "Downloading…",
-                            style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
+                        Text(if (s.done <= 0) "Starting download…" else if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else "Downloading…",
+                            style = if (s.done <= 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
                         etaText(s.done, s.total, s.bps)?.let {
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                         }
                     }
                     Progress(s.done, s.total)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${fmt(s.done)} of ${fmt(s.total)}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                        Text("${if (s.done <= 0) "0 MB" else fmt(s.done)} of ${fmt(s.total)}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         Text(if (s.bps > 0) "%.1f MB/s".format(s.bps / 1048576.0) else "…", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     }
-                    Text("Saves to Downloads/OnePlus Updater", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1)
                     s.note?.let { Text(it, color = cs.tertiary) }
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         FilledTonalButton(onClick = vm::pause, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) { Text("Pause") }
@@ -1009,7 +1034,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     }
                     Progress(s.done, s.total, color = cs.tertiary)
                     Text("${fmt(s.done)} of ${fmt(s.total)} saved · ${s.reason}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                    Text("Saves to Downloads/OnePlus Updater", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant, maxLines = 1)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = vm::resume, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) { Text("Resume") }
                         TextButton(onClick = vm::cancel, modifier = Modifier.height(48.dp)) { Text("Cancel", color = cs.error) }
@@ -1082,7 +1106,7 @@ internal fun etaText(done: Long, total: Long, bps: Long): String? {
 private fun Progress(done: Long, total: Long, color: Color = MaterialTheme.colorScheme.primary) {
     val m = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp))
     if (total > 0) LinearProgressIndicator(progress = { (done.toFloat() / total).coerceIn(0f, 1f) }, modifier = m,
-        color = color, gapSize = 0.dp, drawStopIndicator = {})
+        color = color, trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp, drawStopIndicator = {})
     else LinearProgressIndicator(m, color = color)
 }
 
