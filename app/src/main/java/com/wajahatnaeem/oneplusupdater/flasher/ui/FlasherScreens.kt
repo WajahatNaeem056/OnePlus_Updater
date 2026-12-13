@@ -96,7 +96,7 @@ fun FlasherPage(vm: MainViewModel, nav: FlasherNav, page: Int, onPage: (Int) -> 
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 180.dp),
+                    .padding(top = 8.dp, bottom = 180.dp),
             ) {
                 LargeTitle(stringResource(R.string.flasher_app_name))
                 SegmentedRow(
@@ -182,7 +182,7 @@ fun FlasherOverlays(vm: MainViewModel, nav: FlasherNav, visible: Boolean, dark: 
 
 @Composable
 private fun LargeTitle(text: String) {
-    Text(text, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 14.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+    Text(text, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 14.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
@@ -313,7 +313,7 @@ private fun M3Card(modifier: Modifier = Modifier, content: @Composable ColumnSco
 }
 
 @Composable
-private fun M3Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f))
+private fun M3Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
 @Composable
 private fun M3Row(
@@ -514,6 +514,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 LinearProgressIndicator(
                     progress = { (1 - freeGb / totalGb).toFloat().coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(4.dp).clip(RoundedCornerShape(2.dp)),
+                    trackColor = cs.outline,
                 )
             }
         }
@@ -525,11 +526,11 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
 
     M3Header(stringResource(R.string.diagnostics_header))
     M3Card {
-        M3Row(stringResource(R.string.probe_btn), onClick = { scope.launch { probes = NativeTools.probe(ctx) } })
+        M3Row(stringResource(R.string.probe_btn), icon = FlasherIcons.Build, onClick = { scope.launch { probes = NativeTools.probe(ctx) } })
         probes?.forEach { r ->
             M3Divider()
             M3Row(
-                r.name, supporting = if (r.ok) null else r.detail,
+                r.name, supporting = if (r.ok) null else r.detail, icon = if (r.ok) FlasherIcons.Check else FlasherIcons.Close,
                 titleColor = if (r.ok) cs.onSurface else cs.error,
                 trailing = if (r.ok) ({ Text(stringResource(R.string.probe_running), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }) else null,
             )

@@ -67,6 +67,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -131,7 +132,7 @@ fun UpdateTab(vm: OtaViewModel) {
     val start = rememberStarter(vm)
     LaunchedEffect(Unit) { vm.loadOldBuilds() }
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(Modifier.padding(top = 8.dp, start = 4.dp)) {
                 Text("OnePlus Updater", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
@@ -140,7 +141,7 @@ fun UpdateTab(vm: OtaViewModel) {
         }
         run {
             item {
-                Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(22.dp),
+                Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(30.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(vm.device.marketName.ifBlank { vm.device.model }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
@@ -150,9 +151,9 @@ fun UpdateTab(vm: OtaViewModel) {
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             DeviceInfoRow(AppIcons.Android, "Android version", "Android ${Build.VERSION.RELEASE}", mono = false)
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                             DeviceInfoRow(AppIcons.Ring, "OS version", vm.device.fullOsVersion.ifBlank { vm.device.displayVersion }.ifBlank { "unknown" })
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                             DeviceInfoRow(AppIcons.Ring, "OTA version", vm.device.otaVersion.ifBlank { "unknown" })
                         }
                     }
@@ -218,7 +219,7 @@ fun OtherTab(vm: OtaViewModel) {
     // The phone's own back gesture / button returns to the list too.
     BackHandler(enabled = sel != null) { vm.select(null) }
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), state = listState, contentPadding = PaddingValues(bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), state = listState, contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.padding(top = 8.dp, start = 4.dp, bottom = if (sel == null) 2.dp else 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (sel != null) {
@@ -334,7 +335,7 @@ private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, min
 // =================================================================================================
 @Composable
 fun SettingsTab(vm: OtaViewModel) {
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -431,7 +432,7 @@ private fun SettingsCard(content: @Composable () -> Unit) {
 
 @Composable
 private fun SettingsDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outline)
 }
 
 /** Icon, title + subtitle and a switch; the whole row toggles. Dimmed when the group is off. */
@@ -447,7 +448,9 @@ private fun SettingsSwitchRow(icon: ImageVector, title: String, sub: String, che
             Text(title, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        val cs = MaterialTheme.colorScheme
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled,
+            colors = SwitchDefaults.colors(uncheckedThumbColor = cs.onSurfaceVariant, uncheckedBorderColor = cs.onSurfaceVariant, uncheckedTrackColor = cs.surfaceContainerHighest))
     }
 }
 
@@ -463,7 +466,7 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { open = true }
-        .padding(horizontal = 16.dp, vertical = 14.dp).alpha(if (enabled) 1f else 0.45f),
+        .padding(horizontal = 16.dp, vertical = 14.dp).alpha(if (enabled) 1f else 0.6f),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Icon(AppIcons.Schedule, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -543,7 +546,7 @@ private fun AppLogo(size: androidx.compose.ui.unit.Dp) {
 
 @Composable
 internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boolean, onClick: () -> Unit) {
-    if (divider) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    if (divider) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outline)
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -687,7 +690,7 @@ private fun FoldCard(title: String, content: @Composable () -> Unit) {
             Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(24.dp), tint = if (open) cs.secondary else cs.onSurfaceVariant)
         }
         if (open) {
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outlineVariant.copy(alpha = 0.4f))
+            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outline)
             Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 18.dp)) { content() }
         }
     }
