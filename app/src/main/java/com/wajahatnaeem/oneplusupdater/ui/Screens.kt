@@ -142,15 +142,19 @@ fun UpdateTab(vm: OtaViewModel) {
             item {
                 Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(vm.device.marketName.ifBlank { vm.device.model }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Chip(vm.device.model)
                             if (vm.device.otaSupport.supported) Chip("Region ${regionName(vm.device.regionId)}")
                         }
-                        DeviceInfoRow(AppIcons.Android, "Android version", "Android ${Build.VERSION.RELEASE}", mono = false)
-                        DeviceInfoRow(AppIcons.Ring, "OS version", vm.device.fullOsVersion.ifBlank { vm.device.displayVersion }.ifBlank { "unknown" })
-                        DeviceInfoRow(AppIcons.Ring, "OTA version", vm.device.otaVersion.ifBlank { "unknown" })
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            DeviceInfoRow(AppIcons.Android, "Android version", "Android ${Build.VERSION.RELEASE}", mono = false)
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f))
+                            DeviceInfoRow(AppIcons.Ring, "OS version", vm.device.fullOsVersion.ifBlank { vm.device.displayVersion }.ifBlank { "unknown" })
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f))
+                            DeviceInfoRow(AppIcons.Ring, "OTA version", vm.device.otaVersion.ifBlank { "unknown" })
+                        }
                     }
                 }
             }
@@ -165,13 +169,23 @@ fun UpdateTab(vm: OtaViewModel) {
             return@LazyColumn
         }
 
-        if (vm.oldBuilds.isNotEmpty()) item { AndroidChips(vm.oldBuilds, vm.androidFilter, vm::pickAndroid) }
         item {
-            Button(onClick = vm::checkUpdate, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp),
-                enabled = vm.check != CheckUi.Loading) {
-                Icon(AppIcons.Refresh, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-                Text(if (vm.check == CheckUi.Loading) "Checking across update servers…" else if (vm.check is CheckUi.Result) "Check again" else "Check for update")
+            val checkButton: @Composable () -> Unit = {
+                Button(onClick = vm::checkUpdate, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp),
+                    enabled = vm.check != CheckUi.Loading) {
+                    Icon(AppIcons.Refresh, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                    Text(if (vm.check == CheckUi.Loading) "Checking across update servers…" else if (vm.check is CheckUi.Result) "Check again" else "Check for update")
+                }
             }
+            if (vm.oldBuilds.isNotEmpty()) {
+                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Column(Modifier.padding(8.dp)) {
+                        AndroidChips(vm.oldBuilds, vm.androidFilter, vm::pickAndroid, inCard = true)
+                        checkButton()
+                    }
+                }
+            } else checkButton()
         }
         if (vm.androidFilter == null) {
             item { CheckCard(vm, vm.check, false, vm.checkedAt, isCn = vm.updateSpec.regionId == 1, current = vm.device, dl = dl) { start(it, vm.updateSpec) } }
@@ -878,43 +892,62 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
 
 /** Latest = the normal newest-update check; picking an Android version lists older builds of it. */
 @Composable
-internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (Int?) -> Unit) {
+internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (Int?) -> Unit, inCard: Boolean = false) {
     val versions = builds.mapNotNull { it.android }.distinct().sortedDescending()
     if (versions.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     fun label(v: Int?) = if (v == null) "Latest" else "Android $v"
-    Surface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Update version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            // The menu is anchored here so it opens under the value on the right.
-            Box {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(label(selected), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.secondary)
-                    Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.secondary)
-                }
-                val cs = MaterialTheme.colorScheme
-                DropdownMenu(
-                    expanded = open, onDismissRequest = { open = false },
-                    modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
-                    shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 12.dp,
-                ) {
-                    (listOf<Int?>(null) + versions).forEach { v ->
-                        val on = v == selected
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(if (on) cs.secondaryContainer else Color.Transparent)
-                            .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(v) }
-                            .heightIn(min = 38.dp).padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text(label(v), style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (on) cs.onSecondaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
-                            if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.secondary)
-                        }
+    val cs = MaterialTheme.colorScheme
+    val picker: @Composable () -> Unit = {
+        // The menu is anchored here so it opens under the value on the right.
+        Box {
+            if (inCard) {
+                Surface(onClick = { open = true }, shape = RoundedCornerShape(22.dp), color = cs.surfaceContainerHighest) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, color = cs.secondary)
+                        Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.secondary)
                     }
                 }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(label(selected), style = MaterialTheme.typography.bodyLarge, color = cs.secondary)
+                    Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.secondary)
+                }
+            }
+            DropdownMenu(
+                expanded = open, onDismissRequest = { open = false },
+                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
+                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHighest,
+                border = BorderStroke(1.dp, cs.outline), shadowElevation = 12.dp,
+            ) {
+                (listOf<Int?>(null) + versions).forEach { v ->
+                    val on = v == selected
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (on) cs.primaryContainer else Color.Transparent)
+                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(v) }
+                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(label(v), style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (on) cs.onPrimaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
+                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.onPrimaryContainer)
+                    }
+                }
+            }
+        }
+    }
+    if (inCard) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Update version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            picker()
+        }
+    } else {
+        Surface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+            color = cs.surfaceContainer) {
+            Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Update version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                picker()
             }
         }
     }

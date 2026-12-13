@@ -262,7 +262,7 @@ private fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
 private fun RowScope.BarItem(index: Int, selected: Int, icon: ImageVector, label: String, onSelect: (Int) -> Unit) {
     val on = index == selected
     // All five items share the bar width (selected one gets more), so none is pushed off the edge.
-    val w by animateFloatAsState(if (on) 2.4f else 1f, tween(280, easing = FastOutSlowInEasing), label = "w")
+    val w by animateFloatAsState(if (on) 2.9f else 1f, tween(280, easing = FastOutSlowInEasing), label = "w")
     val bg by animateColorAsState(
         if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
         tween(280, easing = FastOutSlowInEasing), label = "bg",
