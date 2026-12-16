@@ -85,8 +85,8 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun setTheme(mode: Int) { themeMode = mode; prefs.edit().putInt("theme", mode).apply() }
 
-    /** false = MD3 (default), true = GLASMIO. Independent of the light/dark theme. */
-    var glass by mutableStateOf(prefs.getBoolean("glass", false))
+    /** false = MD3, true = GLASMIO (default). Independent of the light/dark theme. */
+    var glass by mutableStateOf(prefs.getBoolean("glass", true))
         private set
     fun changeGlass(on: Boolean) { glass = on; prefs.edit().putBoolean("glass", on).apply() }
 

@@ -303,7 +303,7 @@ private fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
         Surface(Modifier.fillMaxWidth(0.9f), shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, tonalElevation = 3.dp, shadowElevation = 6.dp) {
             Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                BarItem(0, selected, AppIcons.NavPhone, "My phone", onSelect)
+                BarItem(0, selected, AppIcons.NavHome, "Home", onSelect)
                 BarItem(1, selected, AppIcons.Devices, "Devices", onSelect)
                 BarItem(2, selected, AppIcons.NavExtract, "Extract", onSelect)
                 BarItem(3, selected, FlasherIcons.Build, "Flasher", onSelect)
