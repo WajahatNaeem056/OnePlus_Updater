@@ -746,7 +746,7 @@ private fun TranslatableChangelog(text: String) {
 private fun ChangelogRow(content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerHighest)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
         .clickable { open = true }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Changelog", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         Text("View", style = MaterialTheme.typography.labelLarge, color = cs.secondary)

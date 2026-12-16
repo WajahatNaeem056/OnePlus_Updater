@@ -2,6 +2,7 @@
 
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.isGlassLight
 import com.wajahatnaeem.oneplusupdater.ui.appTextButtonColors
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -254,14 +255,15 @@ private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
 private fun SegmentedRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     // Same pill shape as the original Flasher Builder, coloured from the app's Material 3 theme.
     val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(99.dp)).background(cs.surfaceContainerHigh).padding(3.dp)) {
+    val light = isGlassLight()
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(99.dp)).background(if (light) Color(0xFFE4E4E9) else cs.surfaceContainerHigh).padding(3.dp)) {
         options.forEach { (label, value) ->
             val on = value == selected
             Box(
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(99.dp))
-                    .background(if (on) cs.secondaryContainer else Color.Transparent)
+                    .background(if (!on) Color.Transparent else if (light) Color.White else cs.secondaryContainer)
                     .clickable { onSelect(value) }
                     .padding(vertical = 7.dp),
                 contentAlignment = Alignment.Center,
@@ -357,6 +359,8 @@ private fun M3LinkField(label: String, value: String, onValue: (String) -> Unit)
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
+        colors = if (isGlassLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
+            else OutlinedTextFieldDefaults.colors(),
     )
 }
 
