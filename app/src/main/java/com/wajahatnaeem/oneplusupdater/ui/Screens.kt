@@ -67,7 +67,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -141,7 +140,7 @@ fun UpdateTab(vm: OtaViewModel) {
         }
         run {
             item {
-                Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(30.dp),
+                Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = cardShape(30.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(vm.device.marketName.ifBlank { vm.device.model }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
@@ -163,7 +162,7 @@ fun UpdateTab(vm: OtaViewModel) {
 
         if (!vm.device.otaSupport.supported) {
             item {
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Text(vm.device.otaSupport.message, Modifier.padding(16.dp))
                 }
             }
@@ -173,13 +172,14 @@ fun UpdateTab(vm: OtaViewModel) {
         item {
             val checkButton: @Composable () -> Unit = {
                 Button(onClick = vm::checkUpdate, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp),
+                    colors = appButtonColors(),
                     enabled = vm.check != CheckUi.Loading) {
                     Icon(AppIcons.Refresh, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                     Text(if (vm.check == CheckUi.Loading) "Checking across update servers…" else if (vm.check is CheckUi.Result) "Check again" else "Check for update")
                 }
             }
             if (vm.oldBuilds.isNotEmpty()) {
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp),
+                Card(Modifier.fillMaxWidth(), shape = cardShape(30.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(8.dp)) {
                         AndroidChips(vm.oldBuilds, vm.androidFilter, vm::pickAndroid, inCard = true)
@@ -249,7 +249,7 @@ fun OtherTab(vm: OtaViewModel) {
             if (vm.catalogLoading) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() } }
             vm.catalogError?.let { e ->
                 item {
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(e, color = MaterialTheme.colorScheme.error)
                             OutlinedButton(onClick = vm::reloadCatalog) { Text("Retry") }
@@ -276,7 +276,7 @@ fun OtherTab(vm: OtaViewModel) {
             if (!vm.catalogLoading && vm.catalogError == null && rows.isEmpty()) item { Text("No devices found") }
         } else {
             item {
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         vm.variant?.let { v ->
                             Text("${sel.name} (${v.code})", style = MaterialTheme.typography.titleMedium)
@@ -287,7 +287,7 @@ fun OtherTab(vm: OtaViewModel) {
             }
             if (vm.otherOld.isNotEmpty()) item { AndroidChips(vm.otherOld, vm.otherAndroid, vm::pickOtherAndroid) }
             item {
-                Button(onClick = vm::checkOther, modifier = Modifier.fillMaxWidth(), enabled = vm.otherCheck != CheckUi.Loading) {
+                Button(onClick = vm::checkOther, modifier = Modifier.fillMaxWidth(), colors = appButtonColors(), enabled = vm.otherCheck != CheckUi.Loading) {
                     Text(if (vm.otherCheck == CheckUi.Loading) "Checking across update servers…" else "Find latest full OTA")
                 }
             }
@@ -315,7 +315,7 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, mine: Boolean) {
     val titleColor = Color.Unspecified
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+    Row(Modifier.fillMaxWidth().clip(cardShape(18.dp))
         .background(MaterialTheme.colorScheme.surfaceContainer)
         .clickable { if (TapGuard.allowed()) vm.pick(d, v) }.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -346,6 +346,17 @@ fun SettingsTab(vm: OtaViewModel) {
                         ThemeOption("Dark", vm.themeMode == 2) { vm.setTheme(2) }
                         ThemeOption("Auto", vm.themeMode == 0) { vm.setTheme(0) }
                         ThemeOption("Light", vm.themeMode == 1) { vm.setTheme(1) }
+                    }
+                }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsHeader("Style")
+                Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        ThemeOption("MD3", !vm.glass) { vm.changeGlass(false) }
+                        ThemeOption("Glasmio", vm.glass) { vm.changeGlass(true) }
                     }
                 }
             }
@@ -448,9 +459,7 @@ private fun SettingsSwitchRow(icon: ImageVector, title: String, sub: String, che
             Text(title, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        val cs = MaterialTheme.colorScheme
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled,
-            colors = SwitchDefaults.colors(uncheckedThumbColor = cs.onSurfaceVariant, uncheckedBorderColor = cs.onSurfaceVariant, uncheckedTrackColor = cs.surfaceContainerHighest))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = appSwitchColors())
     }
 }
 
@@ -880,7 +889,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
             }
             is CheckResult.NoPackage, is CheckResult.Failed -> {
                 val notes = if (r is CheckResult.NoPackage) r.notes else (r as CheckResult.Failed).notes
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(if (r is CheckResult.NoPackage) "No full package found" else "All sources failed",
                             style = MaterialTheme.typography.titleMedium)
@@ -972,7 +981,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
             val pkg = r.toPackage()
             val isOpen = open == r.version
             val busy = dl.isFor(pkg)
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
+            Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
                 Row(Modifier.fillMaxWidth().clickable { open = if (isOpen) null else r.version }
                     .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1018,7 +1027,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
 @Composable
 internal fun DownloadCard(vm: OtaViewModel, s: DlState) {
     if (s is DlState.Idle) return
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, s) }
     }
 }

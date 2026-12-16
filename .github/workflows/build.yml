@@ -34,7 +34,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.13"
+          gradle-version: "9.8.1"
+          cache-disabled: true
 
       - name: Validate device list
         run: python3 tools/validate_catalog.py

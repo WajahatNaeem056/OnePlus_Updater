@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -62,6 +65,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.rememberPagerState
+import kotlinx.coroutines.flow.filterNotNull
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.SideEffect
@@ -126,10 +136,11 @@ class MainActivity : ComponentActivity() {
                 c.isAppearanceLightStatusBars = !dark
                 c.isAppearanceLightNavigationBars = !dark
             }
-            val scheme = appColorScheme(dark, vm.themeMode == 3)
+            val scheme = if (vm.glass) glassColorScheme(dark) else appColorScheme(dark, vm.themeMode == 3)
             MaterialTheme(
                 colorScheme = scheme,
             ) {
+              CompositionLocalProvider(LocalGlass provides vm.glass) {
                 Surface(Modifier.fillMaxSize()) { Root(vm) }
                 if (showBgPrompt) AlertDialog(
                     onDismissRequest = { closeBgPrompt(false) },
@@ -143,6 +154,7 @@ class MainActivity : ComponentActivity() {
                     confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text("Allow") } },
                     dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text("Not now") } },
                 )
+              }
             }
         }
     }
@@ -165,8 +177,41 @@ private fun Root(vm: OtaViewModel) {
     val flasherNav = rememberFlasherNav()
     val flasherDark: Boolean? = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> null }
     // The bar floats over the content (no hard clip line); lists keep bottom padding so the last item scrolls above it.
+    val backdrop = rememberBackdrop()
+    // GLASMIO: the pages are recorded into this layer and the liquid glass bar bends and blurs it.
+    val liquid = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surface)
+    val glassItems = remember {
+        listOf(
+            AppIcons.NavHome to "Home",
+            AppIcons.Devices to "Devices",
+            AppIcons.NavExtract to "Extract",
+            FlasherIcons.Build to "Flasher",
+            AppIcons.Settings to "Settings",
+        )
+    }
+    val barIndex = if (tab <= 2) tab else if (tab <= 4) 3 else 4
+    val openBar: (Int) -> Unit = { tab = when (it) { 3 -> if (tab == 4) 4 else 3; 4 -> 5; else -> it } }
+    // Glass style: pages sit in a pager that follows the finger, and the bar's pill follows the pager.
+    fun barOf(t: Int) = if (t <= 2) t else if (t <= 4) 3 else 4
+    val pager = key(vm.glass) { rememberPagerState(initialPage = barIndex) { 5 } }
+    var jumping by remember(pager) { mutableStateOf(false) }   // a tab tap is scrolling the pager
+    if (vm.glass) {
+        LaunchedEffect(pager, barIndex) {
+            if (pager.currentPage != barIndex) {
+                jumping = true
+                try { pager.animateScrollToPage(barIndex, animationSpec = PagerNavSpring) } finally { jumping = false }
+            }
+        }
+        LaunchedEffect(pager) {
+            snapshotFlow { if (jumping) null else pager.currentPage }.filterNotNull().collect { p ->
+                if (p != barOf(tab)) tab = if (p == 4) 5 else p
+            }
+        }
+        LaunchedEffect(pager.isScrollInProgress) { TapGuard.block(250) }
+    }
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.statusBarsPadding().fillMaxSize().pointerInput(Unit) {
+        Box(Modifier.statusBarsPadding().fillMaxSize().then(if (vm.glass) Modifier.layerBackdrop(liquid) else Modifier).pointerInput(vm.glass) {
+            if (vm.glass) return@pointerInput   // the pager handles swipes itself
             val trigger = 48.dp.toPx()
             val flingV = 500.dp.toPx()
             val slop = viewConfiguration.touchSlop
@@ -197,8 +242,18 @@ private fun Root(vm: OtaViewModel) {
                 }
             }
         }) {
-            // Slides in the direction of travel, so swiping and tapping feel the same.
-            AnimatedContent(
+            if (vm.glass) HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 4,
+                flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = PagerNavSpring)) { p ->
+                when (p) {
+                    0 -> UpdateTab(vm)
+                    1 -> OtherTab(vm)
+                    2 -> ExtractTab()
+                    3 -> FlasherPage(flasherVm, flasherNav, if (tab == 4) 1 else 0, { tab = 3 + it }, flasherDark)
+                    else -> SettingsTab(vm)
+                }
+            }
+            // Classic: slides in the direction of travel, so swiping and tapping feel the same.
+            else AnimatedContent(
                 targetState = tab,
                 transitionSpec = {
                     val dir = if (targetState > initialState) 1 else -1
@@ -217,7 +272,7 @@ private fun Root(vm: OtaViewModel) {
             }
         }
         Box(Modifier.align(Alignment.BottomCenter)) {
-            FloatingBar(if (tab <= 2) tab else if (tab <= 4) 3 else 4) { tab = when (it) { 3 -> if (tab == 4) 4 else 3; 4 -> 5; else -> it } }
+            if (vm.glass) GlassFloatingBar(glassItems, barIndex, liquid, openBar) else FloatingBar(barIndex, openBar)
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
         FlasherOverlays(flasherVm, flasherNav, visible = tab == 3 || tab == 4, dark = flasherDark)

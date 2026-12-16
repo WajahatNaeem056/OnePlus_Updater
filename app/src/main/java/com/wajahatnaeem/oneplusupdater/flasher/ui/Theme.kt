@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.wajahatnaeem.oneplusupdater.ui.LocalGlass
 
 /** Colour tones close to the iOS Settings app. These names are used directly instead of Material's primary/secondary. */
 data class IosPalette(
@@ -41,13 +42,17 @@ private val Dark = IosPalette(
     blue = Color(0xFFB5C7ED), onBlue = Color(0xFF062E6F), green = Color(0xFF4CDE8A), red = Color(0xFFE5484D),
 )
 
+private val GlassLight = Light.copy(bg = Color(0xFFF2F2F7), fill = Color(0xFFF2F2F7), bar = Color(0xCCF2F2F7), sep = Color(0xFFD8D8DC), blue = Color(0xFF0066CC), green = Color(0xFF30D158))
+private val GlassDark = Dark.copy(bg = Color.Black, card = Color(0xFF1C1C1E), fill = Color(0xFF2C2C2E), bar = Color(0xCC1C1C1E), seg = Color(0xFF38383A), sep = Color(0xFF38383A), blue = Color(0xFF409CFF), onBlue = Color.White, green = Color(0xFF30D158))
+
 val LocalIosPalette = staticCompositionLocalOf { Light }
 
 /** dark == null: follows the system theme. true/false: the user's in-app Dark Mode switch applies. */
 @Composable
 fun FlasherTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
     val isDark = dark ?: isSystemInDarkTheme()
-    val pal = if (isDark) Dark else Light
+    val glass = LocalGlass.current
+    val pal = if (isDark) (if (glass) GlassDark else Dark) else (if (glass) GlassLight else Light)
     val type = Typography(
         bodyLarge = TextStyle(fontSize = 17.sp, color = pal.ink),
         bodyMedium = TextStyle(fontSize = 15.sp, color = pal.ink),

@@ -127,9 +127,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
                         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
                         trailingIcon = {
                             if (evm.url.isNotEmpty()) {
-                                TextButton(onClick = { evm.url = "" }) { Text("Clear") }
+                                TextButton(colors = appTextButtonColors(), onClick = { evm.url = "" }) { Text("Clear") }
                             } else {
-                                TextButton(onClick = {
+                                TextButton(colors = appTextButtonColors(), onClick = {
                                     val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip
                                     val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
                                     if (text.isNullOrBlank()) Toast.makeText(ctx, "Clipboard is empty", Toast.LENGTH_SHORT).show()
@@ -142,7 +142,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val busy = evm.loadingSource == evm.url.trim() && evm.url.isNotBlank()
                     Button(
-                        onClick = { evm.loadFromUrl() }, enabled = evm.loadingSource == null,
+                        onClick = { evm.loadFromUrl() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
                         shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) {
                         if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
@@ -161,12 +161,12 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(evm.localName.ifBlank { "Selected zip" }, fontWeight = FontWeight.Medium, maxLines = 1,
                                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("Change") }
-                            TextButton(onClick = { evm.pickLocal(null) }) { Text("Remove") }
+                            TextButton(colors = appTextButtonColors(), onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text("Change") }
+                            TextButton(colors = appTextButtonColors(), onClick = { evm.pickLocal(null) }) { Text("Remove") }
                         }
                         val busy = evm.loadingSource == evm.localUri.toString()
                         Button(
-                            onClick = { evm.loadFromLocal() }, enabled = evm.loadingSource == null,
+                            onClick = { evm.loadFromLocal() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
                             shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
                         ) {
                             if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
@@ -305,8 +305,8 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
                 placeholder = { Text("Search partitions") }, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${selected.size} selected", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(onClick = { selected = selected + shown.map { it.name } }) { Text("Select all") }
-                TextButton(onClick = { selected = emptySet() }) { Text("Clear") }
+                TextButton(colors = appTextButtonColors(), onClick = { selected = selected + shown.map { it.name } }) { Text("Select all") }
+                TextButton(colors = appTextButtonColors(), onClick = { selected = emptySet() }) { Text("Clear") }
             }
             LazyColumn(Modifier.height(380.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(shown, key = { it.name }) { p ->

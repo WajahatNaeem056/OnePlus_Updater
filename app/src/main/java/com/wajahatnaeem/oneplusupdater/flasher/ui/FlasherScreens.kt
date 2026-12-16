@@ -2,6 +2,7 @@
 
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.appTextButtonColors
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -427,7 +428,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 Text("Device", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                 Text(form.device, style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
             }
-            TextButton(onClick = onOpenDevices) { Text("Change") }
+            TextButton(onClick = onOpenDevices, colors = appTextButtonColors()) { Text("Change") }
         }
     }
 
@@ -544,7 +545,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             } else vm.start()
         },
-        modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp),
+        modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp), colors = com.wajahatnaeem.oneplusupdater.ui.appButtonColors(),
     ) {
         Icon(FlasherIcons.Play, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.start_build))
     }
