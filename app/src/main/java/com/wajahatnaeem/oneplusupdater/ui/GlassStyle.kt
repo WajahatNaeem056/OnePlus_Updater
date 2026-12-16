@@ -124,6 +124,10 @@ internal fun appSwitchColors(): SwitchColors {
         checkedThumbColor = Color.White, checkedTrackColor = cs.primary)
 }
 
+/** Glass style in the light theme. */
+@Composable
+internal fun isGlassLight(): Boolean = LocalGlass.current && MaterialTheme.colorScheme.background.luminance() > 0.5f
+
 /** Text buttons ("Change", "Paste"...) are white (black on light) in Glass. */
 @Composable
 internal fun appTextButtonColors(): ButtonColors =

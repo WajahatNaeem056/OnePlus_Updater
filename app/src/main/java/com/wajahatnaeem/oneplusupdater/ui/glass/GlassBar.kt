@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,11 +45,14 @@ fun GlassFloatingBar(
     onSelect: (Int) -> Unit,
 ) {
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 21.dp)) {
+        val light = !isInDarkTheme()
         Surface(
             Modifier.fillMaxWidth(),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
+            // Light theme: white floating bar with a soft shadow.
+            color = if (light) Color(0xFFFCFCFD) else MaterialTheme.colorScheme.surfaceContainerHighest,
+            border = BorderStroke(1.dp, if (light) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
+            shadowElevation = if (light) 8.dp else 0.dp,
         ) {
             Row(Modifier.fillMaxWidth().height(50.dp).padding(2.5.dp), verticalAlignment = Alignment.CenterVertically) {
                 items.forEachIndexed { i, (icon, label) -> GlassBarItem(i == selected, icon, label) { onSelect(i) } }
@@ -61,7 +65,7 @@ fun GlassFloatingBar(
 private fun RowScope.GlassBarItem(on: Boolean, icon: ImageVector, label: String, onClick: () -> Unit) {
     val w by animateFloatAsState(if (on) 1.47f else 1f, tween(200), label = "w")
     val content = MaterialTheme.colorScheme.onSurface
-    val bg by animateColorAsState(if (on) content.copy(alpha = 0.12f) else Color.Transparent, tween(200), label = "bg")
+    val bg by animateColorAsState(if (on) content.copy(alpha = if (isInDarkTheme()) 0.12f else 0.075f) else Color.Transparent, tween(200), label = "bg")
     val fg = content
     val noRipple = remember { MutableInteractionSource() }
     Column(
@@ -75,6 +79,6 @@ private fun RowScope.GlassBarItem(on: Boolean, icon: ImageVector, label: String,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(20.dp))
-        Text(label, color = fg, fontSize = 10.sp, lineHeight = 13.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
+        Text(label, color = fg, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = if (on && !isInDarkTheme()) FontWeight.SemiBold else null, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
     }
 }

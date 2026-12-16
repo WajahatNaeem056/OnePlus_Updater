@@ -38,6 +38,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -68,6 +70,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.wajahatnaeem.oneplusupdater.extract.ExtractPaths
+import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherIcons
 import com.wajahatnaeem.oneplusupdater.extract.PartitionExtractorWorker
 
 // =================================================================================================
@@ -125,21 +128,26 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
                         value = evm.url, onValueChange = { evm.url = it },
                         label = { Text("Full OTA zip link") }, singleLine = true,
                         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
+                        colors = if (isGlassLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
+                            else OutlinedTextFieldDefaults.colors(),
                         trailingIcon = {
                             if (evm.url.isNotEmpty()) {
                                 TextButton(colors = appTextButtonColors(), onClick = { evm.url = "" }) { Text("Clear") }
                             } else {
-                                TextButton(colors = appTextButtonColors(), onClick = {
+                                val paste = {
                                     val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip
                                     val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
                                     if (text.isNullOrBlank()) Toast.makeText(ctx, "Clipboard is empty", Toast.LENGTH_SHORT).show()
                                     else evm.url = text
-                                }) { Text("Paste") }
+                                }
+                                if (isGlassLight()) IconButton(onClick = paste) { Icon(FlasherIcons.Paste, "Paste") }
+                                else TextButton(colors = appTextButtonColors(), onClick = paste) { Text("Paste") }
                             }
                         },
                     )
                     Text("Only the needed parts are downloaded, not the whole zip.", fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        lineHeight = 17.sp, letterSpacing = 0.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp))
                     val busy = evm.loadingSource == evm.url.trim() && evm.url.isNotBlank()
                     Button(
                         onClick = { evm.loadFromUrl() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
@@ -267,7 +275,8 @@ private fun OutputCard() {
 /** Link / local zip switch shown at the top of the source card. */
 @Composable
 private fun SourceToggle(link: Boolean, onChange: (Boolean) -> Unit) {
-    Surface(shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
+    Surface(shape = RoundedCornerShape(99.dp), color = track) {
         Row(Modifier.fillMaxWidth().padding(3.dp)) {
             SourceOption("From link", link) { onChange(true) }
             SourceOption("From local zip", !link) { onChange(false) }
@@ -280,7 +289,7 @@ private fun RowScope.SourceOption(name: String, selected: Boolean, onClick: () -
     val cs = MaterialTheme.colorScheme
     Box(
         Modifier.weight(1f).clip(RoundedCornerShape(99.dp))
-            .background(if (selected) cs.secondaryContainer else Color.Transparent)
+            .background(if (!selected) Color.Transparent else if (isGlassLight()) Color.White else cs.secondaryContainer)
             .clickable(onClick = onClick).padding(vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {

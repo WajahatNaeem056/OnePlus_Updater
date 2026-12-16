@@ -846,9 +846,14 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (us == UpdateState.UpToDate) AppIcons.CheckCircle else AppIcons.UpdateAvailable, null, Modifier.size(22.dp), tint = headColor)
                         Spacer(Modifier.width(10.dp))
-                        Text(headText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                            color = headColor, modifier = Modifier.weight(1f))
-                        if (checkedAt > 0) Text(agoLabel(checkedAt, now), style = MaterialTheme.typography.bodySmall,
+                        // Glass light: the time sits under the headline so the headline stays on one line.
+                        val stacked = isGlassLight()
+                        Column(Modifier.weight(1f)) {
+                            Text(headText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headColor)
+                            if (stacked && checkedAt > 0) Text(agoLabel(checkedAt, now), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (!stacked && checkedAt > 0) Text(agoLabel(checkedAt, now), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     // Latest package card (version, chips, download)
