@@ -37,7 +37,7 @@ Useful when you want the OTA zip for a local install, or just a `boot.img` for p
 
 | Tab | Purpose |
 |---|---|
-| My Phone | Detects your device and region, checks for the latest full OTA. Changelog, download link (copy), Download / Pause / Resume / Cancel. |
+| Home | Detects your device and region, checks for the latest full OTA. Changelog, download link (copy), Download / Pause / Resume / Cancel. |
 | Devices | Flat per-region device list with search, to fetch OTA for other OnePlus devices. |
 | Extract | Partition extraction from a link or a local zip. |
 | Flasher | Flasher Builder: Build page (package settings, storage, start build) and Log page. |
