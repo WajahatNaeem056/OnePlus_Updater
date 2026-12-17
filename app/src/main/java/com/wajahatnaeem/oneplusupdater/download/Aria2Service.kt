@@ -1,0 +1,252 @@
+package com.wajahatnaeem.oneplusupdater.download
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import android.os.PowerManager
+import android.os.Process
+import androidx.core.app.NotificationCompat
+import com.wajahatnaeem.oneplusupdater.ui.MainActivity
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.io.File
+import java.security.MessageDigest
+
+data class AriaRequest(val url: String, val name: String, val connections: Int, val minSplitMiB: Int)
+
+sealed interface AriaState {
+    data object Idle : AriaState
+    /** [detail] is aria2's own progress text, e.g. "1.2GiB/6.0GiB(20%)". */
+    data class Running(val percent: Int?, val detail: String) : AriaState
+    data class Paused(val percent: Int?, val detail: String) : AriaState
+    data class Done(val path: String) : AriaState
+    data class Failed(val message: String) : AriaState
+}
+
+object AriaCenter {
+    private val _state = MutableStateFlow<AriaState>(AriaState.Idle)
+    val state: StateFlow<AriaState> = _state
+    fun set(s: AriaState) { _state.value = s }
+
+    /** Last used form values, so a download can be continued after the app was closed. */
+    fun last(ctx: Context): AriaRequest {
+        val p = ctx.getSharedPreferences("aria2", Context.MODE_PRIVATE)
+        return AriaRequest(p.getString("url", "")!!, p.getString("name", "")!!, p.getInt("conn", 8), p.getInt("split", 8))
+    }
+
+    fun save(ctx: Context, r: AriaRequest) {
+        ctx.getSharedPreferences("aria2", Context.MODE_PRIVATE).edit()
+            .putString("url", r.url).putString("name", r.name)
+            .putInt("conn", r.connections).putInt("split", r.minSplitMiB).apply()
+    }
+}
+
+/** Runs the bundled aria2c in the foreground, so a download survives screen-off and app switching. */
+class Aria2Service : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var worker: Job? = null
+    @Volatile private var process: java.lang.Process? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel(CHANNEL, "Downloader", NotificationManager.IMPORTANCE_LOW))
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_START -> start(AriaCenter.last(this))
+            ACTION_PAUSE -> stop(delete = false)
+            ACTION_CANCEL -> stop(delete = true)
+            else -> stopSelf()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun start(req: AriaRequest) {
+        startForeground(NOTIF_ID, notification("Starting…", null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        if (worker?.isActive == true) return
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OnePlusUpdater:aria2").apply { acquire(6 * 60 * 60 * 1000L) }
+        AriaCenter.set(AriaState.Running(null, "Starting…"))
+        worker = scope.launch {
+            try {
+                download(req)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ensureActive()
+                AriaCenter.set(AriaState.Failed(e.message ?: "Download failed"))
+            }
+            finish()
+        }
+    }
+
+    private fun download(req: AriaRequest) {
+        val dir = folder(this, req).also { it.mkdirs() }
+        val cmd = mutableListOf(
+            File(applicationInfo.nativeLibraryDir, "libaria2c.so").absolutePath,
+            "--dir=${dir.absolutePath}",
+            "--continue=true",
+            "--max-connection-per-server=${req.connections}",
+            "--split=${req.connections}",
+            "--min-split-size=${req.minSplitMiB}M",
+            "--file-allocation=none",
+            "--auto-file-renaming=false",
+            "--auto-save-interval=1",
+            "--max-tries=0",
+            "--retry-wait=5",
+            "--summary-interval=1",
+            "--console-log-level=error",
+            "--enable-color=false",
+            "--show-console-readout=false",
+            "--ca-certificate=${caBundle().absolutePath}",
+            "--stop-with-process=${Process.myPid()}",
+        )
+        if (req.name.isNotBlank()) cmd += "--out=${req.name}"
+        if (req.url.contains("/downloadCheck", ignoreCase = true)) {
+            // Same headers the main downloader sends to the OnePlus link-check endpoint.
+            cmd += "--header=userId: oplus-ota|16002018"
+            cmd += "--user-agent=okhttp/3.12.12"
+        }
+        cmd += "--"
+        cmd += req.url
+
+        val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
+        process = p
+        var error = ""
+        p.inputStream.bufferedReader().forEachLine { line ->
+            val m = PROGRESS.find(line)
+            if (m != null) {
+                val percent = m.groups[2]?.value?.toIntOrNull()
+                val detail = m.groupValues[1] + m.groupValues[3]
+                if (worker?.isActive == true) {
+                    AriaCenter.set(AriaState.Running(percent, detail))
+                    notify(notification(detail, percent))
+                }
+            } else if (line.contains("[ERROR]") || line.contains("errorCode=")) {
+                error = line.substringAfter("[ERROR]").trim()
+            }
+        }
+        val code = p.waitFor()
+        if (worker?.isActive != true) return // paused or cancelled by the user
+        check(code == 0) { error.ifBlank { "Download failed (aria2 code $code)" }.take(200) }
+
+        val file = dir.listFiles()?.filter { it.isFile && !it.name.endsWith(".aria2") }?.maxByOrNull { it.length() }
+            ?: error("Downloaded file not found")
+        AriaCenter.set(AriaState.Running(100, "Saving to Downloads…"))
+        val mime = if (file.extension.equals("zip", true)) "application/zip" else "application/octet-stream"
+        val saved = DownloadStore(this).exportToDownloads(file, mime)
+        dir.deleteRecursively()
+        AriaCenter.set(AriaState.Done(saved))
+    }
+
+    /** Android has no single CA file that aria2 can read, so build one from the system certificates. */
+    private fun caBundle(): File {
+        val out = File(filesDir, "aria2-cacerts.pem")
+        val certs = listOf("/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts")
+            .map(::File).firstNotNullOfOrNull { it.listFiles()?.takeIf { f -> f.isNotEmpty() } }
+            ?: error("System certificates not found")
+        out.outputStream().use { o -> certs.forEach { c -> c.inputStream().use { it.copyTo(o) }; o.write('\n'.code) } }
+        return out
+    }
+
+    private fun stop(delete: Boolean) {
+        val job = worker
+        val last = AriaCenter.state.value
+        worker = null
+        job?.cancel()
+        process?.destroy()
+        scope.launch {
+            job?.cancelAndJoin()
+            if (worker != null) return@launch // a new download was started meanwhile
+            val req = AriaCenter.last(this@Aria2Service)
+            if (delete) {
+                folder(this@Aria2Service, req).deleteRecursively()
+                AriaCenter.set(AriaState.Idle)
+            } else if (last is AriaState.Running && AriaCenter.state.value is AriaState.Running) {
+                AriaCenter.set(AriaState.Paused(last.percent, last.detail))
+            }
+            finish()
+        }
+    }
+
+    private fun finish() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    /** Android limits how long a data-sync service may run. */
+    override fun onTimeout(startId: Int, fgsType: Int) = stop(delete = false)
+
+    override fun onDestroy() {
+        process?.destroy()
+        scope.cancel()
+        wakeLock?.let { if (it.isHeld) it.release() }
+        super.onDestroy()
+    }
+
+    private fun notify(n: Notification) = getSystemService(NotificationManager::class.java).notify(NOTIF_ID, n)
+
+    private fun notification(text: String, percent: Int?): Notification =
+        NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle("Downloading")
+            .setContentText(text)
+            .setProgress(100, percent ?: 0, percent == null)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(
+                PendingIntent.getActivity(this, 20, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
+            )
+            .addAction(0, "Pause", action(ACTION_PAUSE, 21))
+            .addAction(0, "Cancel", action(ACTION_CANCEL, 22))
+            .build()
+
+    private fun action(act: String, code: Int) = PendingIntent.getService(
+        this, code, Intent(this, Aria2Service::class.java).setAction(act), PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    companion object {
+        private const val CHANNEL = "aria2"
+        private const val NOTIF_ID = 4201
+        const val ACTION_START = "start"
+        const val ACTION_PAUSE = "pause"
+        const val ACTION_CANCEL = "cancel"
+
+        /** "[#2089b0 400.0KiB/33.2MiB(1%) CN:1 DL:115.7KiB ETA:4m51s]" */
+        private val PROGRESS = Regex("""^\[#\w+ (\S+?/\S+?(?:\((\d+)%\))?)( CN:[^\]]*)]""")
+
+        /** One folder per download (by file name, else by link): pressing Download again continues it. */
+        private fun folder(ctx: Context, req: AriaRequest): File {
+            val key = MessageDigest.getInstance("SHA-1").digest(req.name.ifBlank { req.url }.toByteArray())
+                .joinToString("") { "%02x".format(it) }
+            return File(ctx.getExternalFilesDir("aria2") ?: File(ctx.filesDir, "aria2"), key)
+        }
+
+        fun send(ctx: Context, action: String) {
+            val i = Intent(ctx, Aria2Service::class.java).setAction(action)
+            if (action == ACTION_START) ctx.startForegroundService(i) else ctx.startService(i)
+        }
+    }
+}

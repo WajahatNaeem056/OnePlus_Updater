@@ -55,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,12 +102,17 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
     }
 
     var fromLink by remember { mutableStateOf(evm.localUri == null) }
+    var downloader by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item {
+            Box(Modifier.padding(top = 8.dp)) { PillToggle("Extract", "Download", !downloader) { downloader = !it } }
+        }
+        if (downloader) item { DownloaderPage() } else {
         item {
             Text("Partition Extraction", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 8.dp, start = 4.dp))
@@ -188,6 +194,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
 
         // ---- output folder ----
         item { OutputCard() }
+        }
     }
 
     evm.sheet?.let { s ->
@@ -274,12 +281,16 @@ private fun OutputCard() {
 
 /** Link / local zip switch shown at the top of the source card. */
 @Composable
-private fun SourceToggle(link: Boolean, onChange: (Boolean) -> Unit) {
+private fun SourceToggle(link: Boolean, onChange: (Boolean) -> Unit) =
+    PillToggle("From link", "From local zip", link, onChange)
+
+@Composable
+private fun PillToggle(first: String, second: String, firstSelected: Boolean, onChange: (Boolean) -> Unit) {
     val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(shape = RoundedCornerShape(99.dp), color = track) {
         Row(Modifier.fillMaxWidth().padding(3.dp)) {
-            SourceOption("From link", link) { onChange(true) }
-            SourceOption("From local zip", !link) { onChange(false) }
+            SourceOption(first, firstSelected) { onChange(true) }
+            SourceOption(second, !firstSelected) { onChange(false) }
         }
     }
 }

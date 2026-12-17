@@ -42,6 +42,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- Extract > Download: aria2 downloads. -->
+        <service
+            android:name=".download.Aria2Service"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <!-- Flasher Builder: keeps a build alive and shows its progress notification. -->
         <service
             android:name=".flasher.BuildService"
