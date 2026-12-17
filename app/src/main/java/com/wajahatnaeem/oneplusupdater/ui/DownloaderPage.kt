@@ -5,7 +5,11 @@ import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -42,6 +45,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +59,7 @@ import com.wajahatnaeem.oneplusupdater.download.AriaRequest
 import com.wajahatnaeem.oneplusupdater.download.AriaState
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherIcons
 
-/** Extract tab > Download: fetch any file link with aria2 (multiple connections, resumable). */
+/** Extract tab > Downloader: fetch any file link with aria2 (multiple connections, resumable). */
 @Composable
 fun DownloaderPage() {
     val ctx = LocalContext.current
@@ -159,13 +165,36 @@ private fun Progress(percent: Int?, detail: String) {
 @Composable
 private fun NumberRow(label: String, value: Int, unit: String, options: List<Int>, enabled: Boolean, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { open = true }.padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
+        // Same rounded menu as the other pickers in the app: opens on the right, under the value.
         Box {
-            Text("$value$unit  ▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
-                options.forEach { n -> DropdownMenuItem(text = { Text("$n$unit") }, onClick = { onPick(n); open = false }) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("$value$unit", color = cs.onSurfaceVariant)
+                Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
+            }
+            DropdownMenu(
+                expanded = open && enabled, onDismissRequest = { open = false },
+                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
+                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHigh,
+                border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 12.dp,
+            ) {
+                options.forEach { n ->
+                    val on = n == value
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (on) cs.secondaryContainer else Color.Transparent)
+                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(n) }
+                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text("$n$unit", style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (on) cs.onSecondaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
+                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.secondary)
+                    }
+                }
             }
         }
     }

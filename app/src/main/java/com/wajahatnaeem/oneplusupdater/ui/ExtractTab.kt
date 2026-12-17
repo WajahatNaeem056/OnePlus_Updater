@@ -102,7 +102,8 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
     }
 
     var fromLink by remember { mutableStateOf(evm.localUri == null) }
-    var downloader by rememberSaveable { mutableStateOf(false) }
+    // Downloader is the first page; a running extraction opens its own page so its progress is visible.
+    var downloader by rememberSaveable { mutableStateOf(evm.workId == null) }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -125,9 +126,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
         // ---- source: link or local zip ----
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SourceToggle(if (downloader) 2 else if (fromLink) 0 else 1) {
-                    downloader = it == 2
-                    if (it != 2) fromLink = it == 0
+                SourceToggle(if (downloader) 0 else if (fromLink) 1 else 2) {
+                    downloader = it == 0
+                    if (it != 0) fromLink = it == 1
                 }
                 if (downloader) {
                     DownloaderPage()
@@ -280,13 +281,13 @@ private fun OutputCard(note: String?) {
     }
 }
 
-/** From link / local zip / download switch. */
+/** Downloader / from link / local zip switch. */
 @Composable
 private fun SourceToggle(selected: Int, onChange: (Int) -> Unit) {
     val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(shape = RoundedCornerShape(99.dp), color = track) {
         Row(Modifier.fillMaxWidth().padding(3.dp)) {
-            listOf("From link", "Local zip", "Download").forEachIndexed { i, name ->
+            listOf("Downloader", "From link", "Local zip").forEachIndexed { i, name ->
                 SourceOption(name, selected == i) { onChange(i) }
             }
         }
