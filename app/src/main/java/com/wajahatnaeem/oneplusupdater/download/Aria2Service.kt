@@ -146,7 +146,6 @@ class Aria2Service : Service() {
             "--dir=${dir.absolutePath}",
             "--continue=true",
             "--async-dns=false", // Android has no resolv.conf, use the system resolver
-            "--user-agent=Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36",
             "--max-connection-per-server=${req.connections}",
             "--split=${req.connections}",
             "--min-split-size=${req.minSplitMiB}M",
@@ -162,9 +161,28 @@ class Aria2Service : Service() {
             "--ca-certificate=${caBundle().absolutePath}",
         )
         if (out.isNotBlank()) cmd += "--out=$out"
-        cmd += "--"
-        cmd += link
 
+        // Some servers answer 403 to one client and accept another, so try each identity before giving up.
+        for ((i, headers) in identities().withIndex()) {
+            val (code, log) = runAria(cmd + headers + "--" + link)
+            if (worker?.isActive != true) return // paused or cancelled by the user
+            if (code == 0) return
+            val refused = code == 22 && log.any { "status=403" in it }
+            if (refused && i < identities().lastIndex) continue
+            if (refused) error("The server refused this link (403). It may have expired; try a fresh link.")
+            error("Download failed (aria2 code $code)\n" + log.joinToString("\n"))
+        }
+    }
+
+    /** The same request headers the rest of the app already uses. */
+    private fun identities(): List<List<String>> = listOf(
+        listOf("--user-agent=" + (System.getProperty("http.agent") ?: "Dalvik/2.1.0 (Linux; U; Android 15)")),
+        listOf("--user-agent=okhttp/3.12.12", "--header=userId: oplus-ota|16002018"),
+        listOf("--user-agent=Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36"),
+    )
+
+    /** Runs aria2c once, publishing progress. Returns its exit code and last messages. */
+    private fun runAria(cmd: List<String>): Pair<Int, List<String>> {
         val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
         process = p
         val log = ArrayDeque<String>() // last messages from aria2, shown if it fails
@@ -182,9 +200,7 @@ class Aria2Service : Service() {
                 if (log.size > 6) log.removeFirst()
             }
         }
-        val code = p.waitFor()
-        if (worker?.isActive != true) return // paused or cancelled by the user
-        check(code == 0) { "Download failed (aria2 code $code)\n" + log.joinToString("\n") }
+        return p.waitFor() to log.toList()
     }
 
     /** Android has no single CA file that aria2 can read, so build one from the system certificates. */
