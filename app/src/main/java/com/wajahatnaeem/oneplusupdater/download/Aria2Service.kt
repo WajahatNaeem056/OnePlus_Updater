@@ -118,6 +118,10 @@ class Aria2Service : Service() {
 
         val file = dir.listFiles()?.filter { it.isFile && it.name != COMPLETE && !it.name.endsWith(".aria2") }
             ?.maxByOrNull { it.length() } ?: run { complete.delete(); error("Downloaded file not found") }
+        if (isWebPage(file)) {
+            dir.deleteRecursively()
+            error("This link opened a web page (for example a sign-in page), not a file. Use a direct download link.")
+        }
         AriaCenter.set(AriaState.Running(100, "Saving to Downloads…"))
         val mime = if (file.extension.equals("zip", true)) "application/zip" else "application/octet-stream"
         val saved = DownloadStore(this).exportToDownloads(file, mime)
@@ -128,6 +132,9 @@ class Aria2Service : Service() {
     private suspend fun fetch(req: AriaRequest, dir: File) {
         var link = req.url
         var out = req.name
+        if (req.url.contains("drive.google.com/drive/", ignoreCase = true)) {
+            error("This is a Google Drive folder link, not a file. Use a direct file download link.")
+        }
         if (req.url.contains("/downloadCheck", ignoreCase = true)) {
             // The OnePlus link-check address needs special headers. Resolve it to the real CDN link first.
             when (val s = LinkResolver(ServiceLocator.http).resolve(req.url)) {
@@ -172,6 +179,14 @@ class Aria2Service : Service() {
             if (refused) error("The server refused this link (403). It may have expired; try a fresh link.")
             error("Download failed (aria2 code $code)\n" + log.joinToString("\n"))
         }
+    }
+
+    private fun isWebPage(file: File): Boolean {
+        val head = ByteArray(512)
+        val n = file.inputStream().use { it.read(head) }
+        if (n <= 0) return false
+        val text = String(head, 0, n, Charsets.ISO_8859_1).trimStart()
+        return text.startsWith("<!doctype html", ignoreCase = true) || text.startsWith("<html", ignoreCase = true)
     }
 
     /** The same request headers the rest of the app already uses. */
