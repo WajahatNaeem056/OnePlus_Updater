@@ -10,8 +10,10 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.PowerManager
-import android.os.Process
 import androidx.core.app.NotificationCompat
+import com.wajahatnaeem.oneplusupdater.ServiceLocator
+import com.wajahatnaeem.oneplusupdater.data.LinkResolver
+import com.wajahatnaeem.oneplusupdater.data.LinkStatus
 import com.wajahatnaeem.oneplusupdater.ui.MainActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -100,12 +102,51 @@ class Aria2Service : Service() {
         }
     }
 
-    private fun download(req: AriaRequest) {
+    private suspend fun download(req: AriaRequest) {
         val dir = folder(this, req).also { it.mkdirs() }
+        // Written after aria2 finishes, so a failed save to Downloads can be retried without downloading again.
+        val complete = File(dir, COMPLETE)
+        if (!complete.exists()) {
+            if (dir.listFiles().orEmpty().none { it.name.endsWith(".aria2") }) {
+                // A file without its .aria2 control file cannot be resumed safely (it may have gaps).
+                dir.listFiles()?.forEach { it.delete() }
+            }
+            fetch(req, dir)
+            if (worker?.isActive != true) return // paused or cancelled by the user
+            complete.createNewFile()
+        }
+
+        val file = dir.listFiles()?.filter { it.isFile && it.name != COMPLETE && !it.name.endsWith(".aria2") }
+            ?.maxByOrNull { it.length() } ?: run { complete.delete(); error("Downloaded file not found") }
+        AriaCenter.set(AriaState.Running(100, "Saving to Downloads…"))
+        val mime = if (file.extension.equals("zip", true)) "application/zip" else "application/octet-stream"
+        val saved = DownloadStore(this).exportToDownloads(file, mime)
+        dir.deleteRecursively()
+        AriaCenter.set(AriaState.Done(saved))
+    }
+
+    private suspend fun fetch(req: AriaRequest, dir: File) {
+        var link = req.url
+        var out = req.name
+        if (req.url.contains("/downloadCheck", ignoreCase = true)) {
+            // The OnePlus link-check address needs special headers. Resolve it to the real CDN link first.
+            when (val s = LinkResolver(ServiceLocator.http).resolve(req.url)) {
+                is LinkStatus.Live -> link = s.finalUrl
+                is LinkStatus.Dead -> error("Link expired or not valid (HTTP ${s.code}). Copy a fresh link.")
+                is LinkStatus.Unknown -> error("Could not check the link: ${s.reason}")
+                else -> error("Could not check the link")
+            }
+            if (out.isBlank()) {
+                val last = link.substringBefore('?').substringAfterLast('/').ifBlank { "ota" }
+                out = if ('.' in last) last else "$last.zip"
+            }
+        }
         val cmd = mutableListOf(
             File(applicationInfo.nativeLibraryDir, "libaria2c.so").absolutePath,
             "--dir=${dir.absolutePath}",
             "--continue=true",
+            "--async-dns=false", // Android has no resolv.conf, use the system resolver
+            "--user-agent=Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36",
             "--max-connection-per-server=${req.connections}",
             "--split=${req.connections}",
             "--min-split-size=${req.minSplitMiB}M",
@@ -115,24 +156,18 @@ class Aria2Service : Service() {
             "--max-tries=0",
             "--retry-wait=5",
             "--summary-interval=1",
-            "--console-log-level=error",
+            "--console-log-level=notice",
             "--enable-color=false",
             "--show-console-readout=false",
             "--ca-certificate=${caBundle().absolutePath}",
-            "--stop-with-process=${Process.myPid()}",
         )
-        if (req.name.isNotBlank()) cmd += "--out=${req.name}"
-        if (req.url.contains("/downloadCheck", ignoreCase = true)) {
-            // Same headers the main downloader sends to the OnePlus link-check endpoint.
-            cmd += "--header=userId: oplus-ota|16002018"
-            cmd += "--user-agent=okhttp/3.12.12"
-        }
+        if (out.isNotBlank()) cmd += "--out=$out"
         cmd += "--"
-        cmd += req.url
+        cmd += link
 
         val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
         process = p
-        var error = ""
+        val log = ArrayDeque<String>() // last messages from aria2, shown if it fails
         p.inputStream.bufferedReader().forEachLine { line ->
             val m = PROGRESS.find(line)
             if (m != null) {
@@ -142,21 +177,14 @@ class Aria2Service : Service() {
                     AriaCenter.set(AriaState.Running(percent, detail))
                     notify(notification(detail, percent))
                 }
-            } else if (line.contains("[ERROR]") || line.contains("errorCode=")) {
-                error = line.substringAfter("[ERROR]").trim()
+            } else if (listOf("[NOTICE]", "[WARN]", "[ERROR]", "Exception", "errorCode=").any { it in line }) {
+                log.addLast(line.substringAfter("] ").trim().take(160))
+                if (log.size > 6) log.removeFirst()
             }
         }
         val code = p.waitFor()
         if (worker?.isActive != true) return // paused or cancelled by the user
-        check(code == 0) { error.ifBlank { "Download failed (aria2 code $code)" }.take(200) }
-
-        val file = dir.listFiles()?.filter { it.isFile && !it.name.endsWith(".aria2") }?.maxByOrNull { it.length() }
-            ?: error("Downloaded file not found")
-        AriaCenter.set(AriaState.Running(100, "Saving to Downloads…"))
-        val mime = if (file.extension.equals("zip", true)) "application/zip" else "application/octet-stream"
-        val saved = DownloadStore(this).exportToDownloads(file, mime)
-        dir.deleteRecursively()
-        AriaCenter.set(AriaState.Done(saved))
+        check(code == 0) { "Download failed (aria2 code $code)\n" + log.joinToString("\n") }
     }
 
     /** Android has no single CA file that aria2 can read, so build one from the system certificates. */
@@ -230,6 +258,7 @@ class Aria2Service : Service() {
     companion object {
         private const val CHANNEL = "aria2"
         private const val NOTIF_ID = 4201
+        private const val COMPLETE = ".complete"
         const val ACTION_START = "start"
         const val ACTION_PAUSE = "pause"
         const val ACTION_CANCEL = "cancel"

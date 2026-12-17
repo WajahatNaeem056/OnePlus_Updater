@@ -110,26 +110,28 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Box(Modifier.padding(top = 8.dp)) { PillToggle("Extract", "Download", !downloader) { downloader = !it } }
-        }
-        if (downloader) item { DownloaderPage() } else {
-        item {
-            Text("Partition Extraction", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+            Text(if (downloader) "Downloader" else "Partition Extraction", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 8.dp, start = 4.dp))
         }
         item {
-            Text("Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip.",
+            Text(if (downloader) "Download any OTA file link. Paused downloads continue where they stopped."
+                else "Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp))
         }
 
-        if (id != null) item { StatusCard(evm, info) }
+        if (id != null && !downloader) item { StatusCard(evm, info) }
 
         // ---- source: link or local zip ----
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SourceToggle(fromLink) { fromLink = it }
-                if (fromLink) {
+                SourceToggle(if (downloader) 2 else if (fromLink) 0 else 1) {
+                    downloader = it == 2
+                    if (it != 2) fromLink = it == 0
+                }
+                if (downloader) {
+                    DownloaderPage()
+                } else if (fromLink) {
                     OutlinedTextField(
                         value = evm.url, onValueChange = { evm.url = it },
                         label = { Text("Full OTA zip link") }, singleLine = true,
@@ -193,8 +195,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
         }
 
         // ---- output folder ----
-        item { OutputCard() }
-        }
+        item { OutputCard(if (downloader) null else "in a folder named after the OTA") }
     }
 
     evm.sheet?.let { s ->
@@ -268,29 +269,26 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
 }
 
 @Composable
-private fun OutputCard() {
+private fun OutputCard(note: String?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Icon(AppIcons.Folder, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)
         Column {
             Text("Saved to Downloads / OnePlus Updater", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text("in a folder named after the OTA", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (note != null) Text(note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-/** Link / local zip switch shown at the top of the source card. */
+/** From link / local zip / download switch. */
 @Composable
-private fun SourceToggle(link: Boolean, onChange: (Boolean) -> Unit) =
-    PillToggle("From link", "From local zip", link, onChange)
-
-@Composable
-private fun PillToggle(first: String, second: String, firstSelected: Boolean, onChange: (Boolean) -> Unit) {
+private fun SourceToggle(selected: Int, onChange: (Int) -> Unit) {
     val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(shape = RoundedCornerShape(99.dp), color = track) {
         Row(Modifier.fillMaxWidth().padding(3.dp)) {
-            SourceOption(first, firstSelected) { onChange(true) }
-            SourceOption(second, !firstSelected) { onChange(false) }
+            listOf("From link", "Local zip", "Download").forEachIndexed { i, name ->
+                SourceOption(name, selected == i) { onChange(i) }
+            }
         }
     }
 }

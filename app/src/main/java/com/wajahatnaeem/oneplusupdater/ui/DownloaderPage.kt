@@ -1,6 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
 import android.Manifest
+import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,13 +16,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -47,6 +51,7 @@ import com.wajahatnaeem.oneplusupdater.download.Aria2Service
 import com.wajahatnaeem.oneplusupdater.download.AriaCenter
 import com.wajahatnaeem.oneplusupdater.download.AriaRequest
 import com.wajahatnaeem.oneplusupdater.download.AriaState
+import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherIcons
 
 /** Extract tab > Download: fetch any file link with aria2 (multiple connections, resumable). */
 @Composable
@@ -78,55 +83,73 @@ fun DownloaderPage() {
     val shape = RoundedCornerShape(22.dp)
     val fieldColors = if (isGlassLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
         else OutlinedTextFieldDefaults.colors()
+    val paused = state is AriaState.Paused
+    val busy = running || paused
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.padding(horizontal = 4.dp)) {
-            Text("Downloader", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-            Text("OTA file download", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        OutlinedTextField(url, { url = it }, label = { Text("File link") }, singleLine = true, enabled = !running,
+            shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+            trailingIcon = {
+                TextButton(colors = appTextButtonColors(), enabled = !running, onClick = {
+                    if (url.isNotEmpty()) url = "" else {
+                        val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip
+                        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+                        if (text.isNullOrBlank()) Toast.makeText(ctx, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+                        else url = text
+                    }
+                }) { Text(if (url.isNotEmpty()) "Clear" else "Paste") }
+            })
+        OutlinedTextField(name, { name = it }, label = { Text("Filename (optional)") }, singleLine = true, enabled = !running,
+            shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+
         Card(Modifier.fillMaxWidth(), shape = shape,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(url, { url = it }, label = { Text("File link") }, singleLine = true, enabled = !running,
-                    shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(name, { name = it }, label = { Text("Filename (optional)") }, singleLine = true, enabled = !running,
-                    shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                Text("aria2", fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    NumberPicker("Connections", connections, listOf(1, 4, 8, 16), !running, Modifier.weight(1f)) { connections = it }
-                    NumberPicker("Min split MiB", minSplit, listOf(4, 8, 16, 32, 64, 128, 256, 512), !running, Modifier.weight(1f)) { minSplit = it }
-                }
-                Button(onClick = { start() }, enabled = !running, colors = appButtonColors(),
-                    shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Icon(AppIcons.Extract, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Download")
+            NumberRow("Connections", connections, "", listOf(1, 4, 8, 16), !running) { connections = it }
+            HorizontalDivider(Modifier.padding(horizontal = 18.dp))
+            NumberRow("Min split size", minSplit, " MiB", listOf(4, 8, 16, 32, 64, 128, 256, 512), !running) { minSplit = it }
+        }
+
+        if (busy) {
+            val s = state
+            val percent = if (s is AriaState.Running) s.percent else (s as? AriaState.Paused)?.percent
+            val detail = if (s is AriaState.Running) s.detail else (s as? AriaState.Paused)?.detail?.substringBefore(" CN:").orEmpty()
+            Card(Modifier.fillMaxWidth(), shape = shape,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(if (paused) "Paused" else "Downloading", fontWeight = FontWeight.SemiBold)
+                        if (percent != null) Text("$percent%", fontWeight = FontWeight.SemiBold)
+                    }
+                    Progress(if (paused) percent ?: 0 else percent, detail)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = { if (paused) start() else Aria2Service.send(ctx, Aria2Service.ACTION_PAUSE) },
+                            colors = appButtonColors(), modifier = Modifier.weight(1f).height(46.dp)) {
+                            Text(if (paused) "Resume" else "Pause")
+                        }
+                        OutlinedButton(onClick = { Aria2Service.send(ctx, Aria2Service.ACTION_CANCEL) },
+                            modifier = Modifier.weight(1f).height(46.dp)) { Text("Cancel") }
+                    }
                 }
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val paused = state is AriaState.Paused
-            FilledTonalButton(
-                onClick = { if (paused) start() else Aria2Service.send(ctx, Aria2Service.ACTION_PAUSE) },
-                enabled = running || paused, modifier = Modifier.weight(1f).height(48.dp),
-            ) { Text(if (paused) "Resume" else "Pause") }
-            OutlinedButton(
-                onClick = { Aria2Service.send(ctx, Aria2Service.ACTION_CANCEL) },
-                enabled = running || paused || state is AriaState.Failed, modifier = Modifier.weight(1f).height(48.dp),
-            ) { Text("Cancel") }
+        } else {
+            Button(onClick = { start() }, colors = appButtonColors(),
+                shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
+                Icon(FlasherIcons.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Download")
+            }
         }
         when (val s = state) {
-            is AriaState.Running -> Progress(s.percent, s.detail)
-            is AriaState.Paused -> Progress(s.percent ?: 0, "Paused · ${s.detail.substringBefore(" CN:")}")
             is AriaState.Done -> Text("Saved to ${s.path}", fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
-            is AriaState.Failed -> Text(s.message, fontSize = 12.sp, color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = 4.dp))
-            AriaState.Idle -> {}
+            is AriaState.Failed -> SelectionContainer {
+                Text(s.message, fontSize = 12.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 4.dp))
+            }
+            else -> {}
         }
     }
 }
 
 @Composable
 private fun Progress(percent: Int?, detail: String) {
-    Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (percent != null) LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
         else LinearProgressIndicator(Modifier.fillMaxWidth())
         Text(detail, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -134,20 +157,16 @@ private fun Progress(percent: Int?, detail: String) {
 }
 
 @Composable
-private fun NumberPicker(label: String, value: Int, options: List<Int>, enabled: Boolean, modifier: Modifier, onPick: (Int) -> Unit) {
+private fun NumberRow(label: String, value: Int, unit: String, options: List<Int>, enabled: Boolean, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        OutlinedTextField(
-            value = value.toString(), onValueChange = {}, readOnly = true, enabled = enabled, singleLine = true,
-            label = { Text(label, maxLines = 1) },
-            trailingIcon = { Text(if (open) "▴" else "▾") },
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // A read-only field swallows taps, so an invisible layer on top opens the menu.
-        Box(Modifier.matchParentSize().clickable(enabled = enabled) { open = true })
-        DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
-            options.forEach { n -> DropdownMenuItem(text = { Text(n.toString()) }, onClick = { onPick(n); open = false }) }
+    Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { open = true }.padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        Box {
+            Text("$value$unit  ▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
+                options.forEach { n -> DropdownMenuItem(text = { Text("$n$unit") }, onClick = { onPick(n); open = false }) }
+            }
         }
     }
 }
