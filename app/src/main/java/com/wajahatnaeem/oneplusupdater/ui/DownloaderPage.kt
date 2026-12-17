@@ -1,12 +1,12 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package com.wajahatnaeem.oneplusupdater.ui
 
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,11 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -139,15 +136,17 @@ private fun Progress(percent: Int?, detail: String) {
 @Composable
 private fun NumberPicker(label: String, value: Int, options: List<Int>, enabled: Boolean, modifier: Modifier, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(open && enabled, { if (enabled) open = it }, modifier) {
+    Box(modifier) {
         OutlinedTextField(
             value = value.toString(), onValueChange = {}, readOnly = true, enabled = enabled, singleLine = true,
             label = { Text(label, maxLines = 1) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open && enabled) },
+            trailingIcon = { Text(if (open) "▴" else "▾") },
             shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
         )
-        ExposedDropdownMenu(open && enabled, { open = false }) {
+        // A read-only field swallows taps, so an invisible layer on top opens the menu.
+        Box(Modifier.matchParentSize().clickable(enabled = enabled) { open = true })
+        DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
             options.forEach { n -> DropdownMenuItem(text = { Text(n.toString()) }, onClick = { onPick(n); open = false }) }
         }
     }
