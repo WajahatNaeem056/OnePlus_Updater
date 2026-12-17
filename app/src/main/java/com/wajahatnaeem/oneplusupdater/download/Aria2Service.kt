@@ -120,7 +120,8 @@ class Aria2Service : Service() {
             ?.maxByOrNull { it.length() } ?: run { complete.delete(); error("Downloaded file not found") }
         if (isWebPage(file)) {
             dir.deleteRecursively()
-            error("This link opened a web page (for example a sign-in page), not a file. Use a direct download link.")
+            error("This link opened a web page, not a file. For Google Drive, share the file as \"Anyone with the link\"; " +
+                "a private file or a reached download limit cannot be downloaded.")
         }
         AriaCenter.set(AriaState.Running(100, "Saving to Downloads…"))
         val mime = if (file.extension.equals("zip", true)) "application/zip" else "application/octet-stream"
@@ -130,7 +131,7 @@ class Aria2Service : Service() {
     }
 
     private suspend fun fetch(req: AriaRequest, dir: File) {
-        var link = req.url
+        var link = driveDirectLink(req.url) ?: req.url
         var out = req.name
         if (req.url.contains("drive.google.com/drive/", ignoreCase = true)) {
             error("This is a Google Drive folder link, not a file. Use a direct file download link.")
@@ -166,6 +167,7 @@ class Aria2Service : Service() {
             "--enable-color=false",
             "--show-console-readout=false",
             "--ca-certificate=${caBundle().absolutePath}",
+            "--content-disposition-default-utf8=true", // keep non-English file names from the server readable
         )
         if (out.isNotBlank()) cmd += "--out=$out"
 
@@ -179,6 +181,13 @@ class Aria2Service : Service() {
             if (refused) error("The server refused this link (403). It may have expired; try a fresh link.")
             error("Download failed (aria2 code $code)\n" + log.joinToString("\n"))
         }
+    }
+
+    /** A Google Drive share link of a single file opens a viewer page. Turn it into the file's download address. */
+    private fun driveDirectLink(url: String): String? {
+        val id = DRIVE_FILE.find(url)?.groupValues?.get(1) ?: return null
+        val key = RESOURCE_KEY.find(url)?.let { "&resourcekey=${it.groupValues[1]}" }.orEmpty()
+        return "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t$key"
     }
 
     private fun isWebPage(file: File): Boolean {
@@ -290,6 +299,8 @@ class Aria2Service : Service() {
         private const val CHANNEL = "aria2"
         private const val NOTIF_ID = 4201
         private const val COMPLETE = ".complete"
+        private val DRIVE_FILE = Regex("""drive\.google\.com/(?:file/(?:u/\d+/)?d/|(?:u/\d+/)?(?:open|uc)\?(?:[^#]*&)?id=)([\w-]{20,})""")
+        private val RESOURCE_KEY = Regex("""[?&]resourcekey=([\w-]+)""")
         const val ACTION_START = "start"
         const val ACTION_PAUSE = "pause"
         const val ACTION_CANCEL = "cancel"
