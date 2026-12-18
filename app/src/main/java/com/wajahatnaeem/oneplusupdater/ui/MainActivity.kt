@@ -136,11 +136,11 @@ class MainActivity : ComponentActivity() {
                 c.isAppearanceLightStatusBars = !dark
                 c.isAppearanceLightNavigationBars = !dark
             }
-            val scheme = if (vm.glass) glassColorScheme(dark) else appColorScheme(dark, vm.themeMode == 3)
+            val scheme = glassColorScheme(dark)
             MaterialTheme(
                 colorScheme = scheme,
             ) {
-              CompositionLocalProvider(LocalGlass provides vm.glass) {
+              CompositionLocalProvider(LocalGlass provides true) {
                 Surface(Modifier.fillMaxSize()) { Root(vm) }
                 if (showBgPrompt) AlertDialog(
                     onDismissRequest = { closeBgPrompt(false) },
@@ -158,12 +158,6 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-}
-
-// Moves one bar item left/right; Build and Log are one item, and landing on Flasher opens Build.
-private fun swipeTab(tab: Int, dir: Int): Int {
-    val bar = when { tab <= 2 -> tab; tab <= 4 -> 3; else -> 4 }
-    return when (val next = (bar + dir).coerceIn(0, 4)) { 3 -> if (bar == 3) tab else 3; 4 -> 5; else -> next }
 }
 
 @Composable
@@ -193,9 +187,9 @@ private fun Root(vm: OtaViewModel) {
     val openBar: (Int) -> Unit = { tab = when (it) { 3 -> if (tab == 4) 4 else 3; 4 -> 5; else -> it } }
     // Glass style: pages sit in a pager that follows the finger, and the bar's pill follows the pager.
     fun barOf(t: Int) = if (t <= 2) t else if (t <= 4) 3 else 4
-    val pager = key(vm.glass) { rememberPagerState(initialPage = barIndex) { 5 } }
+    val pager = rememberPagerState(initialPage = barIndex) { 5 }
     var jumping by remember(pager) { mutableStateOf(false) }   // a tab tap is scrolling the pager
-    if (vm.glass) {
+    run {
         LaunchedEffect(pager, barIndex) {
             if (pager.currentPage != barIndex) {
                 jumping = true
@@ -210,39 +204,8 @@ private fun Root(vm: OtaViewModel) {
         LaunchedEffect(pager.isScrollInProgress) { TapGuard.block(250) }
     }
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.statusBarsPadding().fillMaxSize().then(if (vm.glass) Modifier.layerBackdrop(liquid) else Modifier).pointerInput(vm.glass) {
-            if (vm.glass) return@pointerInput   // the pager handles swipes itself
-            val trigger = 48.dp.toPx()
-            val flingV = 500.dp.toPx()
-            val slop = viewConfiguration.touchSlop
-            // Watched in the Initial pass: the lists underneath grab slightly-diagonal finger drags first, so this never sees them in the Main pass.
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                val tracker = VelocityTracker()
-                tracker.addPosition(down.uptimeMillis, down.position)
-                var dx = 0f
-                var dy = 0f
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val c = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!c.pressed) {
-                        val v = tracker.calculateVelocity().x
-                        if (abs(dx) > slop && abs(dx) > abs(dy) * 1.2f && abs(v) > flingV) tab = swipeTab(tab, if (dx < 0) 1 else -1)
-                        break
-                    }
-                    tracker.addPosition(c.uptimeMillis, c.position)
-                    dx += c.position.x - c.previousPosition.x
-                    dy += c.position.y - c.previousPosition.y
-                    // Any sideways drag means a swipe, so the lift at its end must not count as a tap.
-                    if (abs(dx) > slop && abs(dx) > abs(dy)) TapGuard.block(350)
-                    if (abs(dx) > trigger && abs(dx) > abs(dy) * 1.5f) {
-                        tab = swipeTab(tab, if (dx < 0) 1 else -1)
-                        break
-                    }
-                }
-            }
-        }) {
-            if (vm.glass) HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 4,
+        Box(Modifier.statusBarsPadding().fillMaxSize().layerBackdrop(liquid)) {
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 4,
                 flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = PagerNavSpring)) { p ->
                 when (p) {
                     0 -> UpdateTab(vm)
@@ -252,27 +215,9 @@ private fun Root(vm: OtaViewModel) {
                     else -> SettingsTab(vm)
                 }
             }
-            // Classic: slides in the direction of travel, so swiping and tapping feel the same.
-            else AnimatedContent(
-                targetState = tab,
-                transitionSpec = {
-                    val dir = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(tween(180, easing = FastOutSlowInEasing)) { it / 5 * dir } + fadeIn(tween(140))) togetherWith
-                        (slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { -it / 5 * dir } + fadeOut(tween(90)))
-                },
-                label = "tabs",
-            ) { page ->
-                when (page) {
-                    0 -> UpdateTab(vm)
-                    1 -> OtherTab(vm)
-                    2 -> ExtractTab()
-                    3, 4 -> FlasherPage(flasherVm, flasherNav, page - 3, { tab = 3 + it }, flasherDark)
-                    else -> SettingsTab(vm)
-                }
-            }
         }
         Box(Modifier.align(Alignment.BottomCenter)) {
-            if (vm.glass) GlassFloatingBar(glassItems, barIndex, liquid, openBar) else FloatingBar(barIndex, openBar)
+            GlassFloatingBar(glassItems, barIndex, liquid, openBar)
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
         FlasherOverlays(flasherVm, flasherNav, visible = tab == 3 || tab == 4, dark = flasherDark)
@@ -296,100 +241,4 @@ private fun Root(vm: OtaViewModel) {
             dismissButton = { TextButton(onClick = vm::dismissAppUpdate, enabled = !downloading) { Text("Later") } },
         )
     }
-}
-
-@Composable
-private fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
-        Surface(Modifier.fillMaxWidth(0.9f), shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, tonalElevation = 3.dp, shadowElevation = 6.dp) {
-            Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                BarItem(0, selected, AppIcons.NavHome, "Home", onSelect)
-                BarItem(1, selected, AppIcons.Devices, "Devices", onSelect)
-                BarItem(2, selected, AppIcons.NavExtract, "Tools", onSelect)
-                BarItem(3, selected, FlasherIcons.Build, "Flasher", onSelect)
-                BarItem(4, selected, AppIcons.Settings, "Settings", onSelect)
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.BarItem(index: Int, selected: Int, icon: ImageVector, label: String, onSelect: (Int) -> Unit) {
-    val on = index == selected
-    // All five items share the bar width (selected one gets more), so none is pushed off the edge.
-    val w by animateFloatAsState(if (on) 2.9f else 1f, tween(280, easing = FastOutSlowInEasing), label = "w")
-    val bg by animateColorAsState(
-        if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-        tween(280, easing = FastOutSlowInEasing), label = "bg",
-    )
-    val fg by animateColorAsState(
-        if (on) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-        tween(280, easing = FastOutSlowInEasing), label = "fg",
-    )
-    // No ripple: it was drawing a lighter patch over the selected pill.
-    val noRipple = remember { MutableInteractionSource() }
-    Row(
-        Modifier
-            .weight(w)
-            .clip(RoundedCornerShape(24.dp))
-            .background(bg)
-            .clickable(interactionSource = noRipple, indication = null) { onSelect(index) }
-            .padding(horizontal = 8.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(20.dp))
-        // Five tabs would not fit with all labels, so only the selected one shows its name.
-        AnimatedVisibility(
-            visible = on,
-            enter = expandHorizontally(tween(280, easing = FastOutSlowInEasing)) + fadeIn(tween(240, delayMillis = 60)),
-            exit = shrinkHorizontally(tween(220, easing = FastOutSlowInEasing)) + fadeOut(tween(120)),
-        ) {
-            Text(label, color = fg, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
-        }
-    }
-}
-
-/** App colour scheme: neutral grey surfaces with a soft blue accent. Fixed colours, no wallpaper (Monet) tinting. */
-private val AccentDark = Color(0xFFB5C7ED)
-private val OnAccentDark = Color(0xFF062E6F)
-private val AccentLight = Color(0xFF1A73E8)
-
-private fun appColorScheme(dark: Boolean, amoled: Boolean): ColorScheme {
-    if (!dark) return lightColorScheme(
-        primary = AccentLight, onPrimary = Color.White,
-        primaryContainer = Color(0xFFDBE9FF), onPrimaryContainer = Color(0xFF0B2A5B),
-        secondary = Color(0xFF3F5F9A), onSecondary = Color.White,
-        secondaryContainer = Color(0xFFCFE0FF), onSecondaryContainer = Color(0xFF0B2A5B),
-        tertiary = Color(0xFF00A35C), onTertiary = Color.White,
-        background = Color(0xFFF7F7FA), onBackground = Color(0xFF1B1B1F),
-        surface = Color(0xFFF7F7FA), onSurface = Color(0xFF1B1B1F),
-        surfaceVariant = Color(0xFFEFF1F4), onSurfaceVariant = Color(0xFF5C5C66),
-        surfaceContainerLowest = Color(0xFFF3F5F8), surfaceContainerLow = Color(0xFFF7F7FA),
-        surfaceContainer = Color.White, surfaceContainerHigh = Color.White, surfaceContainerHighest = Color(0xFFEFF1F4),
-        outline = Color(0xFFC7C7CE), outlineVariant = Color(0xFFE4E4E9),
-        error = Color(0xFFB91C1C), onError = Color.White,
-        errorContainer = Color(0xFFFEE2E2), onErrorContainer = Color(0xFF7F1D1D),
-    )
-    val base = darkColorScheme(
-        primary = AccentDark, onPrimary = OnAccentDark,
-        primaryContainer = Color(0xFF313C4F), onPrimaryContainer = Color(0xFFCFE0FF),
-        secondary = AccentDark, onSecondary = OnAccentDark,
-        secondaryContainer = AccentDark, onSecondaryContainer = OnAccentDark,
-        tertiary = AccentDark, onTertiary = OnAccentDark,
-        background = Color(0xFF121212), onBackground = Color(0xFFF5F5F5),
-        surface = Color(0xFF121212), onSurface = Color(0xFFF5F5F5),
-        surfaceVariant = Color(0xFF252525), onSurfaceVariant = Color(0xFFA0A0A0),
-        surfaceContainerLowest = Color(0xFF151515), surfaceContainerLow = Color(0xFF1A1A1A),
-        surfaceContainer = Color(0xFF1E1E1E), surfaceContainerHigh = Color(0xFF1E1E1E), surfaceContainerHighest = Color(0xFF252525),
-        outline = Color(0xFF3A3A3F), outlineVariant = Color(0xFF2A2A2A),
-        error = Color(0xFFE5484D), onError = Color.White,
-        errorContainer = Color(0xFF3B1E20), onErrorContainer = Color(0xFFFFB4B6),
-    )
-    // AMOLED: pure black background, cards lifted just enough to stay readable.
-    return if (amoled) base.copy(
-        background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color(0xFF0D0D0D), surfaceContainer = Color(0xFF151515),
-        surfaceContainerHigh = Color(0xFF151515), surfaceContainerHighest = Color(0xFF1F1F1F),
-    ) else base
 }

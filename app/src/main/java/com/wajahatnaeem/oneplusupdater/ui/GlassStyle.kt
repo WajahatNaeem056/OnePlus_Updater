@@ -108,7 +108,7 @@ import kotlin.math.sqrt
 import kotlin.math.roundToInt
 
 /** True when the "Glass" style is selected in Settings. */
-val LocalGlass = staticCompositionLocalOf { false }
+val LocalGlass = staticCompositionLocalOf { true }
 
 /** Card corner: the Classic value, or Duck Detector's Glass corner (26dp, continuous curvature). */
 @Composable

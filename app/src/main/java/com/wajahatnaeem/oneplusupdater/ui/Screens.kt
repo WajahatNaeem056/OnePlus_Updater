@@ -351,17 +351,6 @@ fun SettingsTab(vm: OtaViewModel) {
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingsHeader("Style")
-                Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        ThemeOption("MD3", !vm.glass) { vm.changeGlass(false) }
-                        ThemeOption("Glasmio", vm.glass) { vm.changeGlass(true) }
-                    }
-                }
-            }
-        }
-        item {
             val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader("Update checks")
