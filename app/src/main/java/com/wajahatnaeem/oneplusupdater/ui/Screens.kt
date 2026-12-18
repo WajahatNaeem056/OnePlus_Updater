@@ -680,8 +680,8 @@ internal fun ChangelogBody(text: String) {
 private fun FoldCard(title: String, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(cs.surfaceContainerHigh)
-        .border(BorderStroke(0.5.dp, cs.outlineVariant.copy(alpha = 0.5f)), RoundedCornerShape(22.dp)).animateContentSize()) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
+        .animateContentSize()) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
