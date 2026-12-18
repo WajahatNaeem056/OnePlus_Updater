@@ -194,7 +194,7 @@ private val glassItems by lazy {
     listOf(
         "My phone" to outlineIcon("phone", "M9.5 2.5h5a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5h-5a2.5 2.5 0 0 1-2.5-2.5V5a2.5 2.5 0 0 1 2.5-2.5z M11 18.5h2"),
         "Devices" to outlineIcon("devices", "M5 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M15 9h4.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H15"),
-        "Extract" to outlineIcon("extract", "M12 3v11 M8 10l4 4 4-4 M4 17v3h16v-3"),
+        "Tools" to outlineIcon("extract", "M12 3v11 M8 10l4 4 4-4 M4 17v3h16v-3"),
         "Flasher" to outlineIcon("flasher", "M14.5 5a4.5 4.5 0 0 0-4.3 6L4 17.2V20h2.8l6.2-6.2A4.5 4.5 0 0 0 19 9l-3 3-3.5-.5L12 8l3-3z"),
         "Settings" to outlineIcon("settings", "M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3 M5.3 5.3l2.1 2.1 M16.6 16.6l2.1 2.1 M18.7 5.3l-2.1 2.1 M7.4 16.6l-2.1 2.1"),
     )

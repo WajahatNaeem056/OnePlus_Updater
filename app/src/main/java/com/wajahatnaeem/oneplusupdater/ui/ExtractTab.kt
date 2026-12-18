@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -52,6 +53,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -102,8 +104,10 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
     }
 
     var fromLink by remember { mutableStateOf(evm.localUri == null) }
-    // Downloader is the first page; a running extraction opens its own page so its progress is visible.
-    var downloader by rememberSaveable { mutableStateOf(evm.workId == null) }
+    // 0 = Tools list, 1 = Downloader, 2 = Partition Extraction (opens directly while an extraction is running).
+    var page by rememberSaveable { mutableIntStateOf(if (evm.workId != null) 2 else 0) }
+    val downloader = page == 1
+    BackHandler(enabled = page != 0) { page = 0 }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -111,25 +115,33 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text(if (downloader) "Downloader" else "Partition Extraction", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (page != 0) IconButton(onClick = { page = 0 }) { Icon(AppIcons.ArrowBack, "Back") }
+                Text(when (page) { 1 -> "Downloader"; 2 -> "Partition Extraction"; else -> "Tools" },
+                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = if (page != 0) 0.dp else 4.dp))
+            }
         }
         item {
-            Text(if (downloader) "Download any OTA file link. Paused downloads continue where they stopped."
-                else "Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(when (page) {
+                1 -> "Download any OTA file link. Paused downloads continue where they stopped."
+                2 -> "Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip."
+                else -> "Download OTA files or pull partition images."
+            }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp))
         }
 
-        if (id != null && !downloader) item { StatusCard(evm, info) }
+        if (page == 0) {
+            item { ToolCard(FlasherIcons.Download, "Downloader", "Download any OTA file link, with pause and resume.") { page = 1 } }
+            item { ToolCard(AppIcons.Extract, "Partition Extraction", "boot, init_boot and more, from a link or a local zip.") { page = 2 } }
+        }
+
+        if (id != null && page == 2) item { StatusCard(evm, info) }
 
         // ---- source: link or local zip ----
-        item {
+        if (page != 0) item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SourceToggle(if (downloader) 0 else if (fromLink) 1 else 2) {
-                    downloader = it == 0
-                    if (it != 0) fromLink = it == 1
-                }
+                if (page == 2) SourceToggle(if (fromLink) 0 else 1) { fromLink = it == 0 }
                 if (downloader) {
                     DownloaderPage()
                 } else if (fromLink) {
@@ -196,7 +208,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
         }
 
         // ---- output folder ----
-        item { OutputCard(if (downloader) null else "in a folder named after the OTA") }
+        if (page != 0) item { OutputCard(if (downloader) null else "in a folder named after the OTA") }
     }
 
     evm.sheet?.let { s ->
@@ -281,13 +293,32 @@ private fun OutputCard(note: String?) {
     }
 }
 
-/** Downloader / from link / local zip switch. */
+/** One entry of the Tools list. */
+@Composable
+private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(24.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text(subtitle, fontSize = 13.sp, color = cs.onSurfaceVariant)
+            }
+            Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
+        }
+    }
+}
+
+/** From link / local zip switch. */
 @Composable
 private fun SourceToggle(selected: Int, onChange: (Int) -> Unit) {
     val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(shape = RoundedCornerShape(99.dp), color = track) {
         Row(Modifier.fillMaxWidth().padding(3.dp)) {
-            listOf("Downloader", "From link", "Local zip").forEachIndexed { i, name ->
+            listOf("From link", "Local zip").forEachIndexed { i, name ->
                 SourceOption(name, selected == i) { onChange(i) }
             }
         }

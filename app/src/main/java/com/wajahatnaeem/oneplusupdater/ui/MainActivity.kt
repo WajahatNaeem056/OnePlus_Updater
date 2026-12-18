@@ -169,7 +169,7 @@ private fun swipeTab(tab: Int, dir: Int): Int {
 @Composable
 private fun Root(vm: OtaViewModel) {
     // Pages: 0 My phone, 1 Devices, 2 Extract, 3 Flasher Builder (Build), 4 Flasher Builder (Log), 5 Settings.
-    // Swiping follows the bar items: Extract <-> Flasher (Build) <-> Settings. Log opens only from the Build|Log switch.
+    // Swiping follows the bar items: Tools <-> Flasher (Build) <-> Settings. Log opens only from the Build|Log switch.
     var tab by rememberSaveable { mutableIntStateOf(0) }
     // A page change (and its slide animation) must never turn a stray touch into a tap on the new page.
     LaunchedEffect(tab) { TapGuard.block(450) }
@@ -184,7 +184,7 @@ private fun Root(vm: OtaViewModel) {
         listOf(
             AppIcons.NavHome to "Home",
             AppIcons.Devices to "Devices",
-            AppIcons.NavExtract to "Extract",
+            AppIcons.NavExtract to "Tools",
             FlasherIcons.Build to "Flasher",
             AppIcons.Settings to "Settings",
         )
@@ -305,7 +305,7 @@ private fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
             Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 BarItem(0, selected, AppIcons.NavHome, "Home", onSelect)
                 BarItem(1, selected, AppIcons.Devices, "Devices", onSelect)
-                BarItem(2, selected, AppIcons.NavExtract, "Extract", onSelect)
+                BarItem(2, selected, AppIcons.NavExtract, "Tools", onSelect)
                 BarItem(3, selected, FlasherIcons.Build, "Flasher", onSelect)
                 BarItem(4, selected, AppIcons.Settings, "Settings", onSelect)
             }
