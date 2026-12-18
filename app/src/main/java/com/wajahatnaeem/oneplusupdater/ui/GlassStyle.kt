@@ -455,12 +455,9 @@ internal fun GlassNavBar(selected: Int, backdrop: Backdrop, onSelect: (Int) -> U
 
 @Composable
 internal fun appButtonColors(): ButtonColors {
-    val cs = MaterialTheme.colorScheme
-    if (!LocalGlass.current) return ButtonDefaults.buttonColors()
-    val dark = cs.background == Color.Black
-    val fill = if (dark) Color(0xFF434346) else cs.secondaryContainer
-    val ink = if (dark) Color(0xFFF2F2F7) else cs.onSecondaryContainer
-    return ButtonDefaults.buttonColors(
+    val fill = Color(0xFF0091FF)
+    val ink = Color.White
+    return ButtonColors(
         containerColor = fill, contentColor = ink,
         disabledContainerColor = fill.copy(alpha = 0.5f), disabledContentColor = ink.copy(alpha = 0.5f),
     )
