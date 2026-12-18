@@ -34,8 +34,8 @@ data class AriaRequest(val url: String, val name: String, val connections: Int, 
 sealed interface AriaState {
     data object Idle : AriaState
     /** [detail] is aria2's own progress text, e.g. "1.2GiB/6.0GiB(20%)". */
-    data class Running(val percent: Int?, val detail: String) : AriaState
-    data class Paused(val percent: Int?, val detail: String) : AriaState
+    data class Running(val percent: Int?, val detail: String, val name: String = "") : AriaState
+    data class Paused(val percent: Int?, val detail: String, val name: String = "") : AriaState
     data class Done(val path: String) : AriaState
     data class Failed(val message: String) : AriaState
 }
@@ -210,13 +210,15 @@ class Aria2Service : Service() {
         val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
         process = p
         val log = ArrayDeque<String>() // last messages from aria2, shown if it fails
+        val dir = cmd.firstOrNull { it.startsWith("--dir=") }?.removePrefix("--dir=")
         p.inputStream.bufferedReader().forEachLine { line ->
             val m = PROGRESS.find(line)
             if (m != null) {
                 val percent = m.groups[2]?.value?.toIntOrNull()
                 val detail = m.groupValues[1] + m.groupValues[3]
                 if (worker?.isActive == true) {
-                    AriaCenter.set(AriaState.Running(percent, detail))
+                    val fname = dir?.let { d -> File(d).listFiles()?.firstOrNull { f -> f.isFile && f.name != COMPLETE && !f.name.endsWith(".aria2") }?.name }.orEmpty()
+                    AriaCenter.set(AriaState.Running(percent, detail, fname))
                     notify(notification(detail, percent))
                 }
             } else if (listOf("[NOTICE]", "[WARN]", "[ERROR]", "Exception", "errorCode=").any { it in line }) {
@@ -251,7 +253,7 @@ class Aria2Service : Service() {
                 folder(this@Aria2Service, req).deleteRecursively()
                 AriaCenter.set(AriaState.Idle)
             } else if (last is AriaState.Running && AriaCenter.state.value is AriaState.Running) {
-                AriaCenter.set(AriaState.Paused(last.percent, last.detail))
+                AriaCenter.set(AriaState.Paused(last.percent, last.detail, last.name))
             }
             finish()
         }

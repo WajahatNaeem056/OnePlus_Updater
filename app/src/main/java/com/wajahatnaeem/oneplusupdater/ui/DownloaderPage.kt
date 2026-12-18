@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wajahatnaeem.oneplusupdater.download.Aria2Service
@@ -119,9 +120,24 @@ fun DownloaderPage() {
             val s = state
             val percent = if (s is AriaState.Running) s.percent else (s as? AriaState.Paused)?.percent
             val detail = if (s is AriaState.Running) s.detail else (s as? AriaState.Paused)?.detail?.substringBefore(" CN:").orEmpty()
+            val fileName = ((s as? AriaState.Running)?.name ?: (s as? AriaState.Paused)?.name).orEmpty().ifBlank { name.trim() }
+            val total = detail.substringBefore(" ").let { if ('/' in it) it.substringAfter('/').substringBefore('(') else "" }
             Card(Modifier.fillMaxWidth(), shape = shape,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (fileName.isNotBlank() || total.isNotBlank()) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                contentAlignment = Alignment.Center) {
+                                Icon(AppIcons.Extract, null, Modifier.size(26.dp))
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(fileName.ifBlank { "File" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                                if (total.isNotBlank()) Text(total, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(if (paused) "Paused" else "Downloading", fontWeight = FontWeight.SemiBold)
                         if (percent != null) Text("$percent%", fontWeight = FontWeight.SemiBold)
