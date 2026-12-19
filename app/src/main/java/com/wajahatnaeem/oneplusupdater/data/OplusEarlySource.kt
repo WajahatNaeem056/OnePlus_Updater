@@ -18,6 +18,7 @@ import org.json.JSONObject
  */
 class OplusEarlySource(
     private val v6: OplusV6Client,
+    private val v5: OplusV5Client,
     private val parser: OplusClient,
     private val daniel: DanielCatalog,
 ) : OtaSource {
@@ -36,10 +37,11 @@ class OplusEarlySource(
         if (model.isBlank()) return@withContext SourceOutcome.Error("Early Access: unknown model")
 
         val asks = buildAsks(dev, model)
-        if (asks.isEmpty()) return@withContext SourceOutcome.Error("Early Access: no real build to ask from for $model")
 
-        val wanted = dev.androidRelease.toIntOrNull()
-        val probes = coroutineScope {
+        // Only a catalog device ("Other" tab) has a chosen Android generation. The phone's own Build.VERSION.RELEASE
+        // is its CURRENT generation, so filtering by it would hide the next major release.
+        val wanted = if (dev.probe) dev.androidRelease.toIntOrNull() else null
+        val v6probes = coroutineScope {
             val gate = Semaphore(3)
             asks.map { ask ->
                 async(Dispatchers.IO) {
@@ -58,6 +60,25 @@ class OplusEarlySource(
             }.awaitAll()
         }
 
+        // v5 (what the OplusUpdater CLI does): taste mode + an old made-up build needs no patch level and returns the newest full zip.
+        val v5asks = letterCandidates(dev).map { l -> "${model}_11.$l.00_0001_000000000001" }
+        val v5probes = coroutineScope {
+            val gate = Semaphore(4)
+            v5asks.map { ota ->
+                async(Dispatchers.IO) {
+                    gate.withPermit {
+                        try {
+                            val json = v5.query(dev, ota, model, "taste")
+                            Probe(json, parser.parse(json, type), null)
+                        } catch (e: Exception) {
+                            Probe(null, null, e.message ?: e.javaClass.simpleName)
+                        }
+                    }
+                }
+            }.awaitAll()
+        }
+        val probes = v6probes + v5probes
+
         val best = probes
             .filter { it.pkg != null && (!fullOnly || it.pkg.isFull) }
             .filter { p -> wanted == null || androidOf(p.pkg!!.version).let { it == null || it == wanted } }
@@ -68,9 +89,10 @@ class OplusEarlySource(
         }
         val answered = probes.any { it.err == null }
         // "{}" for the newest asked build just means "nothing newer than this"; the log shows each ask.
-        val perAsk = asks.zip(probes).joinToString("; ") { (a, p) ->
-            "${a.label}: " + (p.json?.let(parser::describe) ?: p.err ?: "no answer")
-        }
+        val perAsk = (asks.map { it.label } + v5asks.map { "v5 " + it.substringAfter("_11.").substringBefore(".00") })
+            .zip(probes).joinToString("; ") { (label, p) ->
+                "$label: " + (p.json?.let(parser::describe) ?: p.err ?: "no answer")
+            }
         val raw = probes.firstNotNullOfOrNull { it.json }?.toString()?.take(400)
         val msg = if (raw == null) perAsk else "$perAsk | raw: $raw"
         if (answered) SourceOutcome.NoUpdate("Early Access: $msg") else SourceOutcome.Error("Early Access: $msg")
@@ -104,6 +126,18 @@ class OplusEarlySource(
                 if (ota !in out) out[ota] = Ask(r.version.substringAfter('_'), ota, r.securityPatch.orEmpty())
             }
         return out.values.toList()
+    }
+
+    /** Build letters to ask as: the phone's own, those of this model's real builds, then the common ones. */
+    private suspend fun letterCandidates(dev: DeviceInfo): List<String> {
+        val rx = Regex("_11[._]([A-Z])\\.", RegexOption.IGNORE_CASE)
+        val out = LinkedHashSet<String>()
+        listOf(dev.otaVersion, dev.displayVersion).forEach { t -> rx.find(t)?.groupValues?.get(1)?.uppercase()?.let(out::add) }
+        val model = RegionGuard.baseModel(dev.model)
+        daniel.releases(model).getOrNull().orEmpty()
+            .forEach { r -> r.otaVersion?.let { t -> rx.find(t)?.groupValues?.get(1)?.uppercase()?.let(out::add) } }
+        listOf("A", "C", "F", "H").forEach(out::add)
+        return out.take(6)
     }
 
     private fun regionLabel(regionId: Int) = when (regionId) { 1 -> "CN"; 2 -> "IN"; 3 -> "EU"; else -> "GLO" }

@@ -26,6 +26,8 @@ object ServiceLocator {
 
     val oplusV6Client by lazy { OplusV6Client(apiHttp) }
 
+    val oplusV5Client by lazy { com.wajahatnaeem.oneplusupdater.data.OplusV5Client(apiHttp) }
+
     val daniel by lazy { com.wajahatnaeem.oneplusupdater.data.DanielCatalog(apiHttp) }
 
     val linkResolver by lazy { com.wajahatnaeem.oneplusupdater.data.LinkResolver(http) }
@@ -38,7 +40,7 @@ object ServiceLocator {
     val chain: SourceChain by lazy {
         SourceChain(
             listOf(
-                listOf(OplusEarlySource(oplusV6Client, oplusClient, daniel), OplusDirectSource(oplusClient), OxygenUpdaterSource(http)),
+                listOf(OplusEarlySource(oplusV6Client, oplusV5Client, oplusClient, daniel), OplusDirectSource(oplusClient), OxygenUpdaterSource(http)),
             ),
             linkResolver,
         )

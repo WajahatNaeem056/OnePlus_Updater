@@ -35,7 +35,7 @@ object OplusCrypto {
         return JSONObject().put("params", inner).toString()
     }
 
-    fun protectedKeyHeader(s: Session, server: OplusServers.Server, timeMs: Long): String {
+    fun protectedKeyHeader(s: Session, server: OplusServers.Server, timeMs: Long, versionOverride: String? = null): String {
         val pub = KeyFactory.getInstance("RSA")
             .generatePublic(X509EncodedKeySpec(Base64.getDecoder().decode(server.pubKeyB64)))
         val rsa = Cipher.getInstance("RSA/ECB/OAEPWithSHA-1AndMGF1Padding")
@@ -43,7 +43,7 @@ object OplusCrypto {
         val wrapped = Base64.getEncoder().encodeToString(rsa.doFinal(s.keyB64.toByteArray(Charsets.UTF_8)))
         val scene = JSONObject()
             .put("protectedKey", wrapped)
-            .put("version", (timeMs + 86_400_000L).toString())
+            .put("version", versionOverride ?: (timeMs + 86_400_000L).toString())
             .put("negotiationVersion", server.negotiationVersion)
         return JSONObject().put("SCENE_1", scene).toString()
     }
