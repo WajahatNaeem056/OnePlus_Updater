@@ -310,7 +310,7 @@ private fun M3Header(text: String) {
 
 @Composable
 private fun M3Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(modifier.fillMaxWidth(), shape = com.wajahatnaeem.oneplusupdater.ui.cardShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(content = content)
     }
 }
@@ -329,9 +329,9 @@ private fun M3Row(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
-    var m = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+    var m = Modifier.fillMaxWidth().heightIn(min = if (supporting != null) 68.dp else 52.dp)
     if (onClick != null) m = m.clickable(onClick = onClick)
-    Row(m.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(m.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         icon?.let { Icon(it, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(24.dp)) }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor)
