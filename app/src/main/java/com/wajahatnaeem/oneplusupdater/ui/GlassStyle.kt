@@ -134,15 +134,16 @@ internal fun appTextButtonColors(): ButtonColors =
     if (LocalGlass.current) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface) else ButtonDefaults.textButtonColors()
 
 /** Grouped-list colours: plain background, solid cards, one blue accent. */
-internal fun glassColorScheme(dark: Boolean): ColorScheme {
+internal fun glassColorScheme(dark: Boolean, amoled: Boolean = false): ColorScheme {
     val accent = if (dark) Color(0xFF409CFF) else Color(0xFF0066CC)
-    val bg = if (dark) Color.Black else Color(0xFFF2F2F7)
-    val card = if (dark) Color(0xFF1C1C1E) else Color.White
-    val inset = if (dark) Color(0xFF2C2C2E) else Color(0xFFF2F2F7)
-    val selection = if (dark) Color(0xFF38383A) else Color(0xFFE5E5EA)
+    // AMOLED = pure black page; Dark = dark grey page with lighter cards on top.
+    val bg = if (dark) (if (amoled) Color.Black else Color(0xFF1C1C1E)) else Color(0xFFF2F2F7)
+    val card = if (dark) (if (amoled) Color(0xFF1C1C1E) else Color(0xFF2C2C2E)) else Color.White
+    val inset = if (dark) (if (amoled) Color(0xFF2C2C2E) else Color(0xFF3A3A3C)) else Color(0xFFF2F2F7)
+    val selection = if (dark) (if (amoled) Color(0xFF38383A) else Color(0xFF48484A)) else Color(0xFFE5E5EA)
     val ink = if (dark) Color.White else Color.Black
     val mute = if (dark) Color(0xFF98989F) else Color(0xFF6C6C70)
-    val line = if (dark) Color(0xFF38383A) else Color(0xFFD8D8DC)
+    val line = if (dark) (if (amoled) Color(0xFF38383A) else Color(0xFF48484A)) else Color(0xFFD8D8DC)
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = accent, onPrimary = Color.White, primaryContainer = selection, onPrimaryContainer = accent,

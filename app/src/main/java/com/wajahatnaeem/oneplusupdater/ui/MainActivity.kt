@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
                 c.isAppearanceLightStatusBars = !dark
                 c.isAppearanceLightNavigationBars = !dark
             }
-            val scheme = glassColorScheme(dark)
+            val scheme = glassColorScheme(dark, vm.themeMode == 3)
             MaterialTheme(
                 colorScheme = scheme,
             ) {
