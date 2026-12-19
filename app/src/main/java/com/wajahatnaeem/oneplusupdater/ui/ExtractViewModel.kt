@@ -106,33 +106,33 @@ class ExtractViewModel(private val app: Application) : AndroidViewModel(app) {
         if (names.isEmpty()) return
         // A fresh start must not pick up saved progress of an older, different OTA.
         names.forEach { extractor.clearExtractionState(it) }
-        setPaused(false)
+        applyPaused(false)
         lastSource = s.source; lastVersion = s.versionName
         enqueue(s.source, s.versionName, names)
         sheet = null
     }
 
-    private fun setPaused(on: Boolean) {
+    private fun applyPaused(on: Boolean) {
         paused = on
         prefs.edit().putBoolean("extract_paused", on).apply()
     }
 
-    fun pause() { setPaused(true); workId?.let { work.cancelWorkById(it) } }
+    fun pause() { applyPaused(true); workId?.let { work.cancelWorkById(it) } }
 
     fun resume() {
         if (lastSource.isBlank() || workNames.isEmpty()) return
-        setPaused(false)
+        applyPaused(false)
         enqueue(lastSource, lastVersion, workNames)
     }
 
     fun cancel() {
-        setPaused(false)
+        applyPaused(false)
         workId?.let { work.cancelWorkById(it) }
         workNames.forEach { extractor.clearExtractionState(it) }
     }
 
     fun dismissStatus() {
-        setPaused(false)
+        applyPaused(false)
         workNames.forEach { extractor.clearExtractionState(it) }
         workId = null; workNames = emptyList()
     }
