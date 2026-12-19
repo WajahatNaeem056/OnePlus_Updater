@@ -1,9 +1,5 @@
 package com.wajahatnaeem.oneplusupdater.extract.network
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 
 import java.io.InputStream
@@ -32,31 +28,8 @@ class RangeHttpClient(
         }
     }
 
-    /** Multi-connection fetch (aria2-style): big ranges are split across parallel connections. */
+    /** Fetch bytes [start]..[end] inclusive. Enforces HTTP 206 with retry logic. */
     suspend fun fetchBytes(url: String, start: Long, end: Long): ByteArray {
-        val total = end - start + 1
-        if (total <= MIN_SPLIT) return fetchSingle(url, start, end)
-        val parts = minOf(MAX_CONN.toLong(), total / MIN_SPLIT).toInt().coerceAtLeast(2)
-        val partSize = (total + parts - 1) / parts
-        val out = ByteArray(total.toInt())
-        coroutineScope {
-            (0 until parts).map { i ->
-                val s = start + i * partSize
-                val e = minOf(end, s + partSize - 1)
-                async(Dispatchers.IO) {
-                    if (s <= e) fetchSingle(url, s, e).copyInto(out, (s - start).toInt())
-                }
-            }.awaitAll()
-        }
-        return out
-    }
-
-    private companion object {
-        const val MAX_CONN = 8
-        const val MIN_SPLIT = 512 * 1024L
-    }
-
-    private suspend fun fetchSingle(url: String, start: Long, end: Long): ByteArray {
         var lastException: Exception? = null
         var delay = 2000L // Start with 2s delay
         val maxRetries = 5
