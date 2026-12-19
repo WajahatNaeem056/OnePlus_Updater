@@ -182,7 +182,7 @@ fun UpdateTab(vm: OtaViewModel) {
             if (vm.oldBuilds.isNotEmpty()) {
                 Card(Modifier.fillMaxWidth(), shape = cardShape(30.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                    Column(Modifier.padding(8.dp)) {
+                    Column(Modifier.padding(11.dp)) {
                         AndroidChips(vm.oldBuilds, vm.androidFilter, vm::pickAndroid, inCard = true)
                         checkButton()
                     }
@@ -901,9 +901,9 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
         // The menu is anchored here so it opens under the value on the right.
         Box {
             if (inCard) {
-                Surface(onClick = { open = true }, shape = RoundedCornerShape(22.dp), color = cs.surfaceContainerHighest) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, color = cs.secondary)
+                Surface(onClick = { open = true }, shape = RoundedCornerShape(21.dp), color = cs.surfaceContainerHighest) {
+                    Row(Modifier.height(42.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, fontSize = 18.sp, color = cs.secondary)
                         Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.secondary)
                     }
                 }
@@ -915,22 +915,28 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
             }
             DropdownMenu(
                 expanded = open, onDismissRequest = { open = false },
-                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
-                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHighest,
+                modifier = Modifier.width(if (inCard) 158.dp else 168.dp), offset = DpOffset(0.dp, 8.dp),
+                shape = RoundedCornerShape(if (inCard) 26.dp else 24.dp), containerColor = cs.surfaceContainerHighest,
                 border = BorderStroke(1.dp, cs.outline), shadowElevation = 12.dp,
             ) {
                 val options = listOf<Int?>(null) + versions
-                PillMenuItems(
+                val onPickIndex: (Int) -> Unit = { i -> open = false; onPick(options[i]) }
+                if (inCard) PillMenuItems(
                     labels = options.map { label(it) },
                     selectedIndex = options.indexOf(selected).coerceAtLeast(0),
-                    onPick = { i -> open = false; onPick(options[i]) },
+                    onPick = onPickIndex,
+                    rowHeight = 40.dp, edgePadding = 7.dp, insetX = 0.dp, insetY = 0.dp, textPadding = 14.dp, showTick = true,
+                ) else PillMenuItems(
+                    labels = options.map { label(it) },
+                    selectedIndex = options.indexOf(selected).coerceAtLeast(0),
+                    onPick = onPickIndex,
                 )
             }
         }
     }
     if (inCard) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Update version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Update version", style = MaterialTheme.typography.bodyLarge, fontSize = 17.sp, modifier = Modifier.weight(1f))
             picker()
         }
     } else {

@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wajahatnaeem.oneplusupdater.ui.AppIcons
 import com.wajahatnaeem.oneplusupdater.ui.glass.animation.DampedDragAnimation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -51,6 +54,11 @@ fun PillMenuItems(
     onPick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     rowHeight: Dp = 44.dp,
+    edgePadding: Dp = 6.dp,
+    insetX: Dp = 6.dp,
+    insetY: Dp = 2.dp,
+    textPadding: Dp = 18.dp,
+    showTick: Boolean = false,
 ) {
     val count = labels.size
     if (count == 0) return
@@ -59,8 +67,8 @@ fun PillMenuItems(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val rowPx = with(density) { rowHeight.toPx() }
-    val insetXPx = with(density) { 6.dp.toPx() }
-    val insetYPx = with(density) { 2.dp.toPx() }
+    val insetXPx = with(density) { insetX.toPx() }
+    val insetYPx = with(density) { insetY.toPx() }
     var widthPx by remember { mutableFloatStateOf(0f) }
     var current by remember { mutableIntStateOf(selectedIndex) }
     val onPickUpdated by rememberUpdatedState(onPick)
@@ -93,7 +101,7 @@ fun PillMenuItems(
         )
     }
 
-    Box(modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+    Box(modifier.fillMaxWidth().padding(horizontal = edgePadding)) {
         Box(
             Modifier
                 .onGloballyPositioned { widthPx = it.size.width.toFloat() }
@@ -104,7 +112,7 @@ fun PillMenuItems(
                     // Blue only for the row under the pill, and only while it is pressed.
                     val k = (1f - abs(drag.value - i)).coerceIn(0f, 1f) * drag.pressProgress
                     Box(
-                        Modifier.fillMaxWidth().height(rowHeight).padding(horizontal = 18.dp)
+                        Modifier.fillMaxWidth().height(rowHeight).padding(horizontal = textPadding)
                             .semantics(mergeDescendants = true) {
                                 role = Role.RadioButton
                                 selected = i == current
@@ -113,6 +121,7 @@ fun PillMenuItems(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(label, style = MaterialTheme.typography.bodyLarge, color = lerp(cs.onSurface, cs.primary, k))
+                        if (showTick && i == current) Icon(AppIcons.Check, null, Modifier.align(Alignment.CenterEnd).size(18.dp), tint = cs.onSurface)
                     }
                 }
             }
@@ -134,8 +143,8 @@ fun PillMenuItems(
                             cornerRadius = CornerRadius(size.height / 2f),
                         )
                     }
-                    .height(rowHeight - 4.dp)
-                    .width(with(density) { widthPx.toDp() } - 12.dp)
+                    .height(rowHeight - insetY * 2)
+                    .width(with(density) { widthPx.toDp() } - insetX * 2)
             )
         }
     }
