@@ -430,14 +430,9 @@ private fun SettingsCard(content: @Composable () -> Unit) {
     }
 }
 
-/** Glasmio's thin list separator: white 17% in dark themes, light grey in light themes. */
-@Composable
-private fun glasmioSeparator(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0x2BFFFFFF) else Color(0xFFE6E6E6)
-
 @Composable
 private fun SettingsDivider() {
-    HorizontalDivider(Modifier.padding(start = 60.dp), color = glasmioSeparator())
+    HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outline)
 }
 
 /** Icon, title + subtitle and a switch; the whole row toggles. Dimmed when the group is off. */
@@ -450,8 +445,8 @@ private fun SettingsSwitchRow(icon: ImageVector, title: String, sub: String, che
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = appSwitchColors())
     }
@@ -473,8 +468,8 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(AppIcons.Schedule, null, Modifier.size(24.dp), tint = cs.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Check every", fontSize = 16.sp, maxLines = 1)
-            Text(intervalLabel(minutes), fontSize = 14.sp, color = cs.onSurfaceVariant, maxLines = 1)
+            Text("Check every", fontSize = 17.sp, maxLines = 1)
+            Text(intervalLabel(minutes), fontSize = 15.sp, color = cs.onSurfaceVariant, maxLines = 1)
         }
         // The menu is anchored at the chevron so it opens on the right, under the row.
         Box {
@@ -549,13 +544,13 @@ private fun AppLogo(size: androidx.compose.ui.unit.Dp) {
 
 @Composable
 internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boolean, onClick: () -> Unit) {
-    if (divider) HorizontalDivider(Modifier.padding(start = 60.dp), color = glasmioSeparator())
+    if (divider) HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outline)
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 68.dp).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 16.sp, maxLines = 1)
-            Text(sub, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 17.sp, maxLines = 1)
+            Text(sub, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(AppIcons.OpenOutward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
