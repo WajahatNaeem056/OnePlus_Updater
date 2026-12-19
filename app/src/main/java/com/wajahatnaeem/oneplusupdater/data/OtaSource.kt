@@ -69,10 +69,11 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
                         if (v is RegionGuard.Verdict.Unverifiable) notes += "${s.type.label}: package model couldn't be verified"
                         found += out.pkg
                         val b = best
-                        // Newest version wins. Same version on both servers: the OnePlus server wins, the backup only fills in when it is newer.
+                        // Newest version wins. Same version from several servers: the better-ranked source wins (OnePlus before backup),
+                        // whichever answered first. Answers arrive in speed order, so arrival order must not decide a tie.
                         val newer = b != null && isNewerVersion(out.pkg.cmpVersion(), b.cmpVersion())
                         val sameButOfficial = b != null && !newer && !isNewerVersion(b.cmpVersion(), out.pkg.cmpVersion()) &&
-                            out.pkg.source == SourceType.OPLUS_DIRECT && b.source != SourceType.OPLUS_DIRECT
+                            out.pkg.source.rank() < b.source.rank()
                         if (b == null || newer || sameButOfficial) best = out.pkg
                     }
                 }
@@ -96,6 +97,14 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
         val name = links.fileName(pkg.url) ?: return pkg
         return pkg.copy(fileName = name)
     }
+}
+
+/** Lower = preferred when two sources report the same version. */
+private fun SourceType.rank() = when (this) {
+    SourceType.OPLUS_DIRECT -> 0
+    SourceType.OPLUS_EARLY -> 1
+    SourceType.OXYGEN_UPDATER -> 2
+    else -> 3
 }
 
 private fun OtaPackage.cmpVersion() = version.takeIf { it.any(Char::isDigit) } ?: otaVersion.orEmpty()
