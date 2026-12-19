@@ -16,7 +16,6 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import chromeos_update_engine.UpdateMetadata.InstallOperation
 import com.wajahatnaeem.oneplusupdater.extract.engine.OtaExtractor
-import com.wajahatnaeem.oneplusupdater.extract.network.NetStats
 import com.wajahatnaeem.oneplusupdater.extract.resume.ExtractionState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +37,6 @@ class PartitionExtractorWorker(
         const val PROGRESS_KEY = "progress"
         const val CURRENT_PARTITION_KEY = "current_partition"
         const val OUTPUT_DIR_KEY = "output_dir"
-        const val SPEED_KEY = "speed"
 
         private const val NOTIFICATION_ID = 4050
         private const val CHANNEL_ID = "partition_extraction_channel"
@@ -46,9 +44,6 @@ class PartitionExtractorWorker(
 
     private val otaExtractor = OtaExtractor(applicationContext)
     private var lastNotificationTime = 0L
-    private var speedAt = 0L
-    private var speedBytes = 0L
-    private var speed = 0L
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val source = inputData.getString(KEY_SOURCE) ?: return@withContext Result.failure()
@@ -113,11 +108,8 @@ class PartitionExtractorWorker(
 
     private suspend fun updateProgress(titleName: String, current: String, state: ExtractionState, index: Int, total: Int) {
         val overall = ((index * 100) + state.progressPercent) / total
+        setProgress(workDataOf(PROGRESS_KEY to overall, CURRENT_PARTITION_KEY to current))
         val now = System.currentTimeMillis()
-        val b = NetStats.bytes.get()
-        if (speedAt == 0L) { speedAt = now; speedBytes = b }
-        else if (now - speedAt >= 1000L) { speed = (b - speedBytes) * 1000 / (now - speedAt); speedAt = now; speedBytes = b }
-        setProgress(workDataOf(PROGRESS_KEY to overall, CURRENT_PARTITION_KEY to current, SPEED_KEY to speed))
         if (now - lastNotificationTime >= 1000L) {
             lastNotificationTime = now
             val text = if (total > 1) "$overall% • $current" else "$overall%"

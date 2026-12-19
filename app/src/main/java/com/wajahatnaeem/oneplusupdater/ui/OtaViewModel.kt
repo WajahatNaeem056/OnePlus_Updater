@@ -65,11 +65,6 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     var bgMinutes by mutableIntStateOf(prefs.getInt("bg_minutes", UpdateScheduler.DEFAULT_MINUTES))
         private set
 
-    /** Parallel connections for link extraction. */
-    var connections by mutableIntStateOf(prefs.getInt("connections", 8))
-        private set
-    fun changeConnections(n: Int) { connections = n; prefs.edit().putInt("connections", n).apply() }
-
     init { applyBackgroundCheck() }
 
     fun changeBgEnabled(on: Boolean) {

@@ -240,7 +240,6 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
     val finished = state?.isFinished == true
     val progress = info?.progress?.getInt(PartitionExtractorWorker.PROGRESS_KEY, -1)?.takeIf { it >= 0 }
     val current = info?.progress?.getString(PartitionExtractorWorker.CURRENT_PARTITION_KEY)
-    val speed = info?.progress?.getLong(PartitionExtractorWorker.SPEED_KEY, 0L) ?: 0L
     val outDir = info?.outputData?.getString(PartitionExtractorWorker.OUTPUT_DIR_KEY)
     val error = info?.outputData?.getString("error")
 
@@ -271,7 +270,7 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
             if (progress != null) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
             else LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(
-                (current?.let { "$it · " } ?: "") + (progress?.let { "$it%" } ?: "Starting…") + (if (speed > 0) " · %.1f MB/s".format(speed / 1048576.0) else ""),
+                (current?.let { "$it · " } ?: "") + (progress?.let { "$it%" } ?: "Starting…"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

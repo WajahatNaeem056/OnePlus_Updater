@@ -10,11 +10,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Total bytes downloaded so far; the worker diffs it to show speed. */
-object NetStats { val bytes = java.util.concurrent.atomic.AtomicLong() }
-
 class RangeHttpClient(
-    private val maxConnections: () -> Int = { 8 },
     connectTimeoutSec: Long = 30,
     readTimeoutSec: Long = 120
 ) {
@@ -39,8 +35,8 @@ class RangeHttpClient(
     /** Multi-connection fetch (aria2-style): big ranges are split across parallel connections. */
     suspend fun fetchBytes(url: String, start: Long, end: Long): ByteArray {
         val total = end - start + 1
-        if (total <= MIN_SPLIT || maxConnections() <= 1) return fetchSingle(url, start, end)
-        val parts = minOf(maxConnections().toLong(), total / MIN_SPLIT).toInt().coerceAtLeast(1)
+        if (total <= MIN_SPLIT) return fetchSingle(url, start, end)
+        val parts = minOf(MAX_CONN.toLong(), total / MIN_SPLIT).toInt().coerceAtLeast(2)
         val partSize = (total + parts - 1) / parts
         val out = ByteArray(total.toInt())
         coroutineScope {
@@ -56,6 +52,7 @@ class RangeHttpClient(
     }
 
     private companion object {
+        const val MAX_CONN = 8
         const val MIN_SPLIT = 512 * 1024L
     }
 
@@ -88,7 +85,7 @@ class RangeHttpClient(
                     error("Expected 206/200, got $code. Msg: ${conn.responseMessage}")
                 }
                 
-                return conn.inputStream.readBytes().also { NetStats.bytes.addAndGet(it.size.toLong()) }
+                return conn.inputStream.readBytes()
             } catch (e: Exception) {
                 lastException = e
                 if (attempt < maxRetries) {
