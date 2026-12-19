@@ -25,9 +25,7 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
         val notes = mutableListOf<String>()
         var sawNoUpdate = false
         for (group in groups) {
-            // China devices: the OnePlus server only. The backup source is never asked (regionId 1 = China).
-            val active = (if (dev.regionId == 1) group.filter { it.type != SourceType.OXYGEN_UPDATER } else group)
-                .filter { only == null || it.type == only }
+            val active = group.filter { only == null || it.type == only }
             val took = java.util.concurrent.ConcurrentHashMap<SourceType, Long>()
             suspend fun ask(s: OtaSource): Pair<OtaSource, SourceOutcome> {
                 val t0 = System.nanoTime()
