@@ -26,6 +26,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
+import com.wajahatnaeem.oneplusupdater.ui.glass.PillDropdown
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -191,27 +192,12 @@ private fun NumberRow(label: String, value: Int, unit: String, options: List<Int
                 Text("$value$unit", color = cs.onSurfaceVariant)
                 Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
             }
-            DropdownMenu(
-                expanded = open && enabled, onDismissRequest = { open = false },
-                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
-                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHigh,
-                border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 12.dp,
-            ) {
-                options.forEach { n ->
-                    val on = n == value
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) cs.secondaryContainer else Color.Transparent)
-                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(n) }
-                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text("$n$unit", style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (on) cs.onSecondaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
-                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.secondary)
-                    }
-                }
-            }
+            PillDropdown(
+                expanded = open && enabled, onDismiss = { open = false },
+                labels = options.map { "$it$unit" },
+                selectedIndex = options.indexOf(value).coerceAtLeast(0),
+                onPick = { i -> open = false; onPick(options[i]) },
+            )
         }
     }
 }

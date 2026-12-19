@@ -86,6 +86,7 @@ import com.wajahatnaeem.oneplusupdater.background.UpdateScheduler
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import com.wajahatnaeem.oneplusupdater.data.ChangelogPage
+import com.wajahatnaeem.oneplusupdater.ui.glass.PillDropdown
 import com.wajahatnaeem.oneplusupdater.ui.glass.PillMenuItems
 import androidx.compose.runtime.setValue
 import android.widget.Toast
@@ -475,19 +476,13 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
         // The menu is anchored at the chevron so it opens on the right, under the row.
         Box {
             Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
-            DropdownMenu(
-                expanded = open, onDismissRequest = { open = false },
-                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
-                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHigh,
-                border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 12.dp,
-            ) {
-                val choices = UpdateScheduler.choices
-                PillMenuItems(
-                    labels = choices.map { intervalLabel(it) },
-                    selectedIndex = choices.indexOf(minutes).coerceAtLeast(0),
-                    onPick = { i -> open = false; onPick(choices[i]) },
-                )
-            }
+            val choices = UpdateScheduler.choices
+            PillDropdown(
+                expanded = open, onDismiss = { open = false },
+                labels = choices.map { intervalLabel(it) },
+                selectedIndex = choices.indexOf(minutes).coerceAtLeast(0),
+                onPick = { i -> open = false; onPick(choices[i]) },
+            )
         }
     }
 }
@@ -913,25 +908,13 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
                     Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.secondary)
                 }
             }
-            DropdownMenu(
-                expanded = open, onDismissRequest = { open = false },
-                modifier = Modifier.width(if (inCard) 158.dp else 168.dp), offset = DpOffset(0.dp, 8.dp),
-                shape = RoundedCornerShape(if (inCard) 26.dp else 24.dp), containerColor = cs.surfaceContainerHighest,
-                border = BorderStroke(1.dp, cs.outline), shadowElevation = 12.dp,
-            ) {
-                val options = listOf<Int?>(null) + versions
-                val onPickIndex: (Int) -> Unit = { i -> open = false; onPick(options[i]) }
-                if (inCard) PillMenuItems(
-                    labels = options.map { label(it) },
-                    selectedIndex = options.indexOf(selected).coerceAtLeast(0),
-                    onPick = onPickIndex,
-                    rowHeight = 40.dp, edgePadding = 7.dp, insetX = 0.dp, insetY = 0.dp, textPadding = 14.dp,
-                ) else PillMenuItems(
-                    labels = options.map { label(it) },
-                    selectedIndex = options.indexOf(selected).coerceAtLeast(0),
-                    onPick = onPickIndex,
-                )
-            }
+            val options = listOf<Int?>(null) + versions
+            PillDropdown(
+                expanded = open, onDismiss = { open = false },
+                labels = options.map { label(it) },
+                selectedIndex = options.indexOf(selected).coerceAtLeast(0),
+                onPick = { i -> open = false; onPick(options[i]) },
+            )
         }
     }
     if (inCard) {

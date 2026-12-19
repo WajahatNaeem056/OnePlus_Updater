@@ -2,12 +2,15 @@
 
 package com.wajahatnaeem.oneplusupdater.ui.glass
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +36,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.wajahatnaeem.oneplusupdater.ui.glass.animation.DampedDragAnimation
 import kotlinx.coroutines.delay
@@ -142,5 +146,31 @@ fun PillMenuItems(
                     .width(with(density) { widthPx.toDp() } - insetX * 2)
             )
         }
+    }
+}
+
+/**
+ * The one dropdown look used everywhere in the app (same as the Home "Update version" menu):
+ * 158dp wide, 26dp corners, 40dp rows, flat pill filling each row. Anchor it inside a Box under the value.
+ */
+@Composable
+fun PillDropdown(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    labels: List<String>,
+    selectedIndex: Int,
+    onPick: (Int) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    DropdownMenu(
+        expanded = expanded, onDismissRequest = onDismiss,
+        modifier = Modifier.width(158.dp), offset = DpOffset(0.dp, 8.dp),
+        shape = RoundedCornerShape(26.dp), containerColor = cs.surfaceContainerHighest,
+        border = BorderStroke(1.dp, cs.outline), shadowElevation = 12.dp,
+    ) {
+        PillMenuItems(
+            labels = labels, selectedIndex = selectedIndex, onPick = onPick,
+            rowHeight = 40.dp, edgePadding = 7.dp, insetX = 0.dp, insetY = 0.dp, textPadding = 14.dp,
+        )
     }
 }
