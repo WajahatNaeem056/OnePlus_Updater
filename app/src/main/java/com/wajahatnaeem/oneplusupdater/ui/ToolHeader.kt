@@ -1,6 +1,5 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -26,7 +25,7 @@ import androidx.compose.ui.unit.dp
 fun ToolBackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     FilledTonalIconButton(
-        onClick = onClick, modifier = modifier.size(36.dp).border(1.dp, cs.outlineVariant, CircleShape), shape = CircleShape,
+        onClick = onClick, modifier = modifier.size(36.dp), shape = CircleShape,
         colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = cs.surfaceContainerHighest, contentColor = cs.onSurface),
     ) { Icon(AppIcons.ArrowBackBold, "Back", Modifier.size(20.dp)) }
 }
