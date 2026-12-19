@@ -128,6 +128,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                 else -> "Flasher Builder makes a flashable package, Downloader fetches OTA and other files, and Partition Extraction pulls out boot and other images."
             }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = if (page == 0) 12.sp else TextUnit.Unspecified, lineHeight = if (page == 0) 17.sp else TextUnit.Unspecified,
+                fontWeight = if (page == 0) FontWeight.Medium else null,
                 modifier = Modifier.padding(horizontal = 4.dp))
         }
 
@@ -306,7 +307,7 @@ private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                Text(subtitle, fontSize = 13.sp, color = cs.onSurfaceVariant)
+                Text(subtitle, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
             }
             Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
         }
