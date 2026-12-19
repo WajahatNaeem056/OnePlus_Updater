@@ -59,6 +59,8 @@ fun PillMenuItems(
     modifier: Modifier = Modifier,
     rowHeight: Dp = 44.dp,
 ) {
+    val pillInsetX = 6.dp
+    val pillInsetY = 2.dp
     val count = labels.size
     if (count == 0) return
     val cs = MaterialTheme.colorScheme
@@ -68,6 +70,8 @@ fun PillMenuItems(
     val scope = rememberCoroutineScope()
     val itemsBackdrop = rememberLayerBackdrop(backgroundColor = cs.surfaceContainerHighest)
     val rowPx = with(density) { rowHeight.toPx() }
+    val insetYPx = with(density) { pillInsetY.toPx() }
+    val insetXPx = with(density) { pillInsetX.toPx() }
     var widthPx by remember { mutableFloatStateOf(0f) }
     var current by remember { mutableIntStateOf(selectedIndex) }
     val onPickUpdated by rememberUpdatedState(onPick)
@@ -80,7 +84,7 @@ fun PillMenuItems(
             valueRange = 0f..lastIndex,
             visibilityThreshold = 0.001f,
             initialScale = 1f,
-            pressedScale = 1.06f,
+            pressedScale = 1.03f,
             canDrag = { it.y in 0f..(rowPx * count) },
             onDragStarted = { pos ->
                 updateValue((pos.y / rowPx).toInt().coerceIn(0, count - 1).toFloat())
@@ -119,14 +123,14 @@ fun PillMenuItems(
                     Text(
                         label,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = if (accent) cs.primary else cs.onSurface,
+                        color = if (accent) androidx.compose.ui.graphics.lerp(cs.onSurface, cs.primary, drag.pressProgress) else cs.onSurface,
                     )
                 }
             }
         }
     }
 
-    Box(modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp)) {
+    Box(modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp)) {
         // Accent-coloured copy of the rows: the pill refracts this, like the bar's selected tab.
         Box(Modifier.clearAndSetSemantics {}.alpha(0f).layerBackdrop(itemsBackdrop)) { rows(true) }
         Box(
@@ -138,7 +142,8 @@ fun PillMenuItems(
         if (widthPx > 0f) {
             Box(
                 Modifier
-                    .graphicsLayer { translationY = drag.value * rowPx }
+                    .graphicsLayer { translationX = insetXPx
+                        translationY = drag.value * rowPx + insetYPx }
                     .drawBackdrop(
                         backdrop = itemsBackdrop,
                         shape = { pillShape },
@@ -156,8 +161,8 @@ fun PillMenuItems(
                             scaleX = drag.scaleX
                             scaleY = drag.scaleY
                             val velocity = drag.velocity / 10f
-                            scaleY /= 1f - (velocity * 0.75f).fastCoerceIn(-0.2f, 0.2f)
-                            scaleX *= 1f - (velocity * 0.25f).fastCoerceIn(-0.2f, 0.2f)
+                            scaleY /= 1f - (velocity * 0.75f).fastCoerceIn(-0.06f, 0.06f)
+                            scaleX *= 1f - (velocity * 0.25f).fastCoerceIn(-0.03f, 0.03f)
                         },
                         onDrawSurface = {
                             val progress = drag.pressProgress
@@ -175,8 +180,8 @@ fun PillMenuItems(
                             alpha = drag.pressProgress,
                         )
                     }
-                    .height(rowHeight)
-                    .width(with(density) { widthPx.toDp() })
+                    .height(rowHeight - pillInsetY * 2)
+                    .width(with(density) { widthPx.toDp() } - pillInsetX * 2)
             )
         }
     }
