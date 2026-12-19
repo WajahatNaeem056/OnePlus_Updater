@@ -25,7 +25,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -62,8 +61,6 @@ fun PillMenuItems(
     val rowPx = with(density) { rowHeight.toPx() }
     val insetXPx = with(density) { 6.dp.toPx() }
     val insetYPx = with(density) { 2.dp.toPx() }
-    // DropdownMenu adds 8dp above and below its content; take 4dp of that back so the gap stays small.
-    val trimPx = with(density) { 4.dp.roundToPx() }
     var widthPx by remember { mutableFloatStateOf(0f) }
     var current by remember { mutableIntStateOf(selectedIndex) }
     val onPickUpdated by rememberUpdatedState(onPick)
@@ -96,13 +93,7 @@ fun PillMenuItems(
         )
     }
 
-    Box(
-        modifier.fillMaxWidth().padding(horizontal = 6.dp)
-            .layout { measurable, constraints ->
-                val p = measurable.measure(constraints)
-                layout(p.width, p.height - trimPx * 2) { p.place(0, -trimPx) }
-            }
-    ) {
+    Box(modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
         Box(
             Modifier
                 .onGloballyPositioned { widthPx = it.size.width.toFloat() }
