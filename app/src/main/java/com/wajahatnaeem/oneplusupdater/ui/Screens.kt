@@ -367,6 +367,12 @@ fun SettingsTab(vm: OtaViewModel) {
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsHeader("Download")
+                SettingsCard { ConnectionsRow(vm.connections) { vm.changeConnections(it) } }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader("About")
                 SettingsCard {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -487,6 +493,44 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
                     selectedIndex = choices.indexOf(minutes).coerceAtLeast(0),
                     onPick = { i -> open = false; onPick(choices[i]) },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConnectionsRow(current: Int, onPick: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clickable { open = true }.padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(AppIcons.Download, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Connections", fontSize = 16.sp, maxLines = 1)
+            Text("$current parallel (partition extraction)", fontSize = 13.sp, color = cs.onSurfaceVariant, maxLines = 1)
+        }
+        Box {
+            Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
+            DropdownMenu(
+                expanded = open, onDismissRequest = { open = false },
+                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
+                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHigh,
+                border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 12.dp,
+            ) {
+                listOf(1, 4, 8, 16).forEach { n ->
+                    val on = n == current
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (on) cs.secondaryContainer else Color.Transparent)
+                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(n) }
+                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text("$n", style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (on) cs.onSecondaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
+                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.secondary)
+                    }
+                }
             }
         }
     }
