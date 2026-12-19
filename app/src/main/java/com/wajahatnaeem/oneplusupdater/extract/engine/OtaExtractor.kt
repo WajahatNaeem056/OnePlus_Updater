@@ -51,7 +51,7 @@ data class OtaMetadataMap(
 
 class OtaExtractor(private val context: Context) {
 
-    private val http       = RangeHttpClient(maxConnections = { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).getInt("connections", 8) })
+    private val http       = RangeHttpClient { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).getInt("connections", 8) }
     private val checker    = ServerCapabilityChecker()
     private val stateStore = ExtractionStateStore(context)
 

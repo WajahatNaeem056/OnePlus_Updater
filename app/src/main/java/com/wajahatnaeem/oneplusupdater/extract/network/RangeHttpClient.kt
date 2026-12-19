@@ -14,9 +14,9 @@ import java.net.URL
 object NetStats { val bytes = java.util.concurrent.atomic.AtomicLong() }
 
 class RangeHttpClient(
+    private val maxConnections: () -> Int = { 8 },
     connectTimeoutSec: Long = 30,
-    readTimeoutSec: Long = 120,
-    private val maxConnections: () -> Int = { 8 }
+    readTimeoutSec: Long = 120
 ) {
     private val connectTimeoutMillis = (connectTimeoutSec * 1000).toInt()
     private val readTimeoutMillis = (readTimeoutSec * 1000).toInt()
