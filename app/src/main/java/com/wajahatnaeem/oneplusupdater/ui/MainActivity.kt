@@ -220,7 +220,7 @@ private fun Root(vm: OtaViewModel) {
                         // The Tools list stays composed underneath, so it keeps its own state when Flasher Builder closes.
                         ExtractTab(onOpenFlasher = { flasherOpen = true })
                         if (flasherOpen) Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {   // stops touches reaching the list underneath
-                            FlasherPage(flasherVm, flasherNav, flasherLog, { flasherLog = it }, flasherDark)
+                            FlasherPage(flasherVm, flasherNav, flasherLog, { flasherLog = it }, flasherDark, onBack = { flasherOpen = false })
                         }
                     }
                     else -> SettingsTab(vm)

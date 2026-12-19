@@ -115,18 +115,15 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (page != 0) IconButton(onClick = { page = 0 }) { Icon(AppIcons.ArrowBack, "Back") }
-                Text(when (page) { 1 -> "Downloader"; 2 -> "Partition Extraction"; else -> "Tools" },
-                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = if (page != 0) 0.dp else 4.dp))
-            }
+            if (page != 0) ToolHeader(if (page == 1) "Downloader" else "Partition Extraction", onBack = { page = 0 })
+            else Text("Tools", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 8.dp, start = 4.dp))
         }
         item {
             Text(when (page) {
                 1 -> "Download any OTA file link. Paused downloads continue where they stopped."
                 2 -> "Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip."
-                else -> "Build flashers, download OTA files or pull partition images."
+                else -> "Flasher Builder makes a flashable package, Downloader fetches OTA and other files, and Partition Extraction pulls out boot and other images."
             }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp))
         }
