@@ -109,5 +109,5 @@ private fun SourceType.rank() = when (this) {
 
 private fun OtaPackage.cmpVersion() = version.takeIf { it.any(Char::isDigit) } ?: otaVersion.orEmpty()
 
-private const val GRACE_MS = 6_000L // after the first usable package, how long the other sources may still answer with a newer one
+private const val GRACE_MS = 15_000L // after the first usable package, how long the other sources may still answer with a newer one (= the 15 s per-request cap, so every request in flight has answered or timed out)
 private const val SOURCE_TIMEOUT_MS = 70_000L // above the worst case of the per-request limits (ServiceLocator.apiHttp)
