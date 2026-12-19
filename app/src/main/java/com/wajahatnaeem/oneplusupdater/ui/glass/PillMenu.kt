@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +34,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wajahatnaeem.oneplusupdater.ui.AppIcons
 import com.wajahatnaeem.oneplusupdater.ui.glass.animation.DampedDragAnimation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -58,7 +55,6 @@ fun PillMenuItems(
     insetX: Dp = 6.dp,
     insetY: Dp = 2.dp,
     textPadding: Dp = 18.dp,
-    showTick: Boolean = false,
 ) {
     val count = labels.size
     if (count == 0) return
@@ -121,7 +117,6 @@ fun PillMenuItems(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(label, style = MaterialTheme.typography.bodyLarge, color = lerp(cs.onSurface, cs.primary, k))
-                        if (showTick && i == current) Icon(AppIcons.Check, null, Modifier.align(Alignment.CenterEnd).size(18.dp), tint = cs.onSurface)
                     }
                 }
             }

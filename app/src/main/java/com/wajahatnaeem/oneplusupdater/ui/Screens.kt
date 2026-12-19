@@ -925,7 +925,7 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
                     labels = options.map { label(it) },
                     selectedIndex = options.indexOf(selected).coerceAtLeast(0),
                     onPick = onPickIndex,
-                    rowHeight = 40.dp, edgePadding = 7.dp, insetX = 0.dp, insetY = 0.dp, textPadding = 14.dp, showTick = true,
+                    rowHeight = 40.dp, edgePadding = 7.dp, insetX = 0.dp, insetY = 0.dp, textPadding = 14.dp,
                 ) else PillMenuItems(
                     labels = options.map { label(it) },
                     selectedIndex = options.indexOf(selected).coerceAtLeast(0),
