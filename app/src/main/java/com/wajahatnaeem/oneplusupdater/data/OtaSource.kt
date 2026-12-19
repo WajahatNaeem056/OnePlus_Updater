@@ -65,6 +65,7 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
                         notes += "${s.type.label}: rejected a package for ${v.found}, this device is ${v.expected}"
                     }
                     else -> {
+                        notes += "${s.type.label}: found ${out.pkg.version}"
                         if (v is RegionGuard.Verdict.Unverifiable) notes += "${s.type.label}: package model couldn't be verified"
                         found += out.pkg
                         val b = best
