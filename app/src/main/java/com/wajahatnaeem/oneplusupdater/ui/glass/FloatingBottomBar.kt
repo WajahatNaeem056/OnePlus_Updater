@@ -92,7 +92,7 @@ import kotlin.math.sin
 
 val LocalFloatingBottomBarTabScale = staticCompositionLocalOf { { 1f } }
 
-private val iosIndicatorSpecular = EdgeStroke(
+internal val iosIndicatorSpecular = EdgeStroke(
     width = 1.dp,
     bevel = 2.dp,
     color = Color.White.copy(alpha = 0.12f),
@@ -125,7 +125,7 @@ private fun rememberQuantizedGravityAngle(): State<Float> {
 }
 
 @Composable
-private fun rememberGravityRotatedHighlight(
+internal fun rememberGravityRotatedHighlight(
     base: EdgeStroke,
     extraDegrees: Float,
 ): State<EdgeStroke> {

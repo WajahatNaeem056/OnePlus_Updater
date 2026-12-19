@@ -86,6 +86,7 @@ import com.wajahatnaeem.oneplusupdater.background.UpdateScheduler
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import com.wajahatnaeem.oneplusupdater.data.ChangelogPage
+import com.wajahatnaeem.oneplusupdater.ui.glass.PillMenuItems
 import androidx.compose.runtime.setValue
 import android.widget.Toast
 import androidx.compose.material3.AssistChip
@@ -480,20 +481,12 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
                 shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHigh,
                 border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 12.dp,
             ) {
-                UpdateScheduler.choices.forEach { m ->
-                    val on = m == minutes
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) cs.secondaryContainer else Color.Transparent)
-                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(m) }
-                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(intervalLabel(m), style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (on) cs.onSecondaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
-                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.secondary)
-                    }
-                }
+                val choices = UpdateScheduler.choices
+                PillMenuItems(
+                    labels = choices.map { intervalLabel(it) },
+                    selectedIndex = choices.indexOf(minutes).coerceAtLeast(0),
+                    onPick = { i -> open = false; onPick(choices[i]) },
+                )
             }
         }
     }
@@ -926,20 +919,12 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
                 shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHighest,
                 border = BorderStroke(1.dp, cs.outline), shadowElevation = 12.dp,
             ) {
-                (listOf<Int?>(null) + versions).forEach { v ->
-                    val on = v == selected
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) cs.primaryContainer else Color.Transparent)
-                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(v) }
-                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(label(v), style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (on) cs.onPrimaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
-                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.onPrimaryContainer)
-                    }
-                }
+                val options = listOf<Int?>(null) + versions
+                PillMenuItems(
+                    labels = options.map { label(it) },
+                    selectedIndex = options.indexOf(selected).coerceAtLeast(0),
+                    onPick = { i -> open = false; onPick(options[i]) },
+                )
             }
         }
     }
