@@ -95,12 +95,17 @@ class PartitionExtractorWorker(
             showResultNotification("Extraction complete", "$titleName saved to $where", 1)
             Result.success(workDataOf(OUTPUT_DIR_KEY to where))
         } catch (e: CancellationException) {
-            partitionNames.forEach { otaExtractor.clearExtractionState(it) }
-            showResultNotification("Extraction cancelled", titleName, 3)
+            val paused = applicationContext.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+                .getBoolean("extract_paused", false)
+            if (paused) {
+                showResultNotification("Extraction paused", titleName, 3)
+            } else {
+                partitionNames.forEach { otaExtractor.clearExtractionState(it) }
+                showResultNotification("Extraction cancelled", titleName, 3)
+            }
             throw e
         } catch (e: Exception) {
             Log.e("PartitionExtractor", "Extraction failed for $titleName", e)
-            partitionNames.forEach { otaExtractor.clearExtractionState(it) }
             showResultNotification("Extraction failed", "$titleName: ${e.message ?: "unknown error"}", 2)
             Result.failure(workDataOf("error" to (e.message ?: "unknown error")))
         }

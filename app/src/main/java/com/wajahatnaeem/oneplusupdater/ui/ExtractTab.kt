@@ -252,7 +252,7 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
                     WorkInfo.State.SUCCEEDED -> "Completed"
                     WorkInfo.State.FAILED -> "Failed"
                     WorkInfo.State.CANCELLED -> "Cancelled"
-                    else -> "In progress"
+                    else -> if (evm.paused) "Paused" else "In progress"
                 },
                 fontWeight = FontWeight.SemiBold, color = when (state) {
                     WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> MaterialTheme.colorScheme.error
@@ -261,14 +261,23 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
             )
         }
         Text(evm.workNames.joinToString(", "), fontFamily = FontFamily.Monospace, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        if (!finished) {
+        if (evm.paused) {
+            Text("Paused · progress is saved", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = { evm.resume() }, shape = RoundedCornerShape(20.dp)) { Text("Resume") }
+                OutlinedButton(onClick = { evm.cancel(); evm.dismissStatus() }, shape = RoundedCornerShape(20.dp)) { Text("Cancel") }
+            }
+        } else if (!finished) {
             if (progress != null) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
             else LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(
                 (current?.let { "$it · " } ?: "") + (progress?.let { "$it%" } ?: "Starting…") + (if (speed > 0) " · %.1f MB/s".format(speed / 1048576.0) else ""),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = { evm.cancel() }, shape = RoundedCornerShape(20.dp)) { Text("Cancel") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = { evm.pause() }, shape = RoundedCornerShape(20.dp)) { Text("Pause") }
+                OutlinedButton(onClick = { evm.cancel() }, shape = RoundedCornerShape(20.dp)) { Text("Cancel") }
+            }
         } else {
             if (state == WorkInfo.State.SUCCEEDED && outDir != null) {
                 val ctx = LocalContext.current
@@ -279,7 +288,11 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
             }
             if (state == WorkInfo.State.FAILED && error != null)
                 Text(error, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
-            FilledTonalButton(onClick = { evm.dismissStatus() }, shape = RoundedCornerShape(20.dp)) { Text("Dismiss") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state == WorkInfo.State.FAILED)
+                    FilledTonalButton(onClick = { evm.resume() }, shape = RoundedCornerShape(20.dp)) { Text("Resume") }
+                FilledTonalButton(onClick = { evm.dismissStatus() }, shape = RoundedCornerShape(20.dp)) { Text("Dismiss") }
+            }
         }
     }
 }
