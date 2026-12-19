@@ -80,7 +80,7 @@ import com.wajahatnaeem.oneplusupdater.extract.PartitionExtractorWorker
 // Tab 3: Partition Extraction
 // =================================================================================================
 @Composable
-fun ExtractTab(evm: ExtractViewModel = viewModel()) {
+fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = {}) {
     val pill = RoundedCornerShape(20.dp)
     val ctx = LocalContext.current
 
@@ -126,12 +126,13 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
             Text(when (page) {
                 1 -> "Download any OTA file link. Paused downloads continue where they stopped."
                 2 -> "Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip."
-                else -> "Download OTA files or pull partition images."
+                else -> "Build flashers, download OTA files or pull partition images."
             }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp))
         }
 
         if (page == 0) {
+            item { ToolCard(FlasherIcons.Build, "Flasher Builder", "Build a flashable package from a full OTA.") { onOpenFlasher() } }
             item { ToolCard(FlasherIcons.Download, "Downloader", "Download any OTA file link, with pause and resume.") { page = 1 } }
             item { ToolCard(AppIcons.Extract, "Partition Extraction", "boot, init_boot and more, from a link or a local zip.") { page = 2 } }
         }

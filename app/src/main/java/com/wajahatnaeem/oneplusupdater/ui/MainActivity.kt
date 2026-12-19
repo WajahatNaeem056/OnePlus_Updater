@@ -14,7 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wajahatnaeem.oneplusupdater.flasher.data.MainViewModel as FlasherViewModel
-import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherIcons
+import androidx.activity.compose.BackHandler
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherOverlays
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherPage
 import com.wajahatnaeem.oneplusupdater.flasher.ui.rememberFlasherNav
@@ -162,11 +162,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Root(vm: OtaViewModel) {
-    // Pages: 0 My phone, 1 Devices, 2 Extract, 3 Flasher Builder (Build), 4 Flasher Builder (Log), 5 Settings.
-    // Swiping follows the bar items: Tools <-> Flasher (Build) <-> Settings. Log opens only from the Build|Log switch.
+    // Pages: 0 Home, 1 Devices, 2 Tools, 3 Settings. Flasher Builder opens inside Tools (its Build|Log switch is flasherLog).
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var flasherOpen by rememberSaveable { mutableStateOf(false) }
+    var flasherLog by rememberSaveable { mutableIntStateOf(0) }   // 0 = Build, 1 = Log
     // A page change (and its slide animation) must never turn a stray touch into a tap on the new page.
-    LaunchedEffect(tab) { TapGuard.block(450) }
+    LaunchedEffect(tab, flasherOpen) { TapGuard.block(450) }
     val flasherVm: FlasherViewModel = viewModel()
     val flasherNav = rememberFlasherNav()
     val flasherDark: Boolean? = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> null }
@@ -179,15 +180,15 @@ private fun Root(vm: OtaViewModel) {
             AppIcons.NavHome to "Home",
             AppIcons.Devices to "Devices",
             AppIcons.NavExtract to "Tools",
-            FlasherIcons.Build to "Flasher",
             AppIcons.Settings to "Settings",
         )
     }
-    val barIndex = if (tab <= 2) tab else if (tab <= 4) 3 else 4
-    val openBar: (Int) -> Unit = { tab = when (it) { 3 -> if (tab == 4) 4 else 3; 4 -> 5; else -> it } }
+    val barIndex = tab
+    // Tapping Tools while Flasher Builder is open goes back to the Tools list.
+    val openBar: (Int) -> Unit = { if (it == 2 && tab == 2 && flasherOpen) flasherOpen = false; tab = it }
+    BackHandler(enabled = flasherOpen && tab == 2) { flasherOpen = false }
     // Glass style: pages sit in a pager that follows the finger, and the bar's pill follows the pager.
-    fun barOf(t: Int) = if (t <= 2) t else if (t <= 4) 3 else 4
-    val pager = rememberPagerState(initialPage = barIndex) { 5 }
+    val pager = rememberPagerState(initialPage = barIndex) { 4 }
     var jumping by remember(pager) { mutableStateOf(false) }   // a tab tap is scrolling the pager
     run {
         LaunchedEffect(pager, barIndex) {
@@ -198,20 +199,25 @@ private fun Root(vm: OtaViewModel) {
         }
         LaunchedEffect(pager) {
             snapshotFlow { if (jumping) null else pager.currentPage }.filterNotNull().collect { p ->
-                if (p != barOf(tab)) tab = if (p == 4) 5 else p
+                if (p != tab) tab = p
             }
         }
         LaunchedEffect(pager.isScrollInProgress) { TapGuard.block(250) }
     }
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.statusBarsPadding().fillMaxSize().layerBackdrop(liquid)) {
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 4,
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 3,
                 flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = PagerNavSpring)) { p ->
                 when (p) {
                     0 -> UpdateTab(vm)
                     1 -> OtherTab(vm)
-                    2 -> ExtractTab()
-                    3 -> FlasherPage(flasherVm, flasherNav, if (tab == 4) 1 else 0, { tab = 3 + it }, flasherDark)
+                    2 -> Box(Modifier.fillMaxSize()) {
+                        // The Tools list stays composed underneath, so it keeps its own state when Flasher Builder closes.
+                        ExtractTab(onOpenFlasher = { flasherOpen = true })
+                        if (flasherOpen) Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {   // stops touches reaching the list underneath
+                            FlasherPage(flasherVm, flasherNav, flasherLog, { flasherLog = it }, flasherDark)
+                        }
+                    }
                     else -> SettingsTab(vm)
                 }
             }
@@ -220,7 +226,7 @@ private fun Root(vm: OtaViewModel) {
             GlassFloatingBar(glassItems, barIndex, liquid, openBar)
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
-        FlasherOverlays(flasherVm, flasherNav, visible = tab == 3 || tab == 4, dark = flasherDark)
+        FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
     }
     vm.appUpdate?.let { u ->
         val downloading = vm.updateProgress >= 0
