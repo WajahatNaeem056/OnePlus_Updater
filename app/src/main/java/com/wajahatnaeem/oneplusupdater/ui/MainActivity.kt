@@ -15,6 +15,10 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wajahatnaeem.oneplusupdater.flasher.data.MainViewModel as FlasherViewModel
 import androidx.activity.compose.BackHandler
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AppSettings
+import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherOverlays
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherPage
 import com.wajahatnaeem.oneplusupdater.flasher.ui.rememberFlasherNav
@@ -177,10 +181,11 @@ private fun Root(vm: OtaViewModel) {
     val liquid = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surface)
     val glassItems = remember {
         listOf(
-            AppIcons.NavHome to "Home",
+            // Home and Settings use the same Miuix symbols as KernelSU's bar.
+            MiuixIcons.Symbol.HomeScreen.toImageVector() to "Home",
             AppIcons.Devices to "Devices",
             AppIcons.NavExtract to "Tools",
-            AppIcons.Settings to "Settings",
+            MiuixIcons.Symbol.AppSettings.toImageVector() to "Settings",
         )
     }
     val barIndex = tab

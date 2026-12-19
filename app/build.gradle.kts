@@ -100,6 +100,7 @@ dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
     implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc06")
     implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06")
+    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06")   // Home / Settings icons, same as KernelSU
 
     implementation("androidx.graphics:graphics-shapes:1.1.0")   // continuous card corners (Glass)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
