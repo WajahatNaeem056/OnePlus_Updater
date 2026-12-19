@@ -26,7 +26,7 @@ class OplusEarlySource(
     private class Probe(val json: JSONObject?, val pkg: OtaPackage?, val err: String?)
 
     /** One question to the server: "my phone is on [otaVersion] with patch [patch], what is newer?" */
-    private class Ask(val label: String, val otaVersion: String, val patch: String, val base: Boolean = false)
+    private class Ask(val label: String, val otaVersion: String, val patch: String, val base: Boolean = false, val v5: Boolean = false)
 
     override suspend fun fetch(dev: DeviceInfo, fullOnly: Boolean): SourceOutcome = withContext(Dispatchers.IO) {
         if (OplusV6Client.regionOf(dev.regionId) == null) {
@@ -45,7 +45,10 @@ class OplusEarlySource(
                 async(Dispatchers.IO) {
                     gate.withPermit {
                         try {
-                            val json = v6.query(dev, ask.otaVersion, model, "taste", ask.patch, regionCarrier = ask.base)
+                            val json = if (ask.v5) {
+                                val server = OplusServers.v5ById(dev.regionId) ?: error("no v5 gateway for region ${dev.regionId}")
+                                parser.query(dev.copy(reqMode = "taste"), server, ask.otaVersion)
+                            } else v6.query(dev, ask.otaVersion, model, "taste", ask.patch, regionCarrier = ask.base)
                             Probe(json, parser.parse(json, type), null)
                         } catch (e: Exception) {
                             Probe(null, null, e.message ?: e.javaClass.simpleName)
@@ -83,6 +86,8 @@ class OplusEarlySource(
         // Dummy oldest build + region carrier: the server then answers with the newest full package.
         val base = "${model}_11.H.00_0001_000000000001"
         out[base] = Ask("base", base, dev.securityPatch, base = true)
+        // Same dummy build on the /update/v5 gateway (what Daniel's updater tool uses, reqmode=taste).
+        out["v5:$base"] = Ask("base-v5", base, "", base = true, v5 = true)
         if (dev.otaVersion.isNotBlank() && dev.otaVersion.startsWith(model, ignoreCase = true)) {
             out[dev.otaVersion] = Ask("own", dev.otaVersion, dev.securityPatch)
         }
