@@ -425,14 +425,14 @@ private fun SettingsHeader(text: String) {
 
 @Composable
 private fun SettingsCard(content: @Composable () -> Unit) {
-    Surface(shape = cardShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.fillMaxWidth()) { content() }
     }
 }
 
 @Composable
 private fun SettingsDivider() {
-    HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outline)
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outline)
 }
 
 /** Icon, title + subtitle and a switch; the whole row toggles. Dimmed when the group is off. */
@@ -441,12 +441,12 @@ private fun SettingsSwitchRow(icon: ImageVector, title: String, sub: String, che
     val alpha = if (enabled) 1f else 0.45f
     Row(Modifier.fillMaxWidth()
         .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
-        .heightIn(min = 68.dp).padding(horizontal = 20.dp, vertical = 12.dp).alpha(alpha),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        .padding(horizontal = 16.dp, vertical = 14.dp).alpha(alpha),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = appSwitchColors())
     }
@@ -464,12 +464,12 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { open = true }
-        .heightIn(min = 68.dp).padding(horizontal = 20.dp, vertical = 12.dp).alpha(if (enabled) 1f else 0.6f),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Icon(AppIcons.Schedule, null, Modifier.size(24.dp), tint = cs.onSurfaceVariant)
+        .padding(horizontal = 16.dp, vertical = 14.dp).alpha(if (enabled) 1f else 0.6f),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(AppIcons.Schedule, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Check every", fontSize = 17.sp, maxLines = 1)
-            Text(intervalLabel(minutes), fontSize = 15.sp, color = cs.onSurfaceVariant, maxLines = 1)
+            Text("Check every", fontSize = 16.sp, maxLines = 1)
+            Text(intervalLabel(minutes), fontSize = 13.sp, color = cs.onSurfaceVariant, maxLines = 1)
         }
         // The menu is anchored at the chevron so it opens on the right, under the row.
         Box {
@@ -544,13 +544,13 @@ private fun AppLogo(size: androidx.compose.ui.unit.Dp) {
 
 @Composable
 internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boolean, onClick: () -> Unit) {
-    if (divider) HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outline)
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 68.dp).padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (divider) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outline)
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 17.sp, maxLines = 1)
-            Text(sub, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 16.sp, maxLines = 1)
+            Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(AppIcons.OpenOutward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
