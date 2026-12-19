@@ -123,7 +123,7 @@ class PayloadExtractor(
             
             val bundleStart = header.blobOffset + op.dataOffset
             var bundleLength = op.dataLength
-            val maxBundleSize = 4 * 1024 * 1024L // 4MB
+            val maxBundleSize = 16 * 1024 * 1024L // 16MB
 
             var nextIdx = i + 1
             while (nextIdx < ops.size) {
