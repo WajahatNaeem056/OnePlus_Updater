@@ -35,7 +35,7 @@ class OplusV6Client(private val http: OkHttpClient) {
 
     /** Cert fetch + RSA wrap + request + decrypt. Blocking: call from Dispatchers.IO. */
     /** [patch] overrides the device's own patch level (used when the build being asked about comes from a catalog). */
-    fun query(dev: DeviceInfo, otaVersion: String, model: String, mode: String, patch: String = ""): JSONObject {
+    fun query(dev: DeviceInfo, otaVersion: String, model: String, mode: String, patch: String = "", regionCarrier: Boolean = false): JSONObject {
         val region = regionOf(dev.regionId) ?: error("Region ${dev.regionId} not supported on v6")
         val cert = cert(region.host)
 
@@ -67,7 +67,7 @@ class OplusV6Client(private val http: OkHttpClient) {
             .header("language", region.language).header("newLanguage", region.language)
             .header("romVersion", "unknown").header("androidVersion", "unknown").header("colorOSVersion", "unknown")
             .header("infVersion", "1").header("otaVersion", otaVersion).header("model", model)
-            .header("mode", mode).header("nvCarrier", dev.nvId.trim().ifBlank { region.carrier })
+            .header("mode", mode).header("nvCarrier", (if (regionCarrier) "" else dev.nvId.trim()).ifBlank { region.carrier })
             .header("pipelineKey", "ALLNET").header("operator", "ALLNET").header("companyId", "")
             .header("rsaVersion", "3").header("version", "3")
             .header("deviceId", deviceId).header("x-otci-deviceId", deviceId)

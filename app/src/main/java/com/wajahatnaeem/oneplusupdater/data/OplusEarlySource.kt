@@ -26,7 +26,7 @@ class OplusEarlySource(
     private class Probe(val json: JSONObject?, val pkg: OtaPackage?, val err: String?)
 
     /** One question to the server: "my phone is on [otaVersion] with patch [patch], what is newer?" */
-    private class Ask(val label: String, val otaVersion: String, val patch: String)
+    private class Ask(val label: String, val otaVersion: String, val patch: String, val base: Boolean = false)
 
     override suspend fun fetch(dev: DeviceInfo, fullOnly: Boolean): SourceOutcome = withContext(Dispatchers.IO) {
         if (OplusV6Client.regionOf(dev.regionId) == null) {
@@ -45,7 +45,7 @@ class OplusEarlySource(
                 async(Dispatchers.IO) {
                     gate.withPermit {
                         try {
-                            val json = v6.query(dev, ask.otaVersion, model, "taste", ask.patch)
+                            val json = v6.query(dev, ask.otaVersion, model, "taste", ask.patch, regionCarrier = ask.base)
                             Probe(json, parser.parse(json, type), null)
                         } catch (e: Exception) {
                             Probe(null, null, e.message ?: e.javaClass.simpleName)
@@ -80,6 +80,9 @@ class OplusEarlySource(
      */
     private suspend fun buildAsks(dev: DeviceInfo, model: String): List<Ask> {
         val out = LinkedHashMap<String, Ask>()
+        // Dummy oldest build + region carrier: the server then answers with the newest full package.
+        val base = "${model}_11.H.00_0001_000000000001"
+        out[base] = Ask("base", base, dev.securityPatch, base = true)
         if (dev.otaVersion.isNotBlank() && dev.otaVersion.startsWith(model, ignoreCase = true)) {
             out[dev.otaVersion] = Ask("own", dev.otaVersion, dev.securityPatch)
         }
