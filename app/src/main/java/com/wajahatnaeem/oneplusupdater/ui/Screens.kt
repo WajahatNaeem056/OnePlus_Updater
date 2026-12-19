@@ -682,14 +682,14 @@ private fun FoldCard(title: String, content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
         .animateContentSize()) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 16.dp, vertical = 16.dp),
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(24.dp), tint = if (open) cs.secondary else cs.onSurfaceVariant)
         }
         if (open) {
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outline)
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 18.dp)) { content() }
+            HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = cs.outline)
+            Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 18.dp)) { content() }
         }
     }
 }
@@ -736,8 +736,8 @@ private fun ChangelogRow(content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
-        .clickable { open = true }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Changelog", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        .clickable { open = true }.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Changelog", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
         Text("View", style = MaterialTheme.typography.labelLarge, color = cs.secondary)
     }
     if (open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }) {
