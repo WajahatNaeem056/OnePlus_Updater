@@ -22,6 +22,18 @@ object OplusServers {
             "1615897067573"),
     )
 
+    /** Same keys, but the /update/v5 gateway on the component-ota host (the one Daniel's updater tool uses). */
+    fun v5ById(id: Int): Server? {
+        val s = byId(id) ?: return null
+        val host = when (id) {
+            1 -> "component-ota-cn.allawntech.com"
+            2 -> "component-ota-in.allawnos.com"
+            3 -> "component-ota-eu.allawnos.com"
+            else -> "component-ota-sg.allawnos.com"
+        }
+        return s.copy(name = s.name + " v5", url = "https://$host/update/v5")
+    }
+
     /** Exact region only. An unknown id is NOT silently mapped to the Global gateway. */
     fun byId(id: Int): Server? = all.firstOrNull { it.id == id }
 }

@@ -42,7 +42,6 @@ class OxygenUpdaterSource(private val http: OkHttpClient) : OtaSource {
     }
 
     override suspend fun fetch(dev: DeviceInfo, fullOnly: Boolean): SourceOutcome = withContext(Dispatchers.IO) {
-        if (dev.regionId == 1) return@withContext SourceOutcome.Error("Skipped: not used for China devices")
         val devices = JSONArray(get("devices/enabled"))
         // Model numbers only (never the marketing name, every region shares it), region-specific product name first,
         // and an ambiguous match is refused instead of taking whichever device is listed first.
@@ -72,6 +71,14 @@ class OxygenUpdaterSource(private val http: OkHttpClient) : OtaSource {
         val u = JSONObject(get("mostRecentUpdateData/$deviceId/$methodId"))
         val url = u.optString("download_url")
         if (url.isBlank()) return@withContext SourceOutcome.NoUpdate("Backup server returned no download URL")
+        // Region lock: a China device only takes a CN build, any other device never takes one. The tag sits in the
+        // build name itself, e.g. PJZ110_17.0.2.300(CN01) vs CPH2649_16.0.10.600(EX01).
+        val cnTag = Regex("\\(CN\\d*\\)")
+        val isCnBuild = cnTag.containsMatchIn(u.optString("version_number")) || cnTag.containsMatchIn(u.optString("ota_version_number"))
+        if (dev.regionId == 1 && !isCnBuild)
+            return@withContext SourceOutcome.NoUpdate("Backup server's build is not tagged CN, refused for a China device")
+        if (dev.regionId != 1 && isCnBuild)
+            return@withContext SourceOutcome.NoUpdate("Backup server returned a CN build for a non-China device, refused")
         val size = u.optLong("download_size", 0L)
         SourceOutcome.Found(
             OtaPackage(

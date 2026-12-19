@@ -86,6 +86,8 @@ import com.wajahatnaeem.oneplusupdater.background.UpdateScheduler
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import com.wajahatnaeem.oneplusupdater.data.ChangelogPage
+import com.wajahatnaeem.oneplusupdater.ui.glass.PillDropdown
+import com.wajahatnaeem.oneplusupdater.ui.glass.PillMenuItems
 import androidx.compose.runtime.setValue
 import android.widget.Toast
 import androidx.compose.material3.AssistChip
@@ -181,7 +183,7 @@ fun UpdateTab(vm: OtaViewModel) {
             if (vm.oldBuilds.isNotEmpty()) {
                 Card(Modifier.fillMaxWidth(), shape = cardShape(30.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-                    Column(Modifier.padding(8.dp)) {
+                    Column(Modifier.padding(11.dp)) {
                         AndroidChips(vm.oldBuilds, vm.androidFilter, vm::pickAndroid, inCard = true)
                         checkButton()
                     }
@@ -351,17 +353,6 @@ fun SettingsTab(vm: OtaViewModel) {
             }
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingsHeader("Style")
-                Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        ThemeOption("MD3", !vm.glass) { vm.changeGlass(false) }
-                        ThemeOption("Glasmio", vm.glass) { vm.changeGlass(true) }
-                    }
-                }
-            }
-        }
-        item {
             val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader("Update checks")
@@ -485,27 +476,13 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
         // The menu is anchored at the chevron so it opens on the right, under the row.
         Box {
             Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
-            DropdownMenu(
-                expanded = open, onDismissRequest = { open = false },
-                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
-                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHigh,
-                border = BorderStroke(1.dp, cs.outlineVariant), shadowElevation = 12.dp,
-            ) {
-                UpdateScheduler.choices.forEach { m ->
-                    val on = m == minutes
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) cs.secondaryContainer else Color.Transparent)
-                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(m) }
-                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(intervalLabel(m), style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (on) cs.onSecondaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
-                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.secondary)
-                    }
-                }
-            }
+            val choices = UpdateScheduler.choices
+            PillDropdown(
+                expanded = open, onDismiss = { open = false },
+                labels = choices.map { intervalLabel(it) },
+                selectedIndex = choices.indexOf(minutes).coerceAtLeast(0),
+                onPick = { i -> open = false; onPick(choices[i]) },
+            )
         }
     }
 }
@@ -691,16 +668,16 @@ internal fun ChangelogBody(text: String) {
 private fun FoldCard(title: String, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(cs.surfaceContainerHigh)
-        .border(BorderStroke(0.5.dp, cs.outlineVariant.copy(alpha = 0.5f)), RoundedCornerShape(22.dp)).animateContentSize()) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 16.dp, vertical = 16.dp),
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
+        .animateContentSize()) {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(24.dp), tint = if (open) cs.secondary else cs.onSurfaceVariant)
         }
         if (open) {
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = cs.outline)
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 18.dp)) { content() }
+            HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = cs.outline)
+            Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 18.dp)) { content() }
         }
     }
 }
@@ -747,8 +724,8 @@ private fun ChangelogRow(content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
-        .clickable { open = true }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Changelog", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        .clickable { open = true }.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Changelog", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
         Text("View", style = MaterialTheme.typography.labelLarge, color = cs.secondary)
     }
     if (open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }) {
@@ -919,9 +896,9 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
         // The menu is anchored here so it opens under the value on the right.
         Box {
             if (inCard) {
-                Surface(onClick = { open = true }, shape = RoundedCornerShape(22.dp), color = cs.surfaceContainerHighest) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, color = cs.secondary)
+                Surface(onClick = { open = true }, shape = RoundedCornerShape(21.dp), color = cs.surfaceContainerHighest) {
+                    Row(Modifier.height(42.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, fontSize = 18.sp, color = cs.secondary)
                         Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.secondary)
                     }
                 }
@@ -931,32 +908,18 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
                     Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.secondary)
                 }
             }
-            DropdownMenu(
-                expanded = open, onDismissRequest = { open = false },
-                modifier = Modifier.width(168.dp), offset = DpOffset(0.dp, 8.dp),
-                shape = RoundedCornerShape(24.dp), containerColor = cs.surfaceContainerHighest,
-                border = BorderStroke(1.dp, cs.outline), shadowElevation = 12.dp,
-            ) {
-                (listOf<Int?>(null) + versions).forEach { v ->
-                    val on = v == selected
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(if (on) cs.primaryContainer else Color.Transparent)
-                        .selectable(selected = on, role = Role.RadioButton) { open = false; onPick(v) }
-                        .heightIn(min = 38.dp).padding(horizontal = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(label(v), style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (on) cs.onPrimaryContainer else cs.onSurface, modifier = Modifier.weight(1f))
-                        if (on) Icon(AppIcons.CheckCircle, null, Modifier.size(18.dp), tint = cs.onPrimaryContainer)
-                    }
-                }
-            }
+            val options = listOf<Int?>(null) + versions
+            PillDropdown(
+                expanded = open, onDismiss = { open = false },
+                labels = options.map { label(it) },
+                selectedIndex = options.indexOf(selected).coerceAtLeast(0),
+                onPick = { i -> open = false; onPick(options[i]) },
+            )
         }
     }
     if (inCard) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 4.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Update version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth().padding(start = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Update version", style = MaterialTheme.typography.bodyLarge, fontSize = 17.sp, modifier = Modifier.weight(1f))
             picker()
         }
     } else {

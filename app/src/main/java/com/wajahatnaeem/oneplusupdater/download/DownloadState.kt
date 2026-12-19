@@ -58,7 +58,7 @@ class DownloadStore(private val ctx: Context) {
      * Copies a finished file into public Downloads/OnePlus Updater (no storage permission needed) and returns the
      * visible path. The source file is left alone: the caller deletes it only after this returned successfully.
      */
-    fun exportToDownloads(file: File): String {
+    fun exportToDownloads(file: File, mime: String = "application/zip"): String {
         val resolver = ctx.contentResolver
         val relative = "${Environment.DIRECTORY_DOWNLOADS}/${ExtractPaths.ROOT_DIR}"
         // Same name again replaces the old copy instead of making "name (1).zip".
@@ -71,7 +71,7 @@ class DownloadStore(private val ctx: Context) {
         }
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, file.name)
-            put(MediaStore.Downloads.MIME_TYPE, "application/zip")
+            put(MediaStore.Downloads.MIME_TYPE, mime)
             put(MediaStore.Downloads.RELATIVE_PATH, relative)
             put(MediaStore.Downloads.IS_PENDING, 1)
         }

@@ -29,6 +29,7 @@ object FlasherIcons {
     val ImageEdit by lazy { icon("ImageEdit", "M13 8.5H7.7C6.2 8.5 5 9.7 5 11.2V16.5H3.4C2.9 16.5 2.6 17.1 3 17.5L7 21.9C7.2 22.1 7.3 22.1 7.5 21.9L11.5 17.5C11.9 17.1 11.6 16.5 11.1 16.5H9.5V12C9.5 11.6 9.8 11.25 10.25 11.25H13ZM11 15.5H16.3C17.8 15.5 19 14.3 19 12.8V7.5H20.6C21.1 7.5 21.4 6.9 21 6.5L17 2.1C16.8 1.9 16.7 1.9 16.5 2.1L12.5 6.5C12.1 6.9 12.4 7.5 12.9 7.5H14.5V12C14.5 12.4 14.2 12.75 13.75 12.75H11Z") }
     val Storage by lazy { icon("Storage", "M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z") }
     val DeleteSweep by lazy { icon("DeleteSweep", "M15 16h4v2h-4zm0-8h7v2h-7zm0 4h6v2h-6zM3 18c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V8H3v10zM14 5h-3l-1-1H6L5 5H2v2h12z") }
+    val Download by lazy { icon("Download", "M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z") }
     val Play by lazy { icon("Play", "M8 5v14l11-7z") }
     val FolderOpen by lazy { icon("FolderOpen", "M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z") }
     val ExpandLess get() = AppIcons.ExpandLess

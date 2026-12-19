@@ -108,7 +108,7 @@ import kotlin.math.sqrt
 import kotlin.math.roundToInt
 
 /** True when the "Glass" style is selected in Settings. */
-val LocalGlass = staticCompositionLocalOf { false }
+val LocalGlass = staticCompositionLocalOf { true }
 
 /** Card corner: the Classic value, or Duck Detector's Glass corner (26dp, continuous curvature). */
 @Composable
@@ -134,15 +134,16 @@ internal fun appTextButtonColors(): ButtonColors =
     if (LocalGlass.current) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface) else ButtonDefaults.textButtonColors()
 
 /** Grouped-list colours: plain background, solid cards, one blue accent. */
-internal fun glassColorScheme(dark: Boolean): ColorScheme {
+internal fun glassColorScheme(dark: Boolean, amoled: Boolean = false): ColorScheme {
     val accent = if (dark) Color(0xFF409CFF) else Color(0xFF0066CC)
-    val bg = if (dark) Color.Black else Color(0xFFF2F2F7)
-    val card = if (dark) Color(0xFF1C1C1E) else Color.White
-    val inset = if (dark) Color(0xFF2C2C2E) else Color(0xFFF2F2F7)
-    val selection = if (dark) Color(0xFF38383A) else Color(0xFFE5E5EA)
+    // AMOLED = pure black page; Dark = near-black page, a touch lighter than AMOLED.
+    val bg = if (dark) (if (amoled) Color.Black else Color(0xFF121214)) else Color(0xFFF2F2F7)
+    val card = if (dark) (if (amoled) Color(0xFF1C1C1E) else Color(0xFF1E1E21)) else Color.White
+    val inset = if (dark) (if (amoled) Color(0xFF2C2C2E) else Color(0xFF2A2A2D)) else Color(0xFFF2F2F7)
+    val selection = if (dark) (if (amoled) Color(0xFF38383A) else Color(0xFF3A3A3E)) else Color(0xFFE5E5EA)
     val ink = if (dark) Color.White else Color.Black
     val mute = if (dark) Color(0xFF98989F) else Color(0xFF6C6C70)
-    val line = if (dark) Color(0xFF38383A) else Color(0xFFD8D8DC)
+    val line = if (dark) (if (amoled) Color(0xFF38383A) else Color(0xFF2F2F33)) else Color(0xFFD8D8DC)
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = accent, onPrimary = Color.White, primaryContainer = selection, onPrimaryContainer = accent,
@@ -194,7 +195,7 @@ private val glassItems by lazy {
     listOf(
         "My phone" to outlineIcon("phone", "M9.5 2.5h5a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5h-5a2.5 2.5 0 0 1-2.5-2.5V5a2.5 2.5 0 0 1 2.5-2.5z M11 18.5h2"),
         "Devices" to outlineIcon("devices", "M5 4h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M15 9h4.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H15"),
-        "Extract" to outlineIcon("extract", "M12 3v11 M8 10l4 4 4-4 M4 17v3h16v-3"),
+        "Tools" to outlineIcon("extract", "M12 3v11 M8 10l4 4 4-4 M4 17v3h16v-3"),
         "Flasher" to outlineIcon("flasher", "M14.5 5a4.5 4.5 0 0 0-4.3 6L4 17.2V20h2.8l6.2-6.2A4.5 4.5 0 0 0 19 9l-3 3-3.5-.5L12 8l3-3z"),
         "Settings" to outlineIcon("settings", "M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3 M5.3 5.3l2.1 2.1 M16.6 16.6l2.1 2.1 M18.7 5.3l-2.1 2.1 M7.4 16.6l-2.1 2.1"),
     )
@@ -455,12 +456,9 @@ internal fun GlassNavBar(selected: Int, backdrop: Backdrop, onSelect: (Int) -> U
 
 @Composable
 internal fun appButtonColors(): ButtonColors {
-    val cs = MaterialTheme.colorScheme
-    if (!LocalGlass.current) return ButtonDefaults.buttonColors()
-    val dark = cs.background == Color.Black
-    val fill = if (dark) Color(0xFF434346) else cs.secondaryContainer
-    val ink = if (dark) Color(0xFFF2F2F7) else cs.onSecondaryContainer
-    return ButtonDefaults.buttonColors(
+    val fill = Color(0xFF0091FF)
+    val ink = Color.White
+    return ButtonColors(
         containerColor = fill, contentColor = ink,
         disabledContainerColor = fill.copy(alpha = 0.5f), disabledContentColor = ink.copy(alpha = 0.5f),
     )

@@ -3,6 +3,7 @@
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
 import com.wajahatnaeem.oneplusupdater.ui.isGlassLight
+import com.wajahatnaeem.oneplusupdater.ui.ToolHeader
 import com.wajahatnaeem.oneplusupdater.ui.appTextButtonColors
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -82,7 +83,7 @@ fun rememberFlasherNav(): FlasherNav = remember { FlasherNav() }
 
 /** Page: 0 = Build, 1 = Log. The title and the Build | Log switch are the same on both. */
 @Composable
-fun FlasherPage(vm: MainViewModel, nav: FlasherNav, page: Int, onPage: (Int) -> Unit, dark: Boolean?) {
+fun FlasherPage(vm: MainViewModel, nav: FlasherNav, page: Int, onPage: (Int) -> Unit, dark: Boolean?, onBack: (() -> Unit)? = null) {
     // Build/Log pages use the app's own Material 3 colours (AMOLED/Dark/Light/dynamic); only the title and
     // the pill switches keep the original Flasher look (they read LocalIosPalette directly).
     val appScheme = MaterialTheme.colorScheme
@@ -100,7 +101,10 @@ fun FlasherPage(vm: MainViewModel, nav: FlasherNav, page: Int, onPage: (Int) -> 
                     .padding(horizontal = 16.dp)
                     .padding(top = 8.dp, bottom = 180.dp),
             ) {
-                LargeTitle(stringResource(R.string.flasher_app_name))
+                if (onBack != null) {
+                    ToolHeader(stringResource(R.string.flasher_app_name), onBack = onBack)
+                    Spacer(Modifier.height(14.dp))
+                } else LargeTitle(stringResource(R.string.flasher_app_name))
                 SegmentedRow(
                     listOf(stringResource(R.string.tab_build) to "build", stringResource(R.string.log_title) to "log"),
                     if (page == 0) "build" else "log",

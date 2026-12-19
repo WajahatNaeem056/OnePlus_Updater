@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -52,9 +54,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +69,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.work.WorkInfo
@@ -77,7 +82,7 @@ import com.wajahatnaeem.oneplusupdater.extract.PartitionExtractorWorker
 // Tab 3: Partition Extraction
 // =================================================================================================
 @Composable
-fun ExtractTab(evm: ExtractViewModel = viewModel()) {
+fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = {}) {
     val pill = RoundedCornerShape(20.dp)
     val ctx = LocalContext.current
 
@@ -101,29 +106,47 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
     }
 
     var fromLink by remember { mutableStateOf(evm.localUri == null) }
+    // 0 = Tools list, 1 = Downloader, 2 = Partition Extraction (opens directly while an extraction is running).
+    var page by rememberSaveable { mutableIntStateOf(if (evm.workId != null) 2 else 0) }
+    val downloader = page == 1
+    BackHandler(enabled = page != 0) { page = 0 }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (page == 0) 13.dp else 12.dp),
     ) {
         item {
-            Text("Partition Extraction", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+            if (page != 0) ToolHeader(if (page == 1) "Downloader" else "Partition Extraction", onBack = { page = 0 })
+            else Text("Tools", style = MaterialTheme.typography.headlineMedium, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 8.dp, start = 4.dp))
         }
         item {
-            Text("Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(when (page) {
+                1 -> "Download any OTA file link. Paused downloads continue where they stopped."
+                2 -> "Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip."
+                else -> "Flasher Builder makes a flashable package, Downloader fetches OTA and other files, and Partition Extraction pulls out boot and other images."
+            }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = if (page == 0) 12.sp else TextUnit.Unspecified, lineHeight = if (page == 0) 17.sp else TextUnit.Unspecified,
+                fontWeight = if (page == 0) FontWeight.Medium else null,
                 modifier = Modifier.padding(horizontal = 4.dp))
         }
 
-        if (id != null) item { StatusCard(evm, info) }
+        if (page == 0) {
+            item { ToolCard(FlasherIcons.Build, "Flasher Builder", "Build a flashable package from a full OTA.") { onOpenFlasher() } }
+            item { ToolCard(FlasherIcons.Download, "Downloader", "Download any OTA file link, with pause and resume.") { page = 1 } }
+            item { ToolCard(AppIcons.Extract, "Partition Extraction", "boot, init_boot and more, from a link or a local zip.") { page = 2 } }
+        }
+
+        if (id != null && page == 2) item { StatusCard(evm, info) }
 
         // ---- source: link or local zip ----
-        item {
+        if (page != 0) item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SourceToggle(fromLink) { fromLink = it }
-                if (fromLink) {
+                if (page == 2) SourceToggle(if (fromLink) 0 else 1) { fromLink = it == 0 }
+                if (downloader) {
+                    DownloaderPage()
+                } else if (fromLink) {
                     OutlinedTextField(
                         value = evm.url, onValueChange = { evm.url = it },
                         label = { Text("Full OTA zip link") }, singleLine = true,
@@ -187,7 +210,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel()) {
         }
 
         // ---- output folder ----
-        item { OutputCard() }
+        if (page != 0) item { OutputCard(if (downloader) null else "in a folder named after the OTA") }
     }
 
     evm.sheet?.let { s ->
@@ -228,7 +251,7 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
                     WorkInfo.State.SUCCEEDED -> "Completed"
                     WorkInfo.State.FAILED -> "Failed"
                     WorkInfo.State.CANCELLED -> "Cancelled"
-                    else -> "In progress"
+                    else -> if (evm.paused) "Paused" else "In progress"
                 },
                 fontWeight = FontWeight.SemiBold, color = when (state) {
                     WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> MaterialTheme.colorScheme.error
@@ -237,14 +260,23 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
             )
         }
         Text(evm.workNames.joinToString(", "), fontFamily = FontFamily.Monospace, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        if (!finished) {
+        if (evm.paused) {
+            Text("Paused · progress is saved", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = { evm.resume() }, shape = RoundedCornerShape(20.dp)) { Text("Resume") }
+                OutlinedButton(onClick = { evm.cancel(); evm.dismissStatus() }, shape = RoundedCornerShape(20.dp)) { Text("Cancel") }
+            }
+        } else if (!finished) {
             if (progress != null) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
             else LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(
                 (current?.let { "$it · " } ?: "") + (progress?.let { "$it%" } ?: "Starting…"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = { evm.cancel() }, shape = RoundedCornerShape(20.dp)) { Text("Cancel") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = { evm.pause() }, shape = RoundedCornerShape(20.dp)) { Text("Pause") }
+                OutlinedButton(onClick = { evm.cancel() }, shape = RoundedCornerShape(20.dp)) { Text("Cancel") }
+            }
         } else {
             if (state == WorkInfo.State.SUCCEEDED && outDir != null) {
                 val ctx = LocalContext.current
@@ -255,31 +287,55 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
             }
             if (state == WorkInfo.State.FAILED && error != null)
                 Text(error, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
-            FilledTonalButton(onClick = { evm.dismissStatus() }, shape = RoundedCornerShape(20.dp)) { Text("Dismiss") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (state == WorkInfo.State.FAILED)
+                    FilledTonalButton(onClick = { evm.resume() }, shape = RoundedCornerShape(20.dp)) { Text("Resume") }
+                FilledTonalButton(onClick = { evm.dismissStatus() }, shape = RoundedCornerShape(20.dp)) { Text("Dismiss") }
+            }
         }
     }
 }
 
 @Composable
-private fun OutputCard() {
+private fun OutputCard(note: String?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Icon(AppIcons.Folder, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)
         Column {
             Text("Saved to Downloads / OnePlus Updater", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text("in a folder named after the OTA", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (note != null) Text(note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-/** Link / local zip switch shown at the top of the source card. */
+/** One entry of the Tools list. */
 @Composable
-private fun SourceToggle(link: Boolean, onChange: (Boolean) -> Unit) {
+private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(30.dp),
+        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
+        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(48.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(24.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text(subtitle, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
+            }
+            Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
+        }
+    }
+}
+
+/** From link / local zip switch. */
+@Composable
+private fun SourceToggle(selected: Int, onChange: (Int) -> Unit) {
     val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(shape = RoundedCornerShape(99.dp), color = track) {
         Row(Modifier.fillMaxWidth().padding(3.dp)) {
-            SourceOption("From link", link) { onChange(true) }
-            SourceOption("From local zip", !link) { onChange(false) }
+            listOf("From link", "Local zip").forEachIndexed { i, name ->
+                SourceOption(name, selected == i) { onChange(i) }
+            }
         }
     }
 }

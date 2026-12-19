@@ -3,10 +3,10 @@ package com.wajahatnaeem.oneplusupdater.data
 import com.wajahatnaeem.oneplusupdater.device.DeviceInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 interface OtaSource {
@@ -23,9 +23,7 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
         val notes = mutableListOf<String>()
         var sawNoUpdate = false
         for (group in groups) {
-            // China devices: the OnePlus server only. The backup source is never asked (regionId 1 = China).
-            val active = (if (dev.regionId == 1) group.filter { it.type != SourceType.OXYGEN_UPDATER } else group)
-                .filter { only == null || it.type == only }
+            val active = group.filter { only == null || it.type == only }
             val took = java.util.concurrent.ConcurrentHashMap<SourceType, Long>()
             suspend fun ask(s: OtaSource): Pair<OtaSource, SourceOutcome> {
                 val t0 = System.nanoTime()
@@ -38,12 +36,21 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
             // Own Job, so an early answer can be returned without waiting for requests still running.
             val scope = CoroutineScope(currentCoroutineContext() + Job())
             val outs = try {
-                val jobs = active.map { s -> s to scope.async { ask(s) } }
-                // China: a usable Early Access package is shown at once; otherwise every answer is awaited.
-                val early = if (dev.regionId == 1) jobs.firstOrNull { it.first.type == SourceType.OPLUS_EARLY }?.second?.await() else null
-                val found = early?.second as? SourceOutcome.Found
-                if (early != null && found != null && RegionGuard.verify(dev, found.pkg) !is RegionGuard.Verdict.Mismatch) listOf(early)
-                else jobs.map { it.second }.awaitAll()
+                val results = Channel<Pair<OtaSource, SourceOutcome>>(Channel.UNLIMITED)
+                active.forEach { s -> scope.launch { results.send(ask(s)) } }
+                val got = mutableListOf<Pair<OtaSource, SourceOutcome>>()
+                var deadline = 0L
+                // All sources run together. Once one has a usable package, the others get a short grace window to say
+                // whether they hold something newer, so the newest version wins and a slow server never holds the result back.
+                while (got.size < active.size) {
+                    val r = if (deadline == 0L) results.receive()
+                    else withTimeoutOrNull((deadline - System.nanoTime()) / 1_000_000) { results.receive() } ?: break
+                    got += r
+                    val ok = (r.second as? SourceOutcome.Found)?.pkg?.let { RegionGuard.verify(dev, it) !is RegionGuard.Verdict.Mismatch } == true
+                    if (ok && deadline == 0L) deadline = System.nanoTime() + GRACE_MS * 1_000_000
+                }
+                active.filter { s -> got.none { it.first === s } }.forEach { notes += "${it.type.label}: no answer within ${GRACE_MS / 1000} s, skipped" }
+                got.toList()
             } finally {
                 scope.cancel()
             }
@@ -58,13 +65,15 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
                         notes += "${s.type.label}: rejected a package for ${v.found}, this device is ${v.expected}"
                     }
                     else -> {
+                        notes += "${s.type.label}: found ${out.pkg.version}"
                         if (v is RegionGuard.Verdict.Unverifiable) notes += "${s.type.label}: package model couldn't be verified"
                         found += out.pkg
                         val b = best
-                        // Newest version wins. Same version on both servers: the OnePlus server wins, the backup only fills in when it is newer.
+                        // Newest version wins. Same version from several servers: the better-ranked source wins (OnePlus before backup),
+                        // whichever answered first. Answers arrive in speed order, so arrival order must not decide a tie.
                         val newer = b != null && isNewerVersion(out.pkg.cmpVersion(), b.cmpVersion())
                         val sameButOfficial = b != null && !newer && !isNewerVersion(b.cmpVersion(), out.pkg.cmpVersion()) &&
-                            out.pkg.source == SourceType.OPLUS_DIRECT && b.source != SourceType.OPLUS_DIRECT
+                            out.pkg.source.rank() < b.source.rank()
                         if (b == null || newer || sameButOfficial) best = out.pkg
                     }
                 }
@@ -90,6 +99,15 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
     }
 }
 
+/** Lower = preferred when two sources report the same version. */
+private fun SourceType.rank() = when (this) {
+    SourceType.OPLUS_DIRECT -> 0
+    SourceType.OPLUS_EARLY -> 1
+    SourceType.OXYGEN_UPDATER -> 2
+    else -> 3
+}
+
 private fun OtaPackage.cmpVersion() = version.takeIf { it.any(Char::isDigit) } ?: otaVersion.orEmpty()
 
+private const val GRACE_MS = 15_000L // after the first usable package, how long the other sources may still answer with a newer one (= the 15 s per-request cap, so every request in flight has answered or timed out)
 private const val SOURCE_TIMEOUT_MS = 70_000L // above the worst case of the per-request limits (ServiceLocator.apiHttp)

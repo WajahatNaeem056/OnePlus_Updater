@@ -80,25 +80,62 @@ class ExtractViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun closeSheet() { sheet = null }
 
-    fun extract(names: List<String>) {
-        val s = sheet ?: return
-        if (names.isEmpty()) return
+    private val prefs = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+    private var lastSource = ""
+    private var lastVersion = ""
+
+    /** True after Pause: the worker is stopped but its saved progress is kept so Resume continues from there. */
+    var paused by mutableStateOf(false)
+        private set
+
+    private fun enqueue(source: String, version: String, names: List<String>) {
         val request = OneTimeWorkRequestBuilder<PartitionExtractorWorker>()
             .setInputData(workDataOf(
-                PartitionExtractorWorker.KEY_SOURCE to s.source,
-                PartitionExtractorWorker.KEY_VERSION_NAME to s.versionName,
+                PartitionExtractorWorker.KEY_SOURCE to source,
+                PartitionExtractorWorker.KEY_VERSION_NAME to version,
                 PartitionExtractorWorker.KEY_PARTITION_NAMES to names.toTypedArray(),
             ))
             .build()
         work.enqueue(request)
         workId = request.id
         workNames = names
+    }
+
+    fun extract(names: List<String>) {
+        val s = sheet ?: return
+        if (names.isEmpty()) return
+        // A fresh start must not pick up saved progress of an older, different OTA.
+        names.forEach { extractor.clearExtractionState(it) }
+        applyPaused(false)
+        lastSource = s.source; lastVersion = s.versionName
+        enqueue(s.source, s.versionName, names)
         sheet = null
     }
 
-    fun cancel() { workId?.let { work.cancelWorkById(it) } }
+    private fun applyPaused(on: Boolean) {
+        paused = on
+        prefs.edit().putBoolean("extract_paused", on).apply()
+    }
 
-    fun dismissStatus() { workId = null; workNames = emptyList() }
+    fun pause() { applyPaused(true); workId?.let { work.cancelWorkById(it) } }
+
+    fun resume() {
+        if (lastSource.isBlank() || workNames.isEmpty()) return
+        applyPaused(false)
+        enqueue(lastSource, lastVersion, workNames)
+    }
+
+    fun cancel() {
+        applyPaused(false)
+        workId?.let { work.cancelWorkById(it) }
+        workNames.forEach { extractor.clearExtractionState(it) }
+    }
+
+    fun dismissStatus() {
+        applyPaused(false)
+        workNames.forEach { extractor.clearExtractionState(it) }
+        workId = null; workNames = emptyList()
+    }
 
     private fun guessName(link: String): String {
         val file = link.substringBefore("?").substringAfterLast("/")
