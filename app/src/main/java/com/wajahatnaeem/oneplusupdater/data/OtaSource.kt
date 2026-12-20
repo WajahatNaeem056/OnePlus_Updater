@@ -103,7 +103,7 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
 private fun SourceType.rank() = when (this) {
     SourceType.OPLUS_DIRECT, SourceType.OPPO_DIRECT -> 0
     SourceType.OPLUS_EARLY, SourceType.OPPO_EARLY -> 1
-    SourceType.OXYGEN_UPDATER -> 2
+    SourceType.OXYGEN_UPDATER, SourceType.OPPO_BACKUP -> 2
     else -> 3
 }
 

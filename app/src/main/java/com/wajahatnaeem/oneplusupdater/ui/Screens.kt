@@ -863,7 +863,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Chip(fmt(r.pkg.sizeBytes))
                                 Chip(when (r.pkg.source) {
-                                    SourceType.OXYGEN_UPDATER -> "Backup"
+                                    SourceType.OXYGEN_UPDATER, SourceType.OPPO_BACKUP -> "Backup"
                                     SourceType.OPLUS_EARLY, SourceType.OPPO_EARLY -> "Official · Early Access" // v6 taste channel: may be staged, not yet for everyone
                                     else -> "Official"
                                 })

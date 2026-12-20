@@ -89,4 +89,40 @@ internal object RegionGuard {
             else -> OxygenMatch.Ambiguous(hits.map { it.second })
         }
     }
+
+    /**
+     * Oxygen Updater lists OPPO devices per region with product_names = model + region suffix
+     * (CPH2781EEA = EU, CPH2781IN, CPH2781ID, CPH2781MY, CPH2781PH ...). EU is "EEA", every other region uses its own code.
+     * A phone that already reports a suffixed product name is matched on that name. Exact tokens only: a bare model number
+     * (shared by several regions) never matches, and a region whose product name is not listed simply finds nothing.
+     */
+    internal fun oppoProductNames(dev: DeviceInfo): Set<String> {
+        val model = baseModel(dev.model).lowercase()
+        val region = dev.regionLabel.trim().uppercase()
+        val own = dev.product.trim().lowercase()
+        return when {
+            region.isNotBlank() && model.isNotBlank() -> {
+                val suffix = when (region) { "EU" -> "eea"; "CN" -> ""; else -> region.lowercase() }
+                setOf(model + suffix)
+            }
+            own.isNotBlank() && own != model -> setOf(own)
+            else -> emptySet()
+        }
+    }
+
+    fun matchOppoOxygenDevice(devices: JSONArray, dev: DeviceInfo): OxygenMatch {
+        val wanted = oppoProductNames(dev)
+        if (wanted.isEmpty()) return OxygenMatch.None
+        val hits = mutableListOf<Pair<Long, String>>()
+        for (i in 0 until devices.length()) {
+            val d = devices.optJSONObject(i) ?: continue
+            val names = d.optString("product_names").split(',').map { it.trim().lowercase() }
+            if (names.any { it in wanted }) hits += d.optLong("id", -1L) to d.optString("name", "#${d.optLong("id", -1L)}")
+        }
+        return when (hits.size) {
+            0 -> OxygenMatch.None
+            1 -> if (hits[0].first >= 0) OxygenMatch.Found(hits[0].first) else OxygenMatch.None
+            else -> OxygenMatch.Ambiguous(hits.map { it.second })
+        }
+    }
 }

@@ -55,10 +55,10 @@ object ServiceLocator {
         )
     }
 
-    /** OPPO phones: their own sources (own gateway choice, own labels), no OnePlus source and no backup source. */
+    /** OPPO phones: their own sources (own gateway choice, own labels) plus the backup server in OPPO mode (exact model + region suffix match). */
     val oppoChain: SourceChain by lazy {
         SourceChain(
-            listOf(listOf(OppoEarlySource(oplusV6Client, oplusV5Client, oplusClient, daniel), OppoServerSource(oplusClient))),
+            listOf(listOf(OppoEarlySource(oplusV6Client, oplusV5Client, oplusClient, daniel), OppoServerSource(oplusClient), OxygenUpdaterSource(http, oppo = true))),
             linkResolver,
         )
     }

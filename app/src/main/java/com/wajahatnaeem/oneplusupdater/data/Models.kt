@@ -9,6 +9,7 @@ enum class SourceType(val label: String) {
     /** OPPO phones have their own sources, never mixed with the OnePlus ones above. */
     OPPO_DIRECT("OPPO Server"),
     OPPO_EARLY("OPPO Early Access"),
+    OPPO_BACKUP("OPPO Backup server"),
     /** Older builds listed by Daniel Springer's public OTA catalog (roms.danielspringer.at). */
     ARCHIVE("Archive (Daniel Springer)"),
     /** Legacy: cross-region gateway fallback was removed; kept only so old saved downloads still load. */

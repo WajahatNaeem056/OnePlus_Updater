@@ -1,6 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.data
 
 import org.junit.Assert.assertEquals
+import com.wajahatnaeem.oneplusupdater.device.DeviceInfo
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -35,5 +36,20 @@ class OppoRegionsTest {
         assertEquals("EU", OppoRegions.codeOfTag("NV44"))
         assertNull(OppoRegions.codeOfTag(""))
         assertNull(OppoRegions.codeOfTag("00000000"))
+    }
+
+    private fun oppo(model: String, region: String, product: String = model) = DeviceInfo(
+        manufacturer = "OPPO", model = model, product = product, marketName = "", otaVersion = "", androidRelease = "",
+        osVersion = "", fingerprint = "", regionId = 0, brand = "OPPO", regionLabel = region,
+    )
+
+    @Test fun backupProductName_isModelPlusRegionSuffix() {
+        assertEquals(setOf("cph2781eea"), RegionGuard.oppoProductNames(oppo("CPH2781", "EU")))
+        assertEquals(setOf("cph2781id"), RegionGuard.oppoProductNames(oppo("CPH2781", "ID")))
+        assertEquals(setOf("cph2781in"), RegionGuard.oppoProductNames(oppo("CPH2781", "in")))
+        // phone that already reports a suffixed product name and no region code
+        assertEquals(setOf("cph2781ph"), RegionGuard.oppoProductNames(oppo("CPH2781", "", "CPH2781PH")))
+        // bare model with no region: never matched, so no region can be mixed up
+        assertEquals(emptySet<String>(), RegionGuard.oppoProductNames(oppo("CPH2781", "")))
     }
 }

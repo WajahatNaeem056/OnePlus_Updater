@@ -18,8 +18,8 @@ import org.json.JSONObject
  *   download_size, filename, md5sum, information, update_information_available, system_is_up_to_date.
  * NOTE: device/method JSON field names are matched defensively; verify on a real device.
  */
-class OxygenUpdaterSource(private val http: OkHttpClient) : OtaSource {
-    override val type = SourceType.OXYGEN_UPDATER
+class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Boolean = false) : OtaSource {
+    override val type = if (oppo) SourceType.OPPO_BACKUP else SourceType.OXYGEN_UPDATER
     private val base = "https://oxygenupdater.com/api/v2.10/"
 
     private fun get(path: String, vararg q: Pair<String, String>): String {
@@ -42,12 +42,13 @@ class OxygenUpdaterSource(private val http: OkHttpClient) : OtaSource {
     }
 
     override suspend fun fetch(dev: DeviceInfo, fullOnly: Boolean): SourceOutcome = withContext(Dispatchers.IO) {
-        // The backup server matching here is built for OnePlus only. Other brands never reach it.
-        if (!dev.isOnePlus) return@withContext SourceOutcome.NoUpdate("Backup server is only used for OnePlus devices")
+        // OnePlus mode serves OnePlus only; OPPO mode (oppo = true) serves OPPO only. Other brands never reach it.
+        if (oppo && !dev.isOppo) return@withContext SourceOutcome.NoUpdate("OPPO backup is only used for OPPO devices")
+        if (!oppo && !dev.isOnePlus) return@withContext SourceOutcome.NoUpdate("Backup server is only used for OnePlus devices")
         val devices = JSONArray(get("devices/enabled"))
         // Model numbers only (never the marketing name, every region shares it), region-specific product name first,
         // and an ambiguous match is refused instead of taking whichever device is listed first.
-        val deviceId = when (val m = RegionGuard.matchOxygenDevice(devices, dev)) {
+        val deviceId = when (val m = if (oppo) RegionGuard.matchOppoOxygenDevice(devices, dev) else RegionGuard.matchOxygenDevice(devices, dev)) {
             is RegionGuard.OxygenMatch.Found -> m.id
             is RegionGuard.OxygenMatch.None ->
                 return@withContext SourceOutcome.NoUpdate("Device not found on the backup server (${dev.product.ifBlank { dev.model }})")
