@@ -49,13 +49,8 @@ class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Bool
         // Model numbers only (never the marketing name, every region shares it), region-specific product name first,
         // and an ambiguous match is refused instead of taking whichever device is listed first.
         val m = if (oppo) RegionGuard.matchOppoOxygenDevice(devices, dev) else RegionGuard.matchOxygenDevice(devices, dev)
-        if (oppo && m is RegionGuard.OxygenMatch.None && dev.probe && dev.regionLabel.equals("GLO", true)) {
-            val hits = RegionGuard.oppoGlobalHits(devices, dev)
-            if (hits.isEmpty()) return@withContext SourceOutcome.NoUpdate("Device not found on the backup server (${dev.product.ifBlank { dev.model }}, no regional listing)")
-            val outs = hits.map { latest(dev, it.first, fullOnly) }
-            val best = outs.filterIsInstance<SourceOutcome.Found>().reduceOrNull { x, y -> if (isNewerVersion(y.pkg.version, x.pkg.version)) y else x }
-            return@withContext best ?: outs.first()
-        }
+        if (oppo && dev.probe && dev.regionLabel.equals("GLO", true))
+            return@withContext SourceOutcome.NoUpdate("Region unknown for ${dev.model}: not guessed, nothing was asked")
         val deviceId = when (m) {
             is RegionGuard.OxygenMatch.Found -> m.id
             is RegionGuard.OxygenMatch.None ->

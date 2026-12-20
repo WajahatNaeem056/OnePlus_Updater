@@ -40,12 +40,17 @@ internal object RegionGuard {
 
     private fun same(a: String, b: String) = a == b || a.startsWith(b) || b.startsWith(a) // e.g. PJE110 vs PJE110YS (Genshin edition)
 
+    /** OPPO: the package must carry exactly this device's model (an edition suffix of letters is allowed), never "unknown". */
+    private fun strictSame(a: String, b: String): Boolean =
+        a == b || (a.startsWith(b) && a.drop(b.length).all { it.isLetter() }) || (b.startsWith(a) && b.drop(a.length).all { it.isLetter() })
+
     fun verify(dev: DeviceInfo, pkg: OtaPackage): Verdict {
+        val strict = dev.regionLabel.isNotBlank()
         val expected = baseModel(dev.model)
-        if (!MODEL_TOKEN.matches(expected)) return Verdict.Unverifiable
+        if (!MODEL_TOKEN.matches(expected)) return if (strict) Verdict.Mismatch(expected, "unknown") else Verdict.Unverifiable
         val found = listOf(pkg.version, pkg.otaVersion, pkg.fileName).mapNotNull(::modelOf).distinct()
-        if (found.isEmpty()) return Verdict.Unverifiable
-        found.firstOrNull { !same(it, expected) }?.let { return Verdict.Mismatch(expected, it) }
+        if (found.isEmpty()) return if (strict) Verdict.Mismatch(expected, "unknown") else Verdict.Unverifiable
+        found.firstOrNull { !(if (strict) strictSame(it, expected) else same(it, expected)) }?.let { return Verdict.Mismatch(expected, it) }
         return Verdict.Verified
     }
 
@@ -124,23 +129,5 @@ internal object RegionGuard {
             1 -> if (hits[0].first >= 0) OxygenMatch.Found(hits[0].first) else OxygenMatch.None
             else -> OxygenMatch.Ambiguous(hits.map { it.second })
         }
-    }
-
-    /**
-     * OPPO has no "Global" region on the backup server either (devices are listed per region: CPH2695SG, CPH2695MY...).
-     * For a GLO catalog device every listing of this model except China / India / Europe (own gateways) is a candidate.
-     */
-    fun oppoGlobalHits(devices: JSONArray, dev: DeviceInfo): List<Pair<Long, String>> {
-        val model = baseModel(dev.model).lowercase()
-        if (model.isBlank()) return emptyList()
-        val skip = setOf("cn", "in", "eea", "eu")
-        val hits = mutableListOf<Pair<Long, String>>()
-        for (i in 0 until devices.length()) {
-            val d = devices.optJSONObject(i) ?: continue
-            val ok = d.optString("product_names").split(',').map { it.trim().lowercase() }
-                .any { it.length > model.length && it.startsWith(model) && it.removePrefix(model) !in skip }
-            if (ok) hits += d.optLong("id", -1L) to d.optString("name", "#${d.optLong("id", -1L)}")
-        }
-        return hits.filter { it.first >= 0 }
     }
 }
