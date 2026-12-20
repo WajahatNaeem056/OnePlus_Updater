@@ -48,10 +48,6 @@
   {"name": "OPPO K13x 5G", "variants": [{"displayName": "IN", "productModel": "CPH2753"}]},
   {"name": "OPPO K14 5G", "variants": [{"displayName": "IN", "productModel": "CPH2869"}]},
   {"name": "OPPO K14x 5G", "variants": [{"displayName": "IN", "productModel": "CPH2871"}]},
-  {"name": "OPPO Reno 15 Pro", "variants": [{"displayName": "CN", "productModel": "PLV110"}]},
-  {"name": "OPPO Reno 16", "variants": [{"displayName": "EU", "productModel": "CPH2865"}, {"displayName": "ID", "productModel": "CPH2865"}, {"displayName": "IN", "productModel": "CPH2865"}, {"displayName": "MY", "productModel": "CPH2865"}, {"displayName": "SG", "productModel": "CPH2865"}, {"displayName": "TH", "productModel": "CPH2865"}, {"displayName": "TW", "productModel": "CPH2865"}, {"displayName": "VN", "productModel": "CPH2865"}, {"displayName": "CN", "productModel": "PMM110"}]},
-  {"name": "OPPO Reno 16 F", "variants": [{"displayName": "EU", "productModel": "CPH2859"}, {"displayName": "ID", "productModel": "CPH2859"}, {"displayName": "IN", "productModel": "CPH2859"}, {"displayName": "MY", "productModel": "CPH2859"}, {"displayName": "SG", "productModel": "CPH2859"}, {"displayName": "TH", "productModel": "CPH2859"}, {"displayName": "TW", "productModel": "CPH2859"}, {"displayName": "VN", "productModel": "CPH2859"}]},
-  {"name": "OPPO Reno 16 Pro", "variants": [{"displayName": "EU", "productModel": "CPH2863"}, {"displayName": "ID", "productModel": "CPH2863"}, {"displayName": "MY", "productModel": "CPH2863"}, {"displayName": "TH", "productModel": "CPH2863"}, {"displayName": "VN", "productModel": "CPH2863"}, {"displayName": "CN", "productModel": "PMK110"}]},
   {"name": "OPPO Reno12 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2625"}]},
   {"name": "OPPO Reno12 F 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2637"}]},
   {"name": "OPPO Reno12 Pro 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2629"}]},
@@ -64,6 +60,10 @@
   {"name": "OPPO Reno14 Pro 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2739"}]},
   {"name": "OPPO Reno15 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2825"}]},
   {"name": "OPPO Reno15 F 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2801"}]},
-  {"name": "OPPO Reno15 Pro 5G (CPH2811)", "variants": [{"displayName": "GLO", "productModel": "CPH2811"}]},
-  {"name": "OPPO Reno15 Pro 5G (CPH2813)", "variants": [{"displayName": "GLO", "productModel": "CPH2813"}]}
+  {"name": "OPPO Reno15 Pro (China)", "variants": [{"displayName": "CN", "productModel": "PLV110"}]},
+  {"name": "OPPO Reno15 Pro 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2813"}]},
+  {"name": "OPPO Reno15 Pro Max 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2811"}]},
+  {"name": "OPPO Reno16 5G", "variants": [{"displayName": "EU", "productModel": "CPH2865"}, {"displayName": "ID", "productModel": "CPH2865"}, {"displayName": "IN", "productModel": "CPH2865"}, {"displayName": "MY", "productModel": "CPH2865"}, {"displayName": "SG", "productModel": "CPH2865"}, {"displayName": "TH", "productModel": "CPH2865"}, {"displayName": "TW", "productModel": "CPH2865"}, {"displayName": "VN", "productModel": "CPH2865"}, {"displayName": "CN", "productModel": "PMM110"}]},
+  {"name": "OPPO Reno16 F 5G", "variants": [{"displayName": "EU", "productModel": "CPH2859"}, {"displayName": "ID", "productModel": "CPH2859"}, {"displayName": "IN", "productModel": "CPH2859"}, {"displayName": "MY", "productModel": "CPH2859"}, {"displayName": "SG", "productModel": "CPH2859"}, {"displayName": "TH", "productModel": "CPH2859"}, {"displayName": "TW", "productModel": "CPH2859"}, {"displayName": "VN", "productModel": "CPH2859"}]},
+  {"name": "OPPO Reno16 Pro 5G", "variants": [{"displayName": "EU", "productModel": "CPH2863"}, {"displayName": "ID", "productModel": "CPH2863"}, {"displayName": "MY", "productModel": "CPH2863"}, {"displayName": "TH", "productModel": "CPH2863"}, {"displayName": "VN", "productModel": "CPH2863"}, {"displayName": "CN", "productModel": "PMK110"}]}
 ]
