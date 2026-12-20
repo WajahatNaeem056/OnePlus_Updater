@@ -278,7 +278,7 @@ private suspend fun resolveOnce(
     val versions = buildList {
         if (fullOnly) {
             syntheticOtaVersion(dev)?.let { add(it) }
-            if (dev.probe) PROBE_LETTERS.forEach { c -> syntheticOtaVersion(dev, c.toString())?.let { add(it) } }
+            if (dev.probe) (if (dev.regionLabel.isNotBlank()) PROBE_LETTERS + 'H' else PROBE_LETTERS).forEach { c -> syntheticOtaVersion(dev, c.toString())?.let { add(it) } }
         }
         add(dev.otaVersion)
     }.distinct()
