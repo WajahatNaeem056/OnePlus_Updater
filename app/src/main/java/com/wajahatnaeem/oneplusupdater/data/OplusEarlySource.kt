@@ -61,7 +61,7 @@ class OplusEarlySource(
         }
 
         // v5 (what the OplusUpdater CLI does): taste mode + an old made-up build needs no patch level and returns the newest full zip.
-        val v5asks = letterCandidates(dev).map { l -> "${model}_11.$l.00_0001_000000000001" }
+        val v5asks = letterCandidates(dev).map { l -> "${model}_11.$l.${if (dev.regionLabel.isNotBlank()) OPPO_V5_TAIL else "00_0001_000000000001"}" }
         val v5probes = coroutineScope {
             val gate = Semaphore(4)
             v5asks.map { ota ->
@@ -89,7 +89,7 @@ class OplusEarlySource(
         }
         val answered = probes.any { it.err == null }
         // "{}" for the newest asked build just means "nothing newer than this"; the log shows each ask.
-        val perAsk = (asks.map { it.label } + v5asks.map { "v5 " + it.substringAfter("_11.").substringBefore(".00") })
+        val perAsk = (asks.map { it.label } + v5asks.map { "v5 " + it.substringAfter("_11.").substringBefore('.') })
             .zip(probes).joinToString("; ") { (label, p) ->
                 "$label: " + (p.json?.let(parser::describe) ?: p.err ?: "no answer")
             }
@@ -107,11 +107,19 @@ class OplusEarlySource(
         val out = LinkedHashMap<String, Ask>()
         // Dummy oldest build + region carrier: the server then answers with the newest full package.
         val base = "${model}_11.H.00_0001_000000000001"
-        out[base] = Ask("base", base, dev.securityPatch, base = true)
+        val oppo = dev.regionLabel.isNotBlank()
+        // OPPO catalog devices have no patch level of their own and Daniel has no OPPO builds, so a blank patch is
+        // always rejected (304). Ask with a few recent patch levels instead.
+        val patches = if (oppo && dev.securityPatch.isBlank()) fallbackPatches() else listOf(dev.securityPatch)
+        patches.forEachIndexed { i, p ->
+            if (i == 0 && !oppo) out[base] = Ask("base", base, p, base = true)
+            else out["$base|$p"] = Ask("base $p", base, p, base = true)
+        }
         // Same dummy build on the /update/v5 gateway (what Daniel's updater tool uses, reqmode=taste).
-        out["v5:$base"] = Ask("base-v5", base, "", base = true, v5 = true)
+        val v5base = if (oppo) "${model}_11.H.$OPPO_V5_TAIL" else base
+        out["v5:$v5base"] = Ask("base-v5", v5base, "", base = true, v5 = true)
         if (dev.otaVersion.isNotBlank() && dev.otaVersion.startsWith(model, ignoreCase = true)) {
-            out[dev.otaVersion] = Ask("own", dev.otaVersion, dev.securityPatch)
+            out[dev.otaVersion] = Ask("own", dev.otaVersion, if (oppo) dev.securityPatch.ifBlank { patches.first() } else dev.securityPatch)
         }
         // One model number can be sold in several regions: never ask from another region's build.
         // (forRegion would fall back to the whole list when no label matches, so the mixed case is cut here.)
@@ -144,6 +152,12 @@ class OplusEarlySource(
         return out.take(6)
     }
 
+    /** Recent real-looking patch levels (5th of a month, newest first) for a device that has none. */
+    private fun fallbackPatches(): List<String> {
+        val now = java.time.LocalDate.now()
+        return listOf(1L, 3L, 6L).map { now.minusMonths(it).withDayOfMonth(5).toString() }
+    }
+
     private fun regionLabel(regionId: Int) = when (regionId) { 1 -> "CN"; 2 -> "IN"; 3 -> "EU"; else -> "GLO" }
 
     private fun androidOf(version: String) =
@@ -151,5 +165,7 @@ class OplusEarlySource(
 
     private companion object {
         const val RECENT_BUILDS = 5
+        /** Build-string tail the OplusUpdater CLI pads a short build (PJX110_11.C) with. */
+        const val OPPO_V5_TAIL = "01_0001_197001010000"
     }
 }
