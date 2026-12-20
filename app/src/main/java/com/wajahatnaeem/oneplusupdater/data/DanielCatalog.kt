@@ -36,7 +36,9 @@ data class DanielRelease(
  * When the list mixes regions, keep the builds of this phone's region (ids: 0 GLO, 1 CN, 2 IN, 3 EU);
  * if none carries that label the list is left as it is. A build listed under two regions is shown once.
  */
-fun List<DanielRelease>.forRegion(regionId: Int): List<DanielRelease> {
+fun List<DanielRelease>.forRegion(regionId: Int, label: String = ""): List<DanielRelease> {
+    // OPPO builds carry their own region code (SG, ID, TW...): only that region's builds are kept, never another region's.
+    if (label.isNotBlank()) return filter { it.region.equals(label, ignoreCase = true) }.distinctBy { it.version }
     val name = when (regionId) { 1 -> "CN"; 2 -> "IN"; 3 -> "EU"; else -> "GLO" }
     val mixed = mapNotNull { it.region?.uppercase() }.distinct().size > 1
     val mine = if (mixed) filter { it.region.equals(name, ignoreCase = true) } else emptyList()

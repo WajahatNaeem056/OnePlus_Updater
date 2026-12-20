@@ -1,6 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.device
 
 import android.os.Build
+import com.wajahatnaeem.oneplusupdater.data.OppoRegions
 import org.json.JSONObject
 
 object SysProps {
@@ -38,9 +39,14 @@ data class DeviceInfo(
     val securityPatchVendor: String = "",
     /** Build.BRAND. Detection only; whether the app can serve the phone is decided by [otaSupport]. */
     val brand: String = "",
+    /** OPPO only: the region code of this build (SG, ID, TW...). [regionId] is just the gateway that serves it. Blank for OnePlus. */
+    val regionLabel: String = "",
 ) {
     val isOnePlus: Boolean
         get() = manufacturer.equals("OnePlus", true) || brand.equals("OnePlus", true)
+
+    val isOppo: Boolean
+        get() = manufacturer.equals("OPPO", true) || brand.equals("OPPO", true)
 
     /** Whether this app has an OTA source for this device. Detection never depends on it. */
     val otaSupport: OtaSupport get() = OtaIntegrations.support(this)
@@ -52,7 +58,7 @@ data class DeviceInfo(
         .put("displayVersion", displayVersion).put("reqMode", reqMode).put("nvId", nvId)
         .put("fullOsVersion", fullOsVersion)
         .put("securityPatch", securityPatch).put("securityPatchVendor", securityPatchVendor)
-        .put("brand", brand)
+        .put("brand", brand).put("regionLabel", regionLabel)
 
     companion object {
         fun fromJson(o: JSONObject) = DeviceInfo(
@@ -66,6 +72,7 @@ data class DeviceInfo(
             securityPatch = o.optString("securityPatch"),
             securityPatchVendor = o.optString("securityPatchVendor"),
             brand = o.optString("brand"),
+            regionLabel = o.optString("regionLabel"),
         )
     }
 }
@@ -118,6 +125,11 @@ object DeviceReader {
             regionMark.startsWith("NA") -> -1
             else -> fallbackRegion()
         }
+        // OPPO phones are sold in many more regions than the four gateways: the carrier tag says which one this phone is
+        // and which gateway serves it. Only reached for OPPO; OnePlus keeps the detection above unchanged.
+        val oppo = Build.MANUFACTURER.equals("OPPO", true) || Build.BRAND.equals("OPPO", true)
+        val oppoCode = if (oppo) OppoRegions.codeOfTag(SysProps.get("ro.build.oplus_nv_id")) else null
+        val oppoInfo = oppoCode?.let { OppoRegions.of(it) }
         return DeviceInfo(
             manufacturer = Build.MANUFACTURER,
             model = Build.MODEL,
@@ -127,7 +139,8 @@ object DeviceReader {
             androidRelease = Build.VERSION.RELEASE,
             osVersion = SysProps.get("ro.build.version.oplusrom", ""),
             fingerprint = Build.FINGERPRINT,
-            regionId = region,
+            regionId = oppoInfo?.gateway ?: region,
+            regionLabel = oppoCode.orEmpty(),
             displayVersion = SysProps.get("ro.build.display.id").ifBlank { SysProps.get("ro.build.display.ota") }.ifBlank { Build.DISPLAY },
             nvId = SysProps.get("ro.build.oplus_nv_id"),
             fullOsVersion = SysProps.get("persist.sys.oplus.ota_ver_display").ifBlank { Build.DISPLAY },

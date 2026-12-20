@@ -39,7 +39,15 @@ class OtaSupportTest {
     }
 
     @Test fun otherMakers_notSupported() {
-        for (m in listOf("samsung", "Xiaomi", "OPPO", "Google")) assertFalse(m, dev(m).otaSupport.supported)
+        for (m in listOf("samsung", "Xiaomi", "Google")) assertFalse(m, dev(m).otaSupport.supported)
+    }
+
+    @Test fun oppo_isSupported_inEveryServedRegion_andNotOnePlus() {
+        for (r in 0..3) assertTrue("region $r", dev("OPPO", region = r, model = "CPH2797").otaSupport.supported)
+        val d = dev("OPPO", model = "CPH2797")
+        assertTrue(d.isOppo)
+        assertFalse(d.isOnePlus)
+        assertFalse(dev("OPPO", region = -1).otaSupport.supported)
     }
 
     @Test fun blankMaker_notSupported_genericMessage() {

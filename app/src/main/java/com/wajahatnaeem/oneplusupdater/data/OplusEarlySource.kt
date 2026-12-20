@@ -117,7 +117,11 @@ class OplusEarlySource(
         // (forRegion would fall back to the whole list when no label matches, so the mixed case is cut here.)
         val all = daniel.releases(model).getOrNull().orEmpty()
         val mixed = all.mapNotNull { it.region?.uppercase() }.distinct().size > 1
-        val mine = if (mixed) all.forRegion(dev.regionId).filter { it.region.equals(regionLabel(dev.regionId), ignoreCase = true) } else all
+        val mine = when {
+            dev.regionLabel.isNotBlank() -> all.forRegion(dev.regionId, dev.regionLabel) // OPPO: its own region code
+            mixed -> all.forRegion(dev.regionId).filter { it.region.equals(regionLabel(dev.regionId), ignoreCase = true) }
+            else -> all
+        }
         mine
             .filter { !it.otaVersion.isNullOrBlank() && it.otaVersion.startsWith(model, ignoreCase = true) }
             .take(RECENT_BUILDS) // the catalog is sorted newest first

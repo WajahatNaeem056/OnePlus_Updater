@@ -148,7 +148,7 @@ fun UpdateTab(vm: OtaViewModel) {
                         Text(vm.device.marketName.ifBlank { vm.device.model }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Chip(vm.device.model)
-                            if (vm.device.otaSupport.supported) Chip("Region ${regionName(vm.device.regionId)}")
+                            if (vm.device.otaSupport.supported) Chip("Region ${vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }}")
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             DeviceInfoRow(AppIcons.Android, "Android version", "Android ${Build.VERSION.RELEASE}", mono = false)
@@ -207,7 +207,7 @@ internal fun regionName(id: Int) = when (id) { 1 -> "CN"; 2 -> "IN"; 3 -> "EU"; 
 
 
 // =================================================================================================
-// Tab 2: Other (any OnePlus device)
+// Tab 2: Other (any OnePlus or OPPO device)
 // =================================================================================================
 @Composable
 fun OtherTab(vm: OtaViewModel) {
@@ -234,7 +234,7 @@ fun OtherTab(vm: OtaViewModel) {
                     // Device list: "Devices" + tagline. The detail view of a selected device keeps the old title.
                     Text(if (sel == null) "Devices" else "OnePlus Updater", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                     if (sel == null) {
-                        Text("Updates for any OnePlus phone", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                        Text("Updates for OnePlus and OPPO phones", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
@@ -247,6 +247,13 @@ fun OtherTab(vm: OtaViewModel) {
                     label = { Text("Search devices") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
                     leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(22.dp)) },
                 )
+            }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf<String?>(null, "OnePlus", "OPPO").forEach { b ->
+                        BrandChip(b ?: "All", vm.brandFilter == b) { vm.brandFilter = b }
+                    }
+                }
             }
             if (vm.catalogLoading) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() } }
             vm.catalogError?.let { e ->
@@ -262,7 +269,8 @@ fun OtherTab(vm: OtaViewModel) {
             val q = vm.query.trim().lowercase()
             val order = listOf("GLO", "IN", "EU", "CN")
             // One row per device AND region.
-            val rows = vm.catalog.flatMap { d -> d.variants.sortedBy { v -> order.indexOf(v.region.uppercase()).let { if (it < 0) 99 else it } }.map { v -> d to v } }
+            val rows = vm.catalog.filter { d -> vm.brandFilter == null || d.brand.equals(vm.brandFilter, ignoreCase = true) }
+                .flatMap { d -> d.variants.sortedBy { v -> order.indexOf(v.region.uppercase()).let { if (it < 0) 99 else it } }.map { v -> d to v } }
                 .filter { (d, v) ->
                     q.isEmpty() || "${d.name} ${v.code} ${v.label} ${v.productModel} ${v.productName.orEmpty()}".lowercase().contains(q)
                 }
@@ -306,6 +314,20 @@ fun OtherTab(vm: OtaViewModel) {
         }
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp)) }
     }
+}
+
+/** Plain brand selector for the Devices list: All / OnePlus / OPPO. */
+@Composable
+private fun BrandChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Text(
+        text, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+        color = if (selected) cs.onPrimary else cs.onSurfaceVariant,
+        modifier = Modifier.clip(CircleShape)
+            .background(if (selected) cs.primary else cs.surfaceContainer)
+            .clickable { if (TapGuard.allowed()) onClick() }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
 }
 
 @Composable

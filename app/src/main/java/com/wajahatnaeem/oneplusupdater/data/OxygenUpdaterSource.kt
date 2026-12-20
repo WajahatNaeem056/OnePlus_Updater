@@ -42,6 +42,8 @@ class OxygenUpdaterSource(private val http: OkHttpClient) : OtaSource {
     }
 
     override suspend fun fetch(dev: DeviceInfo, fullOnly: Boolean): SourceOutcome = withContext(Dispatchers.IO) {
+        // The backup server matching here is built for OnePlus only. Other brands never reach it.
+        if (!dev.isOnePlus) return@withContext SourceOutcome.NoUpdate("Backup server is only used for OnePlus devices")
         val devices = JSONArray(get("devices/enabled"))
         // Model numbers only (never the marketing name, every region shares it), region-specific product name first,
         // and an ambiguous match is refused instead of taking whichever device is listed first.

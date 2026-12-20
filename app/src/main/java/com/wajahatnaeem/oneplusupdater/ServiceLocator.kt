@@ -36,6 +36,13 @@ object ServiceLocator {
         com.wajahatnaeem.oneplusupdater.data.DeviceCatalog(http)
     }
 
+    /** OPPO device list (devices/oppo.json). Separate from the OnePlus list. */
+    val oppoCatalog: com.wajahatnaeem.oneplusupdater.data.DeviceCatalog by lazy {
+        com.wajahatnaeem.oneplusupdater.data.DeviceCatalog(
+            http, "https://raw.githubusercontent.com/WajahatNaeem056/OnePlus_Updater/main/devices/oppo.json", "OPPO",
+        )
+    }
+
     /** Early Access + the device's own region gateway + the backup source together, newest verified package wins. No other-region fallback. */
     val chain: SourceChain by lazy {
         SourceChain(

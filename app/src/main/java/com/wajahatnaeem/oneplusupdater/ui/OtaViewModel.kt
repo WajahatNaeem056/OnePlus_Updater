@@ -232,7 +232,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         private set
     private var oldAll by mutableStateOf<List<DanielRelease>>(emptyList())
     /** This phone's region only (follows the region override). */
-    val oldBuilds: List<DanielRelease> get() = oldAll.forRegion(updateSpec.regionId)
+    val oldBuilds: List<DanielRelease> get() = oldAll.forRegion(updateSpec.regionId, updateSpec.regionLabel)
     var oldError by mutableStateOf<String?>(null)
         private set
     private var oldLoading = false
@@ -262,9 +262,12 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** True for the catalog row that is this phone: same model number and same region build. */
-    fun isMyDevice(v: CatalogVariant): Boolean = !v.conflict && device.isOnePlus &&
+    fun isMyDevice(v: CatalogVariant): Boolean = !v.conflict &&
+        // OPPO rows are matched on the region code (SG, ID...), because several regions share one gateway.
+        (if (v.isOnePlusBrand) device.isOnePlus else device.isOppo) &&
         (v.productName.equals(device.product, true) ||
-            (v.productModel.equals(device.model, true) && v.regionId == device.regionId))
+            (v.productModel.equals(device.model, true) &&
+                if (v.isOnePlusBrand) v.regionId == device.regionId else v.region.equals(device.regionLabel, true)))
 
     /** Device as it will be queried on the Update tab (region override applied). */
     val updateSpec: DeviceInfo get() = device.copy(regionId = regionId ?: device.regionId)
@@ -277,6 +280,8 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     var catalogError by mutableStateOf<String?>(null)
         private set
     var query by mutableStateOf("")
+    /** Devices tab brand filter: null = All, otherwise "OnePlus" or "OPPO". */
+    var brandFilter by mutableStateOf<String?>(null)
     var selected by mutableStateOf<CatalogDevice?>(null)
         private set
     var variant by mutableStateOf<CatalogVariant?>(null)
@@ -289,8 +294,11 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             catalogLoading = true; catalogError = null
             val cache = File(app.filesDir, "oneplus_catalog.json")
+            // OPPO has its own list; if it fails the OnePlus list still loads.
+            val oppo = ServiceLocator.oppoCatalog.load(File(app.filesDir, "oppo_catalog.json")) { app.assets.open("oppo_devices.json").bufferedReader().use { it.readText() } }
+                .getOrDefault(emptyList())
             ServiceLocator.catalog.load(cache) { app.assets.open("oneplus_devices.json").bufferedReader().use { it.readText() } }
-                .onSuccess { catalog = it }
+                .onSuccess { catalog = it + oppo }
                 .onFailure { catalogError = "Couldn't load the device list (${it.message}). Check your connection and try again." }
             catalogLoading = false
         }
@@ -312,7 +320,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         private set
     private var otherOldAll by mutableStateOf<List<DanielRelease>>(emptyList())
     /** The picked variant's region only. */
-    val otherOld: List<DanielRelease> get() = otherOldAll.forRegion(variant?.regionId ?: 0)
+    val otherOld: List<DanielRelease> get() = otherOldAll.forRegion(variant?.regionId ?: 0, variant?.regionLabel.orEmpty())
 
     fun pickOtherAndroid(v: Int?) { otherAndroid = v }
 
