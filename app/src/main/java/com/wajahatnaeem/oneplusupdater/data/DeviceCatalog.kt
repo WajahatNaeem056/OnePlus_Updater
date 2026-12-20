@@ -71,7 +71,8 @@ class DeviceCatalog(
                     r.body!!.string()
                 }
             }.mapCatching { text -> parse(text).also { cache.writeText(text) } }
-            remote.getOrNull() ?: runCatching { parse(cache.readText()) }.getOrNull() ?: parse(bundled())
+            val list = remote.getOrNull() ?: runCatching { parse(cache.readText()) }.getOrNull() ?: parse(bundled())
+            if (brand.equals("OnePlus", true)) list else OppoRegionVariants.enrich(list, http, File(cache.parentFile, "oppo_products.txt"))
         }
     }
 
