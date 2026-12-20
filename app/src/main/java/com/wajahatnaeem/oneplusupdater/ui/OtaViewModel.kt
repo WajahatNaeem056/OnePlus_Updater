@@ -201,7 +201,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
             val shown = ((if (other) otherCheck else check) as? CheckUi.Result)?.r as? CheckResult.Found
             if (spec != null) {
                 // Only the server that gave this package is asked again, so the link never jumps to another source.
-                val res = ServiceLocator.chain.check(spec, fullOnly, only = pkg.source)
+                val res = ServiceLocator.chainFor(spec).check(spec, fullOnly, only = pkg.source)
                 if (res is CheckResult.Found) {
                     // One server was asked, so for the same build keep what the full check already found: changelog, patch date, source log.
                     val sameBuild = res.pkg.version == pkg.version
@@ -377,7 +377,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch {
             otherCheck = CheckUi.Loading; linkFor = null; linkStatus = LinkStatus.Idle
-            val res = ServiceLocator.chain.check(spec, fullOnly)
+            val res = ServiceLocator.chainFor(spec).check(spec, fullOnly)
             otherCheck = CheckUi.Result(res); otherCheckedAt = System.currentTimeMillis()
             (res as? CheckResult.Found)?.let { checkArb(it.pkg) }
         }
@@ -388,7 +388,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         androidFilter = null
         viewModelScope.launch {
             check = CheckUi.Loading; linkFor = null; linkStatus = LinkStatus.Idle
-            val res = ServiceLocator.chain.check(updateSpec, fullOnly)
+            val res = ServiceLocator.chainFor(updateSpec).check(updateSpec, fullOnly)
             check = CheckUi.Result(res); checkedAt = System.currentTimeMillis()
             (res as? CheckResult.Found)?.let { checkArb(it.pkg) }
         }

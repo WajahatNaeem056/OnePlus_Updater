@@ -6,9 +6,9 @@ data class OtaSupport(val supported: Boolean, val message: String = "") {
 }
 
 /**
- * The makers this app has an OTA source for: OnePlus (OnePlus gateways, Early Access, backup source) and OPPO
- * (the same Oplus gateways and Early Access; the backup source is not used for OPPO).
- * To add another maker: write its OtaSource, register it in ServiceLocator.chain, then add its name here.
+ * The makers this app has an OTA source for: OnePlus (ServiceLocator.chain: OnePlus gateways, Early Access, backup source)
+ * and OPPO (ServiceLocator.oppoChain: its own OPPO sources, no backup source). ServiceLocator.chainFor picks the chain.
+ * To add another maker: write its OtaSource, register its chain in ServiceLocator.chainFor, then add its name here.
  */
 object OtaIntegrations {
     private val makers = setOf("oneplus", "oppo")

@@ -63,7 +63,8 @@ class DownloadService : Service() {
         worker = scope.launch {
             DownloadCenter.set(DlState.Active(job.pkg, ResumableDownloader.downloaded(part), job.total, 0, null))
             val refresh: suspend () -> OtaPackage? = {
-                val r = ServiceLocator.chain.check(job.spec ?: DeviceReader.read(), fullOnly = true)
+                val target = job.spec ?: DeviceReader.read()
+                val r = ServiceLocator.chainFor(target).check(target, fullOnly = true)
                 (r as? CheckResult.Found)?.pkg
             }
             if (resume) {

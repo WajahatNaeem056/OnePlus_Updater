@@ -1,34 +1,43 @@
 package com.wajahatnaeem.oneplusupdater.data
 
 /**
- * Region table for OPPO phones: the region label, its carrier tag (NV id) and the gateway that serves it.
- * Gateway ids are the same as [OplusServers]: 0 Global, 1 China, 2 India, 3 Europe.
+ * Region table for OPPO phones: the region label, its carrier tag (NV id) and the gateway(s) that serve it.
+ * Gateway ids are the same as [OplusServers]: 0 Global (sg host), 1 China, 2 India, 3 Europe.
  * A region that is not listed here is never queried and never guessed.
+ *
+ * Documented gateways (read from the OplusUpdater CLI binary): GL, SG, RU, TR, TH -> sg host; EU -> eu; IN -> in; CN -> cn.
+ * For every other region no server is documented, so [gateways] lists the candidates (sg, then eu) that are asked in order
+ * with the region's own tag, and [documented] is false.
  */
 internal object OppoRegions {
-    class Info(val label: String, val tag: String, val gateway: Int)
+    class Info(val label: String, val tag: String, val gateways: List<Int>, val documented: Boolean = true) {
+        /** First (or only) gateway. */
+        val gateway: Int get() = gateways.first()
+    }
+
+    private val SG_THEN_EU = listOf(0, 3)
 
     private val all = listOf(
-        Info("Global", "NVA7", 0) to "GLO",
-        Info("China", "NV97", 1) to "CN",
-        Info("India", "NV1B", 2) to "IN",
-        Info("Europe", "NV44", 3) to "EU",
-        Info("Vietnam", "NV3C", 3) to "VN",
-        Info("Turkey", "NV51", 0) to "TR",
-        Info("Russia", "NV37", 3) to "RU",
-        Info("Middle East & Africa", "NVA6", 3) to "MEA",
-        Info("Saudi Arabia", "NV83", 3) to "SA",
-        Info("Singapore", "NV2C", 3) to "SG",
-        Info("Thailand", "NV39", 3) to "TH",
-        Info("Latin America", "NV9A", 3) to "LATAM",
-        Info("Brazil", "NV9E", 0) to "BR",
-        Info("Taiwan", "NV1A", 3) to "TW",
-        Info("Malaysia", "NV38", 3) to "MY",
-        Info("Indonesia", "NV33", 3) to "ID",
-        Info("Kazakhstan", "NV5A", 3) to "KZ",
-        Info("Oceania", "NVA5", 3) to "OCA",
-        Info("Philippines", "NV3D", 3) to "PH",
-        Info("Sri Lanka", "NV60", 3) to "LK",
+        Info("Global", "NVA7", listOf(0)) to "GLO",
+        Info("China", "NV97", listOf(1)) to "CN",
+        Info("India", "NV1B", listOf(2)) to "IN",
+        Info("Europe", "NV44", listOf(3)) to "EU",
+        Info("Vietnam", "NV3C", SG_THEN_EU, documented = false) to "VN",
+        Info("Turkey", "NV51", listOf(0)) to "TR",
+        Info("Russia", "NV37", listOf(0)) to "RU",
+        Info("Middle East & Africa", "NVA6", SG_THEN_EU, documented = false) to "MEA",
+        Info("Saudi Arabia", "NV83", SG_THEN_EU, documented = false) to "SA",
+        Info("Singapore", "NV2C", listOf(0)) to "SG",
+        Info("Thailand", "NV39", listOf(0)) to "TH",
+        Info("Latin America", "NV9A", SG_THEN_EU, documented = false) to "LATAM",
+        Info("Brazil", "NV9E", SG_THEN_EU, documented = false) to "BR",
+        Info("Taiwan", "NV1A", SG_THEN_EU, documented = false) to "TW",
+        Info("Malaysia", "NV38", SG_THEN_EU, documented = false) to "MY",
+        Info("Indonesia", "NV33", SG_THEN_EU, documented = false) to "ID",
+        Info("Kazakhstan", "NV5A", SG_THEN_EU, documented = false) to "KZ",
+        Info("Oceania", "NVA5", SG_THEN_EU, documented = false) to "OCA",
+        Info("Philippines", "NV3D", SG_THEN_EU, documented = false) to "PH",
+        Info("Sri Lanka", "NV60", SG_THEN_EU, documented = false) to "LK",
     )
 
     private val byCode = all.associate { (info, code) -> code to info }

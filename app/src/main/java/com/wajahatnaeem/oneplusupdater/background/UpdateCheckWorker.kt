@@ -65,7 +65,7 @@ class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
         if (!enabled) return Result.success() // switched off in Settings: do nothing
         val dev = DeviceReader.read()
         if (!dev.otaSupport.supported) return Result.success()
-        val pkg = (ServiceLocator.chain.check(dev, fullOnly = true) as? CheckResult.Found)?.pkg
+        val pkg = (ServiceLocator.chainFor(dev).check(dev, fullOnly = true) as? CheckResult.Found)?.pkg
             ?: return Result.success() // offline or nothing found: the next run tries again
         if (updateState(dev, pkg) != UpdateState.Available) return Result.success()
         val prefs = applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)

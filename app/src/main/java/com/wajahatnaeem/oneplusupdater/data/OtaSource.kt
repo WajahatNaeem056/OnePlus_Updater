@@ -101,8 +101,8 @@ class SourceChain(private val groups: List<List<OtaSource>>, private val links: 
 
 /** Lower = preferred when two sources report the same version. */
 private fun SourceType.rank() = when (this) {
-    SourceType.OPLUS_DIRECT -> 0
-    SourceType.OPLUS_EARLY -> 1
+    SourceType.OPLUS_DIRECT, SourceType.OPPO_DIRECT -> 0
+    SourceType.OPLUS_EARLY, SourceType.OPPO_EARLY -> 1
     SourceType.OXYGEN_UPDATER -> 2
     else -> 3
 }

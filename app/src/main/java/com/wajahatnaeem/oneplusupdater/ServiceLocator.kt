@@ -5,6 +5,8 @@ import com.wajahatnaeem.oneplusupdater.data.OplusClient
 import com.wajahatnaeem.oneplusupdater.data.OplusDirectSource
 import com.wajahatnaeem.oneplusupdater.data.OplusEarlySource
 import com.wajahatnaeem.oneplusupdater.data.OplusV6Client
+import com.wajahatnaeem.oneplusupdater.data.OppoEarlySource
+import com.wajahatnaeem.oneplusupdater.data.OppoServerSource
 import com.wajahatnaeem.oneplusupdater.data.OxygenUpdaterSource
 import com.wajahatnaeem.oneplusupdater.data.SourceChain
 import okhttp3.OkHttpClient
@@ -52,4 +54,15 @@ object ServiceLocator {
             linkResolver,
         )
     }
+
+    /** OPPO phones: their own sources (own gateway choice, own labels), no OnePlus source and no backup source. */
+    val oppoChain: SourceChain by lazy {
+        SourceChain(
+            listOf(listOf(OppoEarlySource(oplusV6Client, oplusV5Client, oplusClient, daniel), OppoServerSource(oplusClient))),
+            linkResolver,
+        )
+    }
+
+    /** One entry point so an OPPO device can never be checked by the OnePlus chain, and the other way round. */
+    fun chainFor(dev: com.wajahatnaeem.oneplusupdater.device.DeviceInfo): SourceChain = if (dev.isOppo) oppoChain else chain
 }
