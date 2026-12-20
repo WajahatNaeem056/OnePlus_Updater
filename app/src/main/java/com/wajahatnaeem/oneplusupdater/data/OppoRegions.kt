@@ -39,10 +39,6 @@ internal object OppoRegions {
         Info("Oceania", "NVA5", SG_THEN_EU, documented = false) to "OCA",
         Info("Philippines", "NV3D", SG_THEN_EU, documented = false) to "PH",
         Info("Sri Lanka", "NV60", SG_THEN_EU, documented = false) to "LK",
-        // Listed on the backup server but no carrier tag is known: never asked on an official gateway, backup only.
-        Info("Asia Pacific", "", listOf(0), documented = false) to "APC",
-        Info("Egypt", "", listOf(0), documented = false) to "EG",
-        Info("Mexico", "", listOf(0), documented = false) to "MX",
     )
 
     private val byCode = all.associate { (info, code) -> code to info }
