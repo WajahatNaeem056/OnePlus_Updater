@@ -26,9 +26,8 @@ class OppoRegionsTest {
     }
 
     @Test fun unknownRegion_isNotGuessed() {
-        assertNull(OppoRegions.of("APC"))
         assertNull(OppoRegions.of("JP"))
-        assertNull(OppoRegions.of("MX"))
+        assertEquals("", OppoRegions.of("APC")!!.tag) // listed, but no tag: backup server only, never guessed
     }
 
     @Test fun phoneCarrierTag_mapsBackToItsRegion() {

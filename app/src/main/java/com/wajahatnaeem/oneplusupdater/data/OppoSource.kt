@@ -41,6 +41,8 @@ private suspend fun askGateways(dev: DeviceInfo, type: SourceType, ask: suspend 
 }
 
 private suspend fun askRegion(dev: DeviceInfo, type: SourceType, ask: suspend (DeviceInfo) -> SourceOutcome): SourceOutcome {
+    if (OppoRegions.of(dev.regionLabel)?.tag?.isBlank() == true)
+        return SourceOutcome.NoUpdate("${dev.regionLabel}: no official carrier tag known, backup server only")
     val gateways = OppoRegions.of(dev.regionLabel)?.gateways ?: listOf(dev.regionId)
     var noUpdate: String? = null
     val errors = mutableListOf<String>()
