@@ -125,4 +125,22 @@ internal object RegionGuard {
             else -> OxygenMatch.Ambiguous(hits.map { it.second })
         }
     }
+
+    /**
+     * OPPO has no "Global" region on the backup server either (devices are listed per region: CPH2695SG, CPH2695MY...).
+     * For a GLO catalog device every listing of this model except China / India / Europe (own gateways) is a candidate.
+     */
+    fun oppoGlobalHits(devices: JSONArray, dev: DeviceInfo): List<Pair<Long, String>> {
+        val model = baseModel(dev.model).lowercase()
+        if (model.isBlank()) return emptyList()
+        val skip = setOf("cn", "in", "eea", "eu")
+        val hits = mutableListOf<Pair<Long, String>>()
+        for (i in 0 until devices.length()) {
+            val d = devices.optJSONObject(i) ?: continue
+            val ok = d.optString("product_names").split(',').map { it.trim().lowercase() }
+                .any { it.length > model.length && it.startsWith(model) && it.removePrefix(model) !in skip }
+            if (ok) hits += d.optLong("id", -1L) to d.optString("name", "#${d.optLong("id", -1L)}")
+        }
+        return hits.filter { it.first >= 0 }
+    }
 }

@@ -48,14 +48,26 @@ class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Bool
         val devices = JSONArray(get("devices/enabled"))
         // Model numbers only (never the marketing name, every region shares it), region-specific product name first,
         // and an ambiguous match is refused instead of taking whichever device is listed first.
-        val deviceId = when (val m = if (oppo) RegionGuard.matchOppoOxygenDevice(devices, dev) else RegionGuard.matchOxygenDevice(devices, dev)) {
+        val m = if (oppo) RegionGuard.matchOppoOxygenDevice(devices, dev) else RegionGuard.matchOxygenDevice(devices, dev)
+        if (oppo && m is RegionGuard.OxygenMatch.None && dev.probe && dev.regionLabel.equals("GLO", true)) {
+            val hits = RegionGuard.oppoGlobalHits(devices, dev)
+            if (hits.isEmpty()) return@withContext SourceOutcome.NoUpdate("Device not found on the backup server (${dev.product.ifBlank { dev.model }}, no regional listing)")
+            val outs = hits.map { latest(dev, it.first, fullOnly) }
+            val best = outs.filterIsInstance<SourceOutcome.Found>().reduceOrNull { x, y -> if (isNewerVersion(y.pkg.version, x.pkg.version)) y else x }
+            return@withContext best ?: outs.first()
+        }
+        val deviceId = when (m) {
             is RegionGuard.OxygenMatch.Found -> m.id
             is RegionGuard.OxygenMatch.None ->
                 return@withContext SourceOutcome.NoUpdate("Device not found on the backup server (${dev.product.ifBlank { dev.model }})")
             is RegionGuard.OxygenMatch.Ambiguous ->
                 return@withContext SourceOutcome.NoUpdate("Backup server lists ${m.names.joinToString(" / ")} for ${dev.product.ifBlank { dev.model }}; region can't be told apart, not guessing")
         }
+        latest(dev, deviceId, fullOnly)
+    }
 
+    /** Newest update of one Oxygen device (blocking). */
+    private fun latest(dev: DeviceInfo, deviceId: Long, fullOnly: Boolean): SourceOutcome {
         val methods = JSONArray(get("updateMethods/$deviceId", "language" to "en"))
         var methodId = -1L
         var fallbackId = -1L
@@ -67,23 +79,23 @@ class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Bool
             if (isFull) { methodId = m.optLong("id", -1L); break }
         }
         if (methodId < 0) {
-            if (fullOnly) return@withContext SourceOutcome.NoUpdate("Backup server has no full update method for this device")
+            if (fullOnly) return SourceOutcome.NoUpdate("Backup server has no full update method for this device")
             methodId = fallbackId
         }
 
         val u = JSONObject(get("mostRecentUpdateData/$deviceId/$methodId"))
         val url = u.optString("download_url")
-        if (url.isBlank()) return@withContext SourceOutcome.NoUpdate("Backup server returned no download URL")
+        if (url.isBlank()) return SourceOutcome.NoUpdate("Backup server returned no download URL")
         // Region lock: a China device only takes a CN build, any other device never takes one. The tag sits in the
         // build name itself, e.g. PJZ110_17.0.2.300(CN01) vs CPH2649_16.0.10.600(EX01).
         val cnTag = Regex("\\(CN\\d*\\)")
         val isCnBuild = cnTag.containsMatchIn(u.optString("version_number")) || cnTag.containsMatchIn(u.optString("ota_version_number"))
         if (dev.regionId == 1 && !isCnBuild)
-            return@withContext SourceOutcome.NoUpdate("Backup server's build is not tagged CN, refused for a China device")
+            return SourceOutcome.NoUpdate("Backup server's build is not tagged CN, refused for a China device")
         if (dev.regionId != 1 && isCnBuild)
-            return@withContext SourceOutcome.NoUpdate("Backup server returned a CN build for a non-China device, refused")
+            return SourceOutcome.NoUpdate("Backup server returned a CN build for a non-China device, refused")
         val size = u.optLong("download_size", 0L)
-        SourceOutcome.Found(
+        return SourceOutcome.Found(
             OtaPackage(
                 version = u.optString("version_number", "unknown"),
                 otaVersion = u.optString("ota_version_number").ifBlank { null },
