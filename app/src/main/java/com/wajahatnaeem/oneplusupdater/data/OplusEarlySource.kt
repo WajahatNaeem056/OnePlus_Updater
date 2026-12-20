@@ -36,6 +36,8 @@ class OplusEarlySource(
         val model = RegionGuard.baseModel(dev.model)
         if (model.isBlank()) return@withContext SourceOutcome.Error("Early Access: unknown model")
 
+        // OPPO's server only knows the regional product name (CPH2695EEA); the bare model gets 2004. The build string keeps the bare model.
+        val reqModel = if (dev.regionLabel.isNotBlank()) dev.product.ifBlank { dev.model } else model
         val asks = buildAsks(dev, model)
 
         // Only a catalog device ("Other" tab) has a chosen Android generation. The phone's own Build.VERSION.RELEASE
@@ -50,7 +52,7 @@ class OplusEarlySource(
                             val json = if (ask.v5) {
                                 val server = OplusServers.v5ById(dev.regionId) ?: error("no v5 gateway for region ${dev.regionId}")
                                 parser.query(dev.copy(reqMode = "taste"), server, ask.otaVersion)
-                            } else v6.query(dev, ask.otaVersion, model, "taste", ask.patch, regionCarrier = ask.base)
+                            } else v6.query(dev, ask.otaVersion, reqModel, "taste", ask.patch, regionCarrier = ask.base)
                             Probe(json, parser.parse(json, type), null)
                         } catch (e: Exception) {
                             Probe(null, null, e.message ?: e.javaClass.simpleName)
@@ -68,7 +70,7 @@ class OplusEarlySource(
                 async(Dispatchers.IO) {
                     gate.withPermit {
                         try {
-                            val json = v5.query(dev, ota, model, "taste")
+                            val json = v5.query(dev, ota, reqModel, "taste")
                             Probe(json, parser.parse(json, type), null)
                         } catch (e: Exception) {
                             Probe(null, null, e.message ?: e.javaClass.simpleName)
@@ -166,6 +168,6 @@ class OplusEarlySource(
     private companion object {
         const val RECENT_BUILDS = 5
         /** Build-string tail the OplusUpdater CLI pads a short build (PJX110_11.C) with. */
-        const val OPPO_V5_TAIL = "01_0001_197001010000"
+        const val OPPO_V5_TAIL = "01_0001_100001010000"
     }
 }

@@ -22,7 +22,8 @@ private val GLO_REGIONS = listOf("SG", "MY", "ID", "TH", "PH", "VN", "TR", "RU",
 private fun regionDevice(dev: DeviceInfo, code: String): DeviceInfo? {
     val info = OppoRegions.of(code) ?: return null
     val nv = info.tag.removePrefix("NV").toIntOrNull(16)?.let { Integer.toBinaryString(it).padStart(8, '0') }.orEmpty()
-    return dev.copy(regionLabel = code, nvId = nv, otaVersion = dev.otaVersion.replace("NVA7", info.tag))
+    val product = RegionGuard.baseModel(dev.model) + if (code == "EU") "EEA" else code
+    return dev.copy(regionLabel = code, nvId = nv, product = product, otaVersion = dev.otaVersion.replace("NVA7", info.tag))
 }
 
 private suspend fun askGateways(dev: DeviceInfo, type: SourceType, ask: suspend (DeviceInfo) -> SourceOutcome): SourceOutcome {
