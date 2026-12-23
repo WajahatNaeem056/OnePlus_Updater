@@ -18,8 +18,8 @@ import org.json.JSONObject
  *   download_size, filename, md5sum, information, update_information_available, system_is_up_to_date.
  * NOTE: device/method JSON field names are matched defensively; verify on a real device.
  */
-class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Boolean = false) : OtaSource {
-    override val type = if (oppo) SourceType.OPPO_BACKUP else SourceType.OXYGEN_UPDATER
+class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Boolean = false, private val realme: Boolean = false) : OtaSource {
+    override val type = when { realme -> SourceType.REALME_BACKUP; oppo -> SourceType.OPPO_BACKUP; else -> SourceType.OXYGEN_UPDATER }
     private val base = "https://oxygenupdater.com/api/v2.10/"
 
     private fun get(path: String, vararg q: Pair<String, String>): String {
@@ -44,11 +44,15 @@ class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Bool
     override suspend fun fetch(dev: DeviceInfo, fullOnly: Boolean): SourceOutcome = withContext(Dispatchers.IO) {
         // OnePlus mode serves OnePlus only; OPPO mode (oppo = true) serves OPPO only. Other brands never reach it.
         if (oppo && !dev.isOppo) return@withContext SourceOutcome.NoUpdate("OPPO backup is only used for OPPO devices")
-        if (!oppo && !dev.isOnePlus) return@withContext SourceOutcome.NoUpdate("Backup server is only used for OnePlus devices")
+        if (realme && !dev.isRealme) return@withContext SourceOutcome.NoUpdate("realme backup is only used for realme devices")
+        if (realme && RealmeRegions.of(dev.regionLabel) == null)
+            return@withContext SourceOutcome.NoUpdate("Region unknown for ${dev.model}: not guessed, nothing was asked")
+        if (!oppo && !realme && !dev.isOnePlus) return@withContext SourceOutcome.NoUpdate("Backup server is only used for OnePlus devices")
         val devices = JSONArray(get("devices/enabled"))
         // Model numbers only (never the marketing name, every region shares it), region-specific product name first,
         // and an ambiguous match is refused instead of taking whichever device is listed first.
-        val m = if (oppo) RegionGuard.matchOppoOxygenDevice(devices, dev) else RegionGuard.matchOxygenDevice(devices, dev)
+        // realme product names follow the same model + region suffix form as OPPO, so they get the same exact match.
+        val m = if (oppo || realme) RegionGuard.matchOppoOxygenDevice(devices, dev) else RegionGuard.matchOxygenDevice(devices, dev)
         if (oppo && dev.probe && dev.regionLabel.equals("GLO", true))
             return@withContext SourceOutcome.NoUpdate("Region unknown for ${dev.model}: not guessed, nothing was asked")
         val deviceId = when (m) {

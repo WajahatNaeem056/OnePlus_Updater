@@ -5,13 +5,14 @@ import org.json.JSONObject
 enum class SourceType(val label: String) {
     OPLUS_DIRECT("OnePlus Server"),
     OPLUS_EARLY("OnePlus Early Access"),
-    OXYGEN_UPDATER("Backup server"),
+    OXYGEN_UPDATER("OS Updater (backup)"),
     /** OPPO phones have their own sources, never mixed with the OnePlus ones above. */
     OPPO_DIRECT("OPPO Server"),
     OPPO_EARLY("OPPO Early Access"),
-    OPPO_BACKUP("OPPO Backup server"),
+    OPPO_BACKUP("OPPO OS Updater (backup)"),
     REALME_DIRECT("realme Server"),
     REALME_EARLY("realme Early Access"),
+    REALME_BACKUP("realme OS Updater (backup)"),
     /** Older builds listed by Daniel Springer's public OTA catalog (roms.danielspringer.at). */
     ARCHIVE("Archive (Daniel Springer)"),
     /** Legacy: cross-region gateway fallback was removed; kept only so old saved downloads still load. */

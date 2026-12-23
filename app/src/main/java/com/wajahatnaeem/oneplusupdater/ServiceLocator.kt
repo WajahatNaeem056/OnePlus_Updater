@@ -52,12 +52,13 @@ object ServiceLocator {
         )
     }
 
-    /** realme phones: their own sources. No backup server. */
+    /** realme phones: their own sources plus OS Updater as backup (exact model + region suffix match). */
     val realmeChain: SourceChain by lazy {
         SourceChain(
             listOf(listOf(
                 com.wajahatnaeem.oneplusupdater.data.RealmeEarlySource(oplusV6Client, oplusV5Client, oplusClient, daniel),
                 com.wajahatnaeem.oneplusupdater.data.RealmeServerSource(oplusClient),
+                OxygenUpdaterSource(http, realme = true),
             )),
             linkResolver,
         )
