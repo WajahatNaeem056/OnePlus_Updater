@@ -49,10 +49,12 @@ class OplusEarlySource(
                 async(Dispatchers.IO) {
                     gate.withPermit {
                         try {
-                            val json = if (ask.v5) {
+                            val json = retry500 {
+                                if (ask.v5) {
                                 val server = OplusServers.v5ById(dev.regionId) ?: error("no v5 gateway for region ${dev.regionId}")
                                 parser.query(dev.copy(reqMode = "taste"), server, ask.otaVersion)
-                            } else v6.query(dev, ask.otaVersion, reqModel, "taste", ask.patch, regionCarrier = ask.base)
+                                } else v6.query(dev, ask.otaVersion, reqModel, "taste", ask.patch, regionCarrier = ask.base)
+                            }
                             Probe(json, parser.parse(json, type), null)
                         } catch (e: Exception) {
                             Probe(null, null, e.message ?: e.javaClass.simpleName)
@@ -70,7 +72,7 @@ class OplusEarlySource(
                 async(Dispatchers.IO) {
                     gate.withPermit {
                         try {
-                            val json = v5.query(dev, ota, reqModel, "taste")
+                            val json = retry500 { v5.query(dev, ota, reqModel, "taste") }
                             Probe(json, parser.parse(json, type), null)
                         } catch (e: Exception) {
                             Probe(null, null, e.message ?: e.javaClass.simpleName)
@@ -79,12 +81,20 @@ class OplusEarlySource(
                 }
             }.awaitAll()
         }
-        val probes = v6probes + v5probes
+        var probes = v6probes + v5probes
 
-        val best = probes
+        fun pick(list: List<Probe>, orNewer: Boolean = false) = list
             .filter { it.pkg != null && (!fullOnly || it.pkg.isFull) }
-            .filter { p -> wanted == null || androidOf(p.pkg!!.version).let { it == null || it == wanted } }
+            .filter { p -> wanted == null || androidOf(p.pkg!!.version).let { it == null || it == wanted || (orNewer && it > wanted) } }
             .reduceOrNull { x, y -> if (isNewerVersion(y.pkg!!.version, x.pkg!!.version)) y else x }
+
+        var best = pick(probes)
+        // Second pass, only when the normal asks found nothing: ask as ColorOS 17 in every request mode.
+        if (best == null) {
+            val extra = cos17Probes(dev, model, reqModel, v5asks)
+            best = pick(extra, orNewer = true) // catalog devices still list the old generation
+            probes = probes + extra.filter { it.pkg != null }
+        }
         if (best != null) {
             parser.lastRawJson = best.json.toString()
             return@withContext SourceOutcome.Found(best.pkg!!)
@@ -98,6 +108,34 @@ class OplusEarlySource(
         val raw = probes.firstNotNullOfOrNull { it.json }?.toString()?.take(400)
         val msg = if (raw == null) perAsk else "$perAsk | raw: $raw"
         if (answered) SourceOutcome.NoUpdate("Early Access: $msg") else SourceOutcome.Error("Early Access: $msg")
+    }
+
+    private suspend fun cos17Probes(dev: DeviceInfo, model: String, reqModel: String, v5asks: List<String>): List<Probe> = coroutineScope {
+        // Other modes can also return stable builds: keep those only if newer than every catalog generation.
+        val known = daniel.releases(model).getOrNull().orEmpty().mapNotNull { androidOf(it.version) }.maxOrNull() ?: 16
+        val gate = Semaphore(4)
+        listOf("taste", "manual", "server_auto", "client_auto").flatMap { mode -> v5asks.map { mode to it } }
+            .map { (mode, ota) ->
+                async(Dispatchers.IO) {
+                    gate.withPermit {
+                        try {
+                            val json = retry500 { v5.query(dev, ota, reqModel, mode, cos17 = true) }
+                            val pkg = parser.parse(json, type)
+                                ?.takeIf { mode == "taste" || (androidOf(it.version) ?: 0) > known }
+                            Probe(json, pkg, null)
+                        } catch (e: Exception) {
+                            Probe(null, null, e.message ?: e.javaClass.simpleName)
+                        }
+                    }
+                }
+            }.awaitAll()
+    }
+
+    /** The server sometimes answers 500 (it failed to read the request) at random: ask again. */
+    private fun retry500(ask: () -> JSONObject): JSONObject {
+        var json = ask()
+        repeat(2) { if (json.optInt("responseCode") == 500) json = ask() }
+        return json
     }
 
     /**
@@ -150,8 +188,8 @@ class OplusEarlySource(
         val model = RegionGuard.baseModel(dev.model)
         daniel.releases(model).getOrNull().orEmpty()
             .forEach { r -> r.otaVersion?.let { t -> rx.find(t)?.groupValues?.get(1)?.uppercase()?.let(out::add) } }
-        listOf("A", "C", "F", "H").forEach(out::add)
-        return out.take(6)
+        listOf("A", "C", "F", "H", "J").forEach(out::add)
+        return out.take(7)
     }
 
     /** Recent real-looking patch levels (5th of a month, newest first) for a device that has none. */
