@@ -1,8 +1,11 @@
 [
+  {"name": "realme 14 Pro+", "variants": [{"displayName": "IN", "productModel": "RMX5051", "productName": "RMX5051IN"}]},
+  {"name": "realme P3 Pro", "variants": [{"displayName": "IN", "productModel": "RMX5032", "productName": "RMX5032IN"}]},
+  {"name": "realme P3 Ultra", "variants": [{"displayName": "IN", "productModel": "RMX5030", "productName": "RMX5030IN"}]},
   {"name": "realme 16 Pro", "variants": [{"displayName": "EU", "productModel": "RMX5120", "productName": "RMX5120EEA"}, {"displayName": "IN", "productModel": "RMX5120", "productName": "RMX5120IN"}]},
   {"name": "realme 16 Pro+", "variants": [{"displayName": "EU", "productModel": "RMX5131", "productName": "RMX5131EEA"}, {"displayName": "IN", "productModel": "RMX5131", "productName": "RMX5131IN"}]},
   {"name": "realme GT 5 Pro", "variants": [{"displayName": "CN", "productModel": "RMX3888"}]},
-  {"name": "realme GT 6", "variants": [{"displayName": "CN", "productModel": "RMX3800"}]},
+  {"name": "realme GT 6", "variants": [{"displayName": "CN", "productModel": "RMX3800"}, {"displayName": "IN", "productModel": "RMX3851", "productName": "RMX3851IN"}]},
   {"name": "realme GT 6T", "variants": [{"displayName": "IN", "productModel": "RMX3853", "productName": "RMX3853IN"}]},
   {"name": "realme GT 7", "variants": [{"displayName": "EU", "productModel": "RMX5061", "productName": "RMX5061EEA"}, {"displayName": "IN", "productModel": "RMX5061", "productName": "RMX5061IN"}]},
   {"name": "realme GT 7 Pro", "variants": [{"displayName": "CN", "productModel": "RMX5010"}, {"displayName": "EU", "productModel": "RMX5011", "productName": "RMX5011EEA"}, {"displayName": "IN", "productModel": "RMX5011", "productName": "RMX5011IN"}]},
