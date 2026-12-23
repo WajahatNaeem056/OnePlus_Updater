@@ -5,8 +5,8 @@ package com.wajahatnaeem.oneplusupdater.data
  * Gateway ids are the same as [OplusServers]: 0 Global (sg host), 1 China, 2 India, 3 Europe.
  * A region that is not listed here is never queried and never guessed.
  *
- * OTA-Pulse serves SG, RU and TH from the eu host while the CLI binary lists the sg host, so those are asked on both (sg first).
- * Documented gateways (read from the OplusUpdater CLI binary): GL, SG, RU, TR, TH -> sg host; EU -> eu; IN -> in; CN -> cn.
+ * OTA-Pulse serves SG and RU from the eu host while the CLI binary lists the sg host, so those are asked on both (sg first).
+ * Documented gateways (read from the OplusUpdater CLI binary): GL, SG, RU, TR -> sg host; EU -> eu; IN -> in; CN -> cn.
  * For every other region no server is documented, so [gateways] lists the candidates (sg, then eu) that are asked in order
  * with the region's own tag, and [documented] is false.
  */
@@ -23,20 +23,14 @@ internal object OppoRegions {
         Info("China", "NV97", listOf(1)) to "CN",
         Info("India", "NV1B", listOf(2)) to "IN",
         Info("Europe", "NV44", listOf(3)) to "EU",
-        Info("Vietnam", "NV3C", SG_THEN_EU, documented = false) to "VN",
         Info("Turkey", "NV51", listOf(0)) to "TR",
         Info("Russia", "NV37", SG_THEN_EU) to "RU",
         Info("Middle East & Africa", "NVA6", SG_THEN_EU, documented = false) to "MEA",
         Info("Saudi Arabia", "NV83", SG_THEN_EU, documented = false) to "SA",
         Info("Singapore", "NV2C", SG_THEN_EU) to "SG",
-        Info("Thailand", "NV39", SG_THEN_EU) to "TH",
         Info("Latin America", "NV9A", SG_THEN_EU, documented = false) to "LATAM",
         Info("Brazil", "NV9E", SG_THEN_EU, documented = false) to "BR",
-        Info("Taiwan", "NV1A", SG_THEN_EU, documented = false) to "TW",
-        Info("Malaysia", "NV38", SG_THEN_EU, documented = false) to "MY",
-        Info("Indonesia", "NV33", SG_THEN_EU, documented = false) to "ID",
         Info("Kazakhstan", "NV5A", SG_THEN_EU, documented = false) to "KZ",
-        Info("Oceania", "NVA5", SG_THEN_EU, documented = false) to "OCA",
         Info("Philippines", "NV3D", SG_THEN_EU, documented = false) to "PH",
         Info("Sri Lanka", "NV60", SG_THEN_EU, documented = false) to "LK",
     )
