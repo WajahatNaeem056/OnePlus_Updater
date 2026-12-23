@@ -23,16 +23,7 @@ internal object OppoRegions {
         Info("China", "NV97", listOf(1)) to "CN",
         Info("India", "NV1B", listOf(2)) to "IN",
         Info("Europe", "NV44", listOf(3)) to "EU",
-        Info("Turkey", "NV51", listOf(0)) to "TR",
-        Info("Russia", "NV37", SG_THEN_EU) to "RU",
-        Info("Middle East & Africa", "NVA6", SG_THEN_EU, documented = false) to "MEA",
-        Info("Saudi Arabia", "NV83", SG_THEN_EU, documented = false) to "SA",
         Info("Singapore", "NV2C", SG_THEN_EU) to "SG",
-        Info("Latin America", "NV9A", SG_THEN_EU, documented = false) to "LATAM",
-        Info("Brazil", "NV9E", SG_THEN_EU, documented = false) to "BR",
-        Info("Kazakhstan", "NV5A", SG_THEN_EU, documented = false) to "KZ",
-        Info("Philippines", "NV3D", SG_THEN_EU, documented = false) to "PH",
-        Info("Sri Lanka", "NV60", SG_THEN_EU, documented = false) to "LK",
     )
 
     private val byCode = all.associate { (info, code) -> code to info }
