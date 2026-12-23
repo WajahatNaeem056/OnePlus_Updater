@@ -111,7 +111,17 @@ class DeviceCatalog(
                 owners.getOrPut(identity(model, o.optString("productName"))) { mutableSetOf() } += i
             }
         }
-        val conflicts = owners.filterValues { it.size > 1 }.keys
+        // Realme sells one model number under several names, each listed on its own. That is only ambiguous when
+        // those entries disagree on the region.
+        fun regionsOf(entry: Int, key: String): Set<String> {
+            val vs = arr.getJSONObject(entry).getJSONArray("variants")
+            return (0 until vs.length()).mapNotNull { vs.optJSONObject(it) }
+                .filter { identity(it.optString("productModel"), it.optString("productName")) == key }
+                .map { it.optString("displayName", "GLO").uppercase() }.toSet()
+        }
+        val conflicts = owners.filter { (key, entries) ->
+            entries.size > 1 && !(brand.equals("Realme", true) && entries.map { regionsOf(it, key) }.toSet().size == 1)
+        }.keys
         val out = mutableListOf<CatalogDevice>()
         for (i in 0 until arr.length()) {
             val d = arr.optJSONObject(i) ?: continue
