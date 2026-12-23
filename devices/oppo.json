@@ -10,7 +10,7 @@
   {"name": "OPPO A6 4G", "variants": [{"displayName": "GLO", "productModel": "CPH2817"}]},
   {"name": "OPPO A6 5G", "variants": [{"displayName": "IN", "productModel": "CPH2785"}, {"displayName": "GLO", "productModel": "CPH2831"}]},
   {"name": "OPPO A6 Pro 4G", "variants": [{"displayName": "GLO", "productModel": "CPH2799"}]},
-  {"name": "OPPO A6 Pro 5G", "variants": [{"displayName": "EU", "productModel": "CPH2781"}, {"displayName": "IN", "productModel": "CPH2781"}, {"displayName": "SG", "productModel": "CPH2781"}, {"displayName": "IN", "productModel": "CPH2827"}]},
+  {"name": "OPPO A6 Pro 5G / F31 5G", "variants": [{"displayName": "EU", "productModel": "CPH2781"}, {"displayName": "IN", "productModel": "CPH2781"}, {"displayName": "SG", "productModel": "CPH2781"}, {"displayName": "IN", "productModel": "CPH2827"}]},
   {"name": "OPPO A6c", "variants": [{"displayName": "GLO", "productModel": "CPH2895"}]},
   {"name": "OPPO A6s", "variants": [{"displayName": "GLO", "productModel": "CPH2815"}]},
   {"name": "OPPO A6s 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2789"}, {"displayName": "IN", "productModel": "CPH2889"}]},
