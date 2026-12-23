@@ -2,6 +2,7 @@ package com.wajahatnaeem.oneplusupdater.device
 
 import android.os.Build
 import com.wajahatnaeem.oneplusupdater.data.OppoRegions
+import com.wajahatnaeem.oneplusupdater.data.RealmeRegions
 import org.json.JSONObject
 
 object SysProps {
@@ -47,6 +48,9 @@ data class DeviceInfo(
 
     val isOppo: Boolean
         get() = manufacturer.equals("OPPO", true) || brand.equals("OPPO", true)
+
+    val isRealme: Boolean
+        get() = manufacturer.equals("realme", true) || brand.equals("realme", true)
 
     /** Whether this app has an OTA source for this device. Detection never depends on it. */
     val otaSupport: OtaSupport get() = OtaIntegrations.support(this)
@@ -130,6 +134,10 @@ object DeviceReader {
         val oppo = Build.MANUFACTURER.equals("OPPO", true) || Build.BRAND.equals("OPPO", true)
         val oppoCode = if (oppo) OppoRegions.codeOfTag(SysProps.get("ro.build.oplus_nv_id")) else null
         val oppoInfo = oppoCode?.let { OppoRegions.of(it) }
+        // realme: own region table. A region that is not in it stays unsupported instead of being guessed.
+        val realme = Build.MANUFACTURER.equals("realme", true) || Build.BRAND.equals("realme", true)
+        val realmeCode = if (realme) RealmeRegions.codeOfTag(SysProps.get("ro.build.oplus_nv_id")) else null
+        val realmeGateway = if (realme) realmeCode?.let { RealmeRegions.of(it)?.gateway } ?: -1 else null
         return DeviceInfo(
             manufacturer = Build.MANUFACTURER,
             model = Build.MODEL,
@@ -139,8 +147,8 @@ object DeviceReader {
             androidRelease = Build.VERSION.RELEASE,
             osVersion = SysProps.get("ro.build.version.oplusrom", ""),
             fingerprint = Build.FINGERPRINT,
-            regionId = oppoInfo?.gateway ?: region,
-            regionLabel = oppoCode.orEmpty(),
+            regionId = realmeGateway ?: oppoInfo?.gateway ?: region,
+            regionLabel = realmeCode ?: oppoCode.orEmpty(),
             displayVersion = SysProps.get("ro.build.display.id").ifBlank { SysProps.get("ro.build.display.ota") }.ifBlank { Build.DISPLAY },
             nvId = SysProps.get("ro.build.oplus_nv_id"),
             fullOsVersion = SysProps.get("persist.sys.oplus.ota_ver_display").ifBlank { Build.DISPLAY },

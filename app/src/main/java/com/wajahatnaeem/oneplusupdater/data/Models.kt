@@ -10,6 +10,8 @@ enum class SourceType(val label: String) {
     OPPO_DIRECT("OPPO Server"),
     OPPO_EARLY("OPPO Early Access"),
     OPPO_BACKUP("OPPO Backup server"),
+    REALME_DIRECT("realme Server"),
+    REALME_EARLY("realme Early Access"),
     /** Older builds listed by Daniel Springer's public OTA catalog (roms.danielspringer.at). */
     ARCHIVE("Archive (Daniel Springer)"),
     /** Legacy: cross-region gateway fallback was removed; kept only so old saved downloads still load. */

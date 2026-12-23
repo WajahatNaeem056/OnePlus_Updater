@@ -264,7 +264,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     /** True for the catalog row that is this phone: same model number and same region build. */
     fun isMyDevice(v: CatalogVariant): Boolean = !v.conflict &&
         // OPPO rows are matched on the region code (SG, ID...), because several regions share one gateway.
-        (if (v.isOnePlusBrand) device.isOnePlus else device.isOppo) &&
+        (if (v.isOnePlusBrand) device.isOnePlus else if (v.brand.equals("Realme", true)) device.isRealme else device.isOppo) &&
         (v.productName.equals(device.product, true) ||
             (v.productModel.equals(device.model, true) &&
                 if (v.isOnePlusBrand) v.regionId == device.regionId else v.region.equals(device.regionLabel, true)))
@@ -280,7 +280,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     var catalogError by mutableStateOf<String?>(null)
         private set
     var query by mutableStateOf("")
-    /** Devices tab brand filter: null = All, otherwise "OnePlus" or "OPPO". */
+    /** Devices tab brand filter: null = All, otherwise "OnePlus", "OPPO" or "realme". */
     var brandFilter by mutableStateOf<String?>(null)
     var selected by mutableStateOf<CatalogDevice?>(null)
         private set
@@ -297,8 +297,10 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
             // OPPO has its own list; if it fails the OnePlus list still loads.
             val oppo = ServiceLocator.oppoCatalog.load(File(app.filesDir, "oppo_catalog.json")) { app.assets.open("oppo_devices.json").bufferedReader().use { it.readText() } }
                 .getOrDefault(emptyList())
+            val realme = ServiceLocator.realmeCatalog.load(File(app.filesDir, "realme_catalog.json")) { app.assets.open("realme_devices.json").bufferedReader().use { it.readText() } }
+                .getOrDefault(emptyList())
             ServiceLocator.catalog.load(cache) { app.assets.open("oneplus_devices.json").bufferedReader().use { it.readText() } }
-                .onSuccess { catalog = it + oppo }
+                .onSuccess { catalog = it + oppo + realme }
                 .onFailure { catalogError = "Couldn't load the device list (${it.message}). Check your connection and try again." }
             catalogLoading = false
         }

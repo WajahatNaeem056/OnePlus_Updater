@@ -17,18 +17,20 @@ data class CatalogVariant(val region: String, val productModel: String, val prod
     val brand: String = "OnePlus",
 ) {
     val isOnePlusBrand: Boolean get() = brand.equals("OnePlus", true)
+    val isRealmeBrand: Boolean get() = brand.equals("Realme", true)
     val isChina: Boolean get() = region.equals("CN", true) || region.startsWith("Genshin", true)
-    val regionId: Int get() = if (!isOnePlusBrand) (OppoRegions.of(region)?.gateway ?: -1) else if (isChina) 1 else when (region.uppercase()) { "IN" -> 2; "EU" -> 3; else -> 0 }
+    val regionId: Int get() = if (isRealmeBrand) (RealmeRegions.of(region)?.gateway ?: -1) else if (!isOnePlusBrand) (OppoRegions.of(region)?.gateway ?: -1) else if (isChina) 1 else when (region.uppercase()) { "IN" -> 2; "EU" -> 3; else -> 0 }
     /** OPPO only: the region code the old-builds catalog uses for this build. Blank for OnePlus. */
     val regionLabel: String get() = if (isOnePlusBrand) "" else region.uppercase()
     /** Short tag shown in the list, e.g. "EU", "IN", "GLO", "CN". */
     val code: String get() = if (region.startsWith("Genshin", true)) "CN Genshin" else region.uppercase()
     /** Model number shown under the name, e.g. CPH2645EEA. */
     val modelShown: String get() = productName ?: productModel
-    val label: String get() = if (!isOnePlusBrand) (OppoRegions.of(region)?.label ?: region) else when (region.uppercase()) { "GLO" -> "Global"; "EU" -> "EU"; "IN" -> "India"; "CN" -> "China"; else -> region }
+    val label: String get() = if (isRealmeBrand) (RealmeRegions.of(region)?.label ?: region) else if (!isOnePlusBrand) (OppoRegions.of(region)?.label ?: region) else when (region.uppercase()) { "GLO" -> "Global"; "EU" -> "EU"; "IN" -> "India"; "CN" -> "China"; else -> region }
 
     /** Region tag used in the build string. */
     val nvTag: String get() = when {
+        isRealmeBrand -> RealmeRegions.of(region)?.tag.orEmpty()
         !isOnePlusBrand -> OppoRegions.of(region)?.tag.orEmpty()
         region.startsWith("Genshin", true) -> "NV97"
         else -> when (region.uppercase()) { "GLO" -> "NVA7"; "CN" -> "NV97"; "IN" -> "NV1B"; "EU" -> "NV44"; else -> "" }
@@ -72,7 +74,7 @@ class DeviceCatalog(
                 }
             }.mapCatching { text -> parse(text).also { cache.writeText(text) } }
             val list = remote.getOrNull() ?: runCatching { parse(cache.readText()) }.getOrNull() ?: parse(bundled())
-            if (brand.equals("OnePlus", true)) list else OppoRegionVariants.enrich(list, http, File(cache.parentFile, "oppo_products.txt"))
+            if (!brand.equals("OPPO", true)) list else OppoRegionVariants.enrich(list, http, File(cache.parentFile, "oppo_products.txt"))
         }
     }
 
@@ -120,7 +122,8 @@ class DeviceCatalog(
                 if (model.isBlank()) return
                 val region = o.optString("displayName", "GLO")
                 // OPPO: a region that is not in the region table has no carrier tag, so it is left out instead of guessed.
-                if (!brand.equals("OnePlus", true) && OppoRegions.of(region) == null) return
+                if (brand.equals("OPPO", true) && OppoRegions.of(region) == null) return
+                if (brand.equals("Realme", true) && RealmeRegions.of(region) == null) return
                 if (!seen.add("$region|$model|${o.optString("productName")}")) return
                 variants += CatalogVariant(
                     region = region, productModel = model,

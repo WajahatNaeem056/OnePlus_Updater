@@ -11,7 +11,7 @@ data class OtaSupport(val supported: Boolean, val message: String = "") {
  * To add another maker: write its OtaSource, register its chain in ServiceLocator.chainFor, then add its name here.
  */
 object OtaIntegrations {
-    private val makers = setOf("oneplus", "oppo")
+    private val makers = setOf("oneplus", "oppo", "realme")
 
     /** Region ids the OnePlus sources can serve: 0 Global, 1 China, 2 India, 3 Europe. North America (-1) has no gateway. */
     private val servedRegions = 0..3

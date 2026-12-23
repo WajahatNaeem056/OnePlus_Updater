@@ -45,6 +45,24 @@ object ServiceLocator {
         )
     }
 
+    /** realme device list (devices/realme.json). */
+    val realmeCatalog: com.wajahatnaeem.oneplusupdater.data.DeviceCatalog by lazy {
+        com.wajahatnaeem.oneplusupdater.data.DeviceCatalog(
+            http, "https://raw.githubusercontent.com/WajahatNaeem056/OnePlus_Updater/main/devices/realme.json", "Realme",
+        )
+    }
+
+    /** realme phones: their own sources. No backup server. */
+    val realmeChain: SourceChain by lazy {
+        SourceChain(
+            listOf(listOf(
+                com.wajahatnaeem.oneplusupdater.data.RealmeEarlySource(oplusV6Client, oplusV5Client, oplusClient, daniel),
+                com.wajahatnaeem.oneplusupdater.data.RealmeServerSource(oplusClient),
+            )),
+            linkResolver,
+        )
+    }
+
     /** Early Access + the device's own region gateway + the backup source together, newest verified package wins. No other-region fallback. */
     val chain: SourceChain by lazy {
         SourceChain(
@@ -64,5 +82,6 @@ object ServiceLocator {
     }
 
     /** One entry point so an OPPO device can never be checked by the OnePlus chain, and the other way round. */
-    fun chainFor(dev: com.wajahatnaeem.oneplusupdater.device.DeviceInfo): SourceChain = if (dev.isOppo) oppoChain else chain
+    fun chainFor(dev: com.wajahatnaeem.oneplusupdater.device.DeviceInfo): SourceChain =
+        if (dev.isOppo) oppoChain else if (dev.isRealme) realmeChain else chain
 }

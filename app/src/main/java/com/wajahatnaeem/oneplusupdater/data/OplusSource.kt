@@ -75,7 +75,7 @@ class OplusClient(private val http: OkHttpClient) {
             .put("imei", "000000000000000").put("imei1", "000000000000000")
             .put("mode", "0").put("registrationId", "unknown").put("deviceId", deviceId)
             .put("version", "3").put("type", "1").put("otaPrefix", prefix)
-            .put("isRealme", "0").put("time", now.toString())
+            .put("isRealme", if (modelName.startsWith("RMX", ignoreCase = true) && (rui ?: 0) < 17) "1" else "0").put("time", now.toString())
             .put("canCheckSelf", "0").put("gray", "0").put("reqMode", dev.reqMode)
 
         val session = OplusCrypto.newSession()
