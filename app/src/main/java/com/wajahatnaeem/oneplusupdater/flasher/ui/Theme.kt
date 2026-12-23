@@ -43,7 +43,7 @@ private val Dark = IosPalette(
 )
 
 private val GlassLight = Light.copy(bg = Color(0xFFF2F2F7), fill = Color(0xFFF2F2F7), bar = Color(0xCCF2F2F7), sep = Color(0xFFD8D8DC), blue = Color(0xFF0066CC), green = Color(0xFF30D158))
-private val GlassDark = Dark.copy(bg = Color(0xFF121214), card = Color(0xFF1B1B1C), fill = Color(0xFF2A2A2D), bar = Color(0xCC1E1E21), seg = Color(0xFF3A3A3E), sep = Color(0xFF2F2F33), blue = Color(0xFF409CFF), onBlue = Color.White, green = Color(0xFF30D158))
+private val GlassDark = Dark.copy(bg = Color(0xFF121214), card = Color(0xFF1A1A1A), fill = Color(0xFF2A2A2D), bar = Color(0xCC1E1E21), seg = Color(0xFF3A3A3E), sep = Color(0xFF2F2F33), blue = Color(0xFF409CFF), onBlue = Color.White, green = Color(0xFF30D158))
 
 val LocalIosPalette = staticCompositionLocalOf { Light }
 
