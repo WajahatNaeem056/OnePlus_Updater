@@ -31,11 +31,11 @@ class OtaSupportTest {
         assertFalse(dev("OnePlus", region = 9).otaSupport.supported)
     }
 
-    @Test fun realme_isDetectedButNotSupported() {
+    @Test fun realme_isSupported_andNotOnePlus() {
         val d = dev("realme", model = "RMX3700")
         assertFalse(d.isOnePlus)
-        assertFalse(d.otaSupport.supported)
-        assertEquals("realme devices are not supported by this app.", d.otaSupport.message)
+        assertTrue(d.otaSupport.supported)
+        assertTrue(d.isRealme)
     }
 
     @Test fun otherMakers_notSupported() {
@@ -57,6 +57,6 @@ class OtaSupportTest {
     }
 
     @Test fun brandIsUsedWhenManufacturerIsBlank_forTheMessage() {
-        assertEquals("Realme devices are not supported by this app.", dev("", brand = "Realme").otaSupport.message)
+        assertEquals("Xiaomi devices are not supported by this app.", dev("", brand = "Xiaomi").otaSupport.message)
     }
 }
