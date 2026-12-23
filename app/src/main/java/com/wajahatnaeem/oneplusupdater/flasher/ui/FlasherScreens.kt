@@ -2,6 +2,7 @@
 
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.AppSwitch
 import com.wajahatnaeem.oneplusupdater.ui.isGlassLight
 import com.wajahatnaeem.oneplusupdater.ui.ToolHeader
 import com.wajahatnaeem.oneplusupdater.ui.appTextButtonColors
@@ -251,7 +252,7 @@ private fun <T> IosRows(items: List<T>, row: @Composable (T) -> Unit) {
 private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f), color = LocalIosPalette.current.ink, fontSize = 17.sp)
-        Switch(checked = checked, onCheckedChange = onChange)
+        AppSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -466,7 +467,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
     M3Header(stringResource(R.string.advanced_header))
     M3Card {
         M3Row(stringResource(R.string.img_toggle), icon = FlasherIcons.ImageEdit, onClick = { vm.updateChangeImage(!vm.changeImage) },
-            trailing = { Switch(checked = vm.changeImage, onCheckedChange = vm::updateChangeImage, colors = androidx.compose.material3.SwitchDefaults.colors(uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest)) })
+            trailing = { AppSwitch(checked = vm.changeImage, onCheckedChange = vm::updateChangeImage) })
     }
 
     if (vm.changeImage) {

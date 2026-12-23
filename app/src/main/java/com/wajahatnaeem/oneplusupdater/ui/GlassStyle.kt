@@ -30,8 +30,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwitchColors
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -115,15 +113,6 @@ val LocalGlass = staticCompositionLocalOf { true }
 internal fun cardShape(classic: Dp): CornerBasedShape =
     if (LocalGlass.current) ContinuousCornerShape(26.dp) else RoundedCornerShape(classic)
 
-@Composable
-internal fun appSwitchColors(): SwitchColors {
-    val cs = MaterialTheme.colorScheme
-    val off = SwitchDefaults.colors(uncheckedThumbColor = cs.onSurfaceVariant, uncheckedBorderColor = cs.onSurfaceVariant, uncheckedTrackColor = cs.surfaceContainerHighest)
-    if (!LocalGlass.current) return off
-    return SwitchDefaults.colors(uncheckedThumbColor = cs.onSurfaceVariant, uncheckedBorderColor = cs.onSurfaceVariant, uncheckedTrackColor = cs.surfaceContainerHighest,
-        checkedThumbColor = Color.White, checkedTrackColor = cs.primary)
-}
-
 /** Glass style in the light theme. */
 @Composable
 internal fun isGlassLight(): Boolean = LocalGlass.current && MaterialTheme.colorScheme.background.luminance() > 0.5f
@@ -138,7 +127,7 @@ internal fun glassColorScheme(dark: Boolean, amoled: Boolean = false): ColorSche
     val accent = if (dark) Color(0xFF409CFF) else Color(0xFF0066CC)
     // AMOLED = pure black page; Dark = near-black page, a touch lighter than AMOLED.
     val bg = if (dark) (if (amoled) Color.Black else Color(0xFF121214)) else Color(0xFFF2F2F7)
-    val card = if (dark) (if (amoled) Color(0xFF1C1C1E) else Color(0xFF1E1E21)) else Color.White
+    val card = if (dark) Color(0xFF1B1B1C) else Color.White
     val inset = if (dark) (if (amoled) Color(0xFF2C2C2E) else Color(0xFF2A2A2D)) else Color(0xFFF2F2F7)
     val selection = if (dark) (if (amoled) Color(0xFF38383A) else Color(0xFF3A3A3E)) else Color(0xFFE5E5EA)
     val ink = if (dark) Color.White else Color.Black
