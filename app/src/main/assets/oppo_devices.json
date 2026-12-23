@@ -65,5 +65,12 @@
   {"name": "OPPO Reno15 Pro Max 5G", "variants": [{"displayName": "GLO", "productModel": "CPH2811"}]},
   {"name": "OPPO Reno16 5G", "variants": [{"displayName": "EU", "productModel": "CPH2865"}, {"displayName": "IN", "productModel": "CPH2865"}, {"displayName": "SG", "productModel": "CPH2865"}, {"displayName": "CN", "productModel": "PMM110"}]},
   {"name": "OPPO Reno16 F 5G", "variants": [{"displayName": "EU", "productModel": "CPH2859"}, {"displayName": "IN", "productModel": "CPH2859"}, {"displayName": "SG", "productModel": "CPH2859"}]},
-  {"name": "OPPO Reno16 Pro 5G", "variants": [{"displayName": "EU", "productModel": "CPH2863"}, {"displayName": "CN", "productModel": "PMK110"}]}
+  {"name": "OPPO Reno16 Pro 5G", "variants": [{"displayName": "EU", "productModel": "CPH2863"}, {"displayName": "CN", "productModel": "PMK110"}]},
+  {"name": "OPPO Find N2 Flip", "variants": [{"displayName": "GLO", "productModel": "CPH2437"}]},
+  {"name": "OPPO Find N3 Flip", "variants": [{"displayName": "GLO", "productModel": "CPH2519"}]},
+  {"name": "OPPO Pad 3", "variants": [{"displayName": "GLO", "productModel": "OPD2406"}]},
+  {"name": "OPPO Pad 3 Pro", "variants": [{"displayName": "GLO", "productModel": "OPD2402"}]},
+  {"name": "OPPO Pad 5", "variants": [{"displayName": "GLO", "productModel": "OPD2502"}, {"displayName": "GLO", "productModel": "OPD2503"}]},
+  {"name": "OPPO Pad 5 Pro", "variants": [{"displayName": "GLO", "productModel": "OPD2512"}]},
+  {"name": "OPPO Pad SE", "variants": [{"displayName": "GLO", "productModel": "OPD2419"}, {"displayName": "GLO", "productModel": "OPD2420"}]}
 ]
