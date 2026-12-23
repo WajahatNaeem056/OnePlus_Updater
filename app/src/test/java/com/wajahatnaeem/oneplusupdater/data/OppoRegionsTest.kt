@@ -9,26 +9,22 @@ class OppoRegionsTest {
     @Test fun knownRegions_haveTagAndGateway() {
         val sg = OppoRegions.of("sg")!!
         assertEquals("NV2C", sg.tag)
-        assertEquals(0, sg.gateway) // SG, RU, TR, TH, GL share the sg host
-        assertEquals(0, OppoRegions.of("RU")!!.gateway)
-        assertEquals(0, OppoRegions.of("TH")!!.gateway)
+        assertEquals(0, sg.gateway) // SG and Global share the sg host
+        assertEquals(0, OppoRegions.of("GLO")!!.gateway)
         assertEquals(3, OppoRegions.of("EU")!!.gateway)
         assertEquals(1, OppoRegions.of("CN")!!.gateway)
         assertEquals(2, OppoRegions.of("IN")!!.gateway)
     }
 
-    @Test fun undocumentedRegion_asksSgThenEu_withOwnTag() {
-        val vn = OppoRegions.of("VN")!!
-        assertEquals(listOf(0, 3), vn.gateways)
-        assertEquals("NV3C", vn.tag)
-        assertEquals(false, vn.documented)
-        assertEquals(true, OppoRegions.of("SG")!!.documented)
+    @Test fun singapore_asksSgThenEu() {
+        assertEquals(listOf(0, 3), OppoRegions.of("SG")!!.gateways)
     }
 
     @Test fun unknownRegion_isNotGuessed() {
         assertNull(OppoRegions.of("APC"))
         assertNull(OppoRegions.of("JP"))
         assertNull(OppoRegions.of("MX"))
+        for (code in listOf("RU", "TR", "TH", "VN")) assertNull(OppoRegions.of(code))
     }
 
     @Test fun phoneCarrierTag_mapsBackToItsRegion() {
