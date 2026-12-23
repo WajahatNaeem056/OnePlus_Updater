@@ -233,7 +233,7 @@ fun OtherTab(vm: OtaViewModel) {
                     // Device list: "Devices" + tagline. The detail view of a selected device keeps the old title.
                     Text(if (sel == null) "Devices" else "OnePlus Updater", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                     if (sel == null) {
-                        Text("Updates for OnePlus, OPPO and realme phones", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                        Text("Updates for OnePlus, OPPO and Realme phones", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
@@ -249,7 +249,7 @@ fun OtherTab(vm: OtaViewModel) {
             }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf<String?>(null, "OnePlus", "OPPO", "realme").forEach { b ->
+                    listOf<String?>(null, "OnePlus", "OPPO", "Realme").forEach { b ->
                         BrandChip(b ?: "All", vm.brandFilter == b) { vm.brandFilter = b }
                     }
                 }
@@ -315,7 +315,7 @@ fun OtherTab(vm: OtaViewModel) {
     }
 }
 
-/** Plain brand selector for the Devices list: All / OnePlus / OPPO / realme. */
+/** Plain brand selector for the Devices list: All / OnePlus / OPPO / Realme. */
 @Composable
 private fun BrandChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme

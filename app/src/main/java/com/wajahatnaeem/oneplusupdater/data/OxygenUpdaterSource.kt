@@ -44,7 +44,7 @@ class OxygenUpdaterSource(private val http: OkHttpClient, private val oppo: Bool
     override suspend fun fetch(dev: DeviceInfo, fullOnly: Boolean): SourceOutcome = withContext(Dispatchers.IO) {
         // OnePlus mode serves OnePlus only; OPPO mode (oppo = true) serves OPPO only. Other brands never reach it.
         if (oppo && !dev.isOppo) return@withContext SourceOutcome.NoUpdate("OPPO backup is only used for OPPO devices")
-        if (realme && !dev.isRealme) return@withContext SourceOutcome.NoUpdate("realme backup is only used for realme devices")
+        if (realme && !dev.isRealme) return@withContext SourceOutcome.NoUpdate("Realme backup is only used for Realme devices")
         if (realme && RealmeRegions.of(dev.regionLabel) == null)
             return@withContext SourceOutcome.NoUpdate("Region unknown for ${dev.model}: not guessed, nothing was asked")
         if (!oppo && !realme && !dev.isOnePlus) return@withContext SourceOutcome.NoUpdate("Backup server is only used for OnePlus devices")
