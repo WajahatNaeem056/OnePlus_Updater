@@ -7,9 +7,9 @@ enum class SourceType(val label: String) {
     OPLUS_EARLY("OnePlus Early Access"),
     OXYGEN_UPDATER("OS Updater (backup)"),
     /** OPPO phones have their own sources, never mixed with the OnePlus ones above. */
-    OPPO_DIRECT("OPPO Server"),
-    OPPO_EARLY("OPPO Early Access"),
-    OPPO_BACKUP("OPPO OS Updater (backup)"),
+    OPPO_DIRECT("Oppo Server"),
+    OPPO_EARLY("Oppo Early Access"),
+    OPPO_BACKUP("Oppo OS Updater (backup)"),
     REALME_DIRECT("Realme Server"),
     REALME_EARLY("Realme Early Access"),
     REALME_BACKUP("Realme OS Updater (backup)"),
