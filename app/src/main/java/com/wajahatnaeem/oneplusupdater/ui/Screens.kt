@@ -2,6 +2,8 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -367,10 +369,10 @@ private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, min
 @Composable
 fun SettingsTab(vm: OtaViewModel) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) }
+        item { Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingsHeader("Theme")
+                SettingsHeader(stringResource(R.string.theme))
                 Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         ThemeOption("AMOLED", vm.themeMode == 3) { vm.setTheme(3) }
@@ -382,11 +384,23 @@ fun SettingsTab(vm: OtaViewModel) {
             }
         }
         item {
+            val ctx = LocalContext.current
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsHeader(stringResource(R.string.language))
+                SettingsCard {
+                    LinkRow(AppIcons.Language, stringResource(R.string.app_language), stringResource(R.string.change_language), false) {
+                        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS,
+                            android.net.Uri.fromParts("package", ctx.packageName, null)))
+                    }
+                }
+            }
+        }
+        item {
             val askNotif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingsHeader("Update checks")
+                SettingsHeader(stringResource(R.string.update_checks))
                 SettingsCard {
-                    SettingsSwitchRow(AppIcons.Bell, "Background check", "Get notified about new OTAs", vm.bgEnabled) {
+                    SettingsSwitchRow(AppIcons.Bell, stringResource(R.string.background_check), stringResource(R.string.background_check_sub), vm.bgEnabled) {
                         vm.changeBgEnabled(it)
                         if (it && Build.VERSION.SDK_INT >= 33) askNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
@@ -397,7 +411,7 @@ fun SettingsTab(vm: OtaViewModel) {
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingsHeader("About")
+                SettingsHeader(stringResource(R.string.about))
                 SettingsCard {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -405,8 +419,8 @@ fun SettingsTab(vm: OtaViewModel) {
                             Column(Modifier.weight(1f)) {
                                 val err = vm.updateCheckMsg?.takeIf { !vm.updateCheckOk }
                                 Text("OnePlus Updater", fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("Version ${com.wajahatnaeem.oneplusupdater.BuildConfig.VERSION_NAME}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                                Text(err ?: lastCheckedText(vm.appLastChecked), fontSize = 13.sp, lineHeight = 17.sp,
+                                Text(stringResource(R.string.version, com.wajahatnaeem.oneplusupdater.BuildConfig.VERSION_NAME), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                Text(err ?: lastCheckedText(LocalContext.current, vm.appLastChecked), fontSize = 13.sp, lineHeight = 17.sp,
                                     maxLines = if (err != null) 2 else 1, overflow = TextOverflow.Ellipsis,
                                     color = if (err != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -414,8 +428,8 @@ fun SettingsTab(vm: OtaViewModel) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Box(Modifier.weight(1f)) {
                                 when {
-                                    vm.appNewerVersion != null -> StatusChip("v${vm.appNewerVersion} available", ok = false)
-                                    vm.updateCheckOk -> StatusChip("Up to date", ok = true)
+                                    vm.appNewerVersion != null -> StatusChip(stringResource(R.string.update_available, vm.appNewerVersion.toString()), ok = false)
+                                    vm.updateCheckOk -> StatusChip(stringResource(R.string.up_to_date), ok = true)
                                 }
                             }
                             val checkColors = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
@@ -427,7 +441,7 @@ fun SettingsTab(vm: OtaViewModel) {
                                 if (vm.checkingApp) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 else Icon(AppIcons.Refresh, null, Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(if (vm.checkingApp) "Checking…" else "Check now", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+                                Text(if (vm.checkingApp) stringResource(R.string.checking) else stringResource(R.string.check_now), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -436,10 +450,10 @@ fun SettingsTab(vm: OtaViewModel) {
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingsHeader("Links")
+                SettingsHeader(stringResource(R.string.links))
                 SettingsCard {
-                    LinkRow(AppIcons.PersonOutline, "Developer", "WajahatNaeem056", false) { vm.openDeveloper() }
-                    LinkRow(AppIcons.GitHub, "Source code", "GitHub · OnePlus_Updater", true) { vm.openSource() }
+                    LinkRow(AppIcons.PersonOutline, stringResource(R.string.developer), "WajahatNaeem056", false) { vm.openDeveloper() }
+                    LinkRow(AppIcons.GitHub, stringResource(R.string.source_code), "GitHub · OnePlus_Updater", true) { vm.openSource() }
                     LinkRow(AppIcons.Telegram, "Telegram", "@JerryTweaks", true) { vm.openTelegram() }
                 }
             }
@@ -483,10 +497,10 @@ private fun SettingsSwitchRow(icon: ImageVector, title: String, sub: String, che
     }
 }
 
-private fun intervalLabel(minutes: Int): String = when {
-    minutes < 60 -> "$minutes minutes"
-    minutes == 60 -> "1 hour"
-    else -> "${minutes / 60} hours"
+private fun intervalLabel(ctx: android.content.Context, minutes: Int): String = when {
+    minutes < 60 -> ctx.getString(R.string.minutes, minutes)
+    minutes == 60 -> ctx.getString(R.string.one_hour)
+    else -> ctx.getString(R.string.hours, minutes / 60)
 }
 
 /** "Check every" row: opens the same rounded menu style as the Android version picker. */
@@ -494,13 +508,14 @@ private fun intervalLabel(minutes: Int): String = when {
 private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
+    val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { open = true }
         .padding(horizontal = 16.dp, vertical = 14.dp).alpha(if (enabled) 1f else 0.6f),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Icon(AppIcons.Schedule, null, Modifier.size(22.dp), tint = cs.onSurfaceVariant)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Check every", fontSize = 16.sp, maxLines = 1)
-            Text(intervalLabel(minutes), fontSize = 13.sp, color = cs.onSurfaceVariant, maxLines = 1)
+            Text(stringResource(R.string.check_every), fontSize = 16.sp, maxLines = 1)
+            Text(intervalLabel(ctx, minutes), fontSize = 13.sp, color = cs.onSurfaceVariant, maxLines = 1)
         }
         // The menu is anchored at the chevron so it opens on the right, under the row.
         Box {
@@ -508,7 +523,7 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
             val choices = UpdateScheduler.choices
             PillDropdown(
                 expanded = open, onDismiss = { open = false },
-                labels = choices.map { intervalLabel(it) },
+                labels = choices.map { intervalLabel(ctx, it) },
                 selectedIndex = choices.indexOf(minutes).coerceAtLeast(0),
                 onPick = { i -> open = false; onPick(choices[i]) },
             )
@@ -531,15 +546,15 @@ private fun StatusChip(text: String, ok: Boolean) {
 }
 
 /** "Last checked today, 8:42 AM" / "Last checked 5 Dec, 8:42 AM" / "Not checked yet". */
-private fun lastCheckedText(millis: Long): String {
-    if (millis <= 0L) return "Not checked yet"
+private fun lastCheckedText(ctx: android.content.Context, millis: Long): String {
+    if (millis <= 0L) return ctx.getString(R.string.not_checked)
     val then = java.util.Calendar.getInstance().apply { timeInMillis = millis }
     val now = java.util.Calendar.getInstance()
-    val time = java.text.SimpleDateFormat("h:mm a", java.util.Locale.ENGLISH).format(then.time)
+    val time = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(then.time)
     val sameDay = then.get(java.util.Calendar.YEAR) == now.get(java.util.Calendar.YEAR) &&
         then.get(java.util.Calendar.DAY_OF_YEAR) == now.get(java.util.Calendar.DAY_OF_YEAR)
-    return if (sameDay) "Checked today, $time"
-    else "Checked ${java.text.SimpleDateFormat("d MMM", java.util.Locale.ENGLISH).format(then.time)}, $time"
+    return if (sameDay) ctx.getString(R.string.checked_today, time)
+    else ctx.getString(R.string.checked_on, java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(then.time), time)
 }
 
 /** The launcher icon (blue gradient, progress ring, download arrow) drawn small for the About card. */

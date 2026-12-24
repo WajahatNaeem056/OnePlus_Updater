@@ -57,6 +57,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Screens are translated step by step; untranslated text falls back to English.
+    lint { disable += "MissingTranslation" }
     buildFeatures {
         compose = true
         buildConfig = true

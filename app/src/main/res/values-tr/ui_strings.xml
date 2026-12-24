@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_devices">Cihazlar</string>
+    <string name="nav_tools">Araçlar</string>
+    <string name="nav_settings">Ayarlar</string>
+    <string name="theme">Tema</string>
+    <string name="language">Dil</string>
+    <string name="app_language">Uygulama dili</string>
+    <string name="change_language">Telefon ayarlarını açar</string>
+    <string name="update_checks">Güncelleme denetimi</string>
+    <string name="background_check">Arka planda denetim</string>
+    <string name="background_check_sub">Yeni OTA bildirimi al</string>
+    <string name="check_every">Denetim sıklığı</string>
+    <string name="minutes">%d dakika</string>
+    <string name="one_hour">1 saat</string>
+    <string name="hours">%d saat</string>
+    <string name="about">Hakkında</string>
+    <string name="version">Sürüm %s</string>
+    <string name="update_available">v%s mevcut</string>
+    <string name="up_to_date">Güncel</string>
+    <string name="checking">Denetleniyor…</string>
+    <string name="check_now">Şimdi denetle</string>
+    <string name="not_checked">Henüz denetlenmedi</string>
+    <string name="checked_today">Bugün %s denetlendi</string>
+    <string name="checked_on">%1$s %2$s denetlendi</string>
+    <string name="links">Bağlantılar</string>
+    <string name="developer">Geliştirici</string>
+    <string name="source_code">Kaynak kodu</string>
+</resources>

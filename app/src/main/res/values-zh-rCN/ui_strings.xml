@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">首页</string>
+    <string name="nav_devices">设备</string>
+    <string name="nav_tools">工具</string>
+    <string name="nav_settings">设置</string>
+    <string name="theme">主题</string>
+    <string name="language">语言</string>
+    <string name="app_language">应用语言</string>
+    <string name="change_language">打开系统设置</string>
+    <string name="update_checks">更新检查</string>
+    <string name="background_check">后台检查</string>
+    <string name="background_check_sub">有新 OTA 时通知</string>
+    <string name="check_every">检查频率</string>
+    <string name="minutes">%d 分钟</string>
+    <string name="one_hour">1 小时</string>
+    <string name="hours">%d 小时</string>
+    <string name="about">关于</string>
+    <string name="version">版本 %s</string>
+    <string name="update_available">可更新到 v%s</string>
+    <string name="up_to_date">已是最新</string>
+    <string name="checking">检查中…</string>
+    <string name="check_now">立即检查</string>
+    <string name="not_checked">尚未检查</string>
+    <string name="checked_today">今天 %s 已检查</string>
+    <string name="checked_on">%1$s %2$s 已检查</string>
+    <string name="links">链接</string>
+    <string name="developer">开发者</string>
+    <string name="source_code">源代码</string>
+</resources>

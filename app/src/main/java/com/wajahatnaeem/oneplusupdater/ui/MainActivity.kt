@@ -1,5 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.R
+import androidx.compose.ui.res.stringResource
 import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -179,13 +181,17 @@ private fun Root(vm: OtaViewModel) {
     val backdrop = rememberBackdrop()
     // GLASMIO: the pages are recorded into this layer and the liquid glass bar bends and blurs it.
     val liquid = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surface)
-    val glassItems = remember {
+    val navHome = stringResource(R.string.nav_home)
+    val navDevices = stringResource(R.string.nav_devices)
+    val navTools = stringResource(R.string.nav_tools)
+    val navSettings = stringResource(R.string.nav_settings)
+    val glassItems = remember(navHome, navDevices, navTools, navSettings) {
         listOf(
             // Home and Settings use the same Miuix symbols as KernelSU's bar.
-            MiuixIcons.Symbol.HomeScreen.toImageVector() to "Home",
-            AppIcons.Devices to "Devices",
-            AppIcons.NavExtract to "Tools",
-            MiuixIcons.Symbol.AppSettings.toImageVector() to "Settings",
+            MiuixIcons.Symbol.HomeScreen.toImageVector() to navHome,
+            AppIcons.Devices to navDevices,
+            AppIcons.NavExtract to navTools,
+            MiuixIcons.Symbol.AppSettings.toImageVector() to navSettings,
         )
     }
     val barIndex = tab

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Home</string>
+    <string name="nav_devices">Devices</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+    <string name="theme">Theme</string>
+    <string name="language">Language</string>
+    <string name="app_language">App language</string>
+    <string name="change_language">Opens phone settings</string>
+    <string name="update_checks">Update checks</string>
+    <string name="background_check">Background check</string>
+    <string name="background_check_sub">Get notified about new OTAs</string>
+    <string name="check_every">Check every</string>
+    <string name="minutes">%d minutes</string>
+    <string name="one_hour">1 hour</string>
+    <string name="hours">%d hours</string>
+    <string name="about">About</string>
+    <string name="version">Version %s</string>
+    <string name="update_available">v%s available</string>
+    <string name="up_to_date">Up to date</string>
+    <string name="checking">Checking…</string>
+    <string name="check_now">Check now</string>
+    <string name="not_checked">Not checked yet</string>
+    <string name="checked_today">Checked today, %s</string>
+    <string name="checked_on">Checked %1$s, %2$s</string>
+    <string name="links">Links</string>
+    <string name="developer">Developer</string>
+    <string name="source_code">Source code</string>
+</resources>
