@@ -139,7 +139,7 @@ fun UpdateTab(vm: OtaViewModel) {
         item {
             Column(Modifier.padding(top = 8.dp, start = 4.dp)) {
                 Text("OnePlus Updater", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                Text("Official OTA updates", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             }
         }
         run {
@@ -153,11 +153,11 @@ fun UpdateTab(vm: OtaViewModel) {
                             if (vm.device.otaSupport.supported) Chip("Region ${vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }}")
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            DeviceInfoRow(AppIcons.Android, "Android version", "Android ${Build.VERSION.RELEASE}", mono = false)
+                            DeviceInfoRow(AppIcons.Android, stringResource(R.string.android_version), "Android ${Build.VERSION.RELEASE}", mono = false)
                             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            DeviceInfoRow(AppIcons.Ring, "OS version", vm.device.fullOsVersion.ifBlank { vm.device.displayVersion }.ifBlank { "unknown" })
+                            DeviceInfoRow(AppIcons.Ring, stringResource(R.string.os_version), vm.device.fullOsVersion.ifBlank { vm.device.displayVersion }.ifBlank { "unknown" })
                             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            DeviceInfoRow(AppIcons.Ring, "OTA version", vm.device.otaVersion.ifBlank { "unknown" })
+                            DeviceInfoRow(AppIcons.Ring, stringResource(R.string.ota_version), vm.device.otaVersion.ifBlank { "unknown" })
                         }
                     }
                 }
@@ -179,7 +179,7 @@ fun UpdateTab(vm: OtaViewModel) {
                     colors = appButtonColors(),
                     enabled = vm.check != CheckUi.Loading) {
                     Icon(AppIcons.Refresh, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-                    Text(if (vm.check == CheckUi.Loading) "Checking across update servers…" else if (vm.check is CheckUi.Result) "Check again" else "Check for update")
+                    Text(if (vm.check == CheckUi.Loading) stringResource(R.string.checking_servers) else if (vm.check is CheckUi.Result) stringResource(R.string.check_again) else stringResource(R.string.check_update))
                 }
             }
             if (vm.oldBuilds.isNotEmpty()) {
@@ -232,14 +232,14 @@ fun OtherTab(vm: OtaViewModel) {
                 if (sel != null) {
                     FilledTonalIconButton(onClick = { vm.select(null) }, modifier = Modifier.size(36.dp), shape = CircleShape,
                         colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainer, contentColor = MaterialTheme.colorScheme.onSurface)) {
-                        Icon(AppIcons.ArrowBack, "Back to list", Modifier.size(20.dp))
+                        Icon(AppIcons.ArrowBack, stringResource(R.string.back_list), Modifier.size(20.dp))
                     }
                 }
                 Column {
                     // Device list: "Devices" + tagline. The detail view of a selected device keeps the old title.
-                    Text(if (sel == null) "Devices" else "OnePlus Updater", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                    Text(if (sel == null) stringResource(R.string.nav_devices) else "OnePlus Updater", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                     if (sel == null) {
-                        Text("Updates for OnePlus, Oppo and Realme phones", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                        Text(stringResource(R.string.devices_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
@@ -249,14 +249,14 @@ fun OtherTab(vm: OtaViewModel) {
             item {
                 OutlinedTextField(
                     value = vm.query, onValueChange = { vm.query = it }, singleLine = true,
-                    label = { Text("Search devices") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                    label = { Text(stringResource(R.string.search_devices)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
                     leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(22.dp)) },
                 )
             }
             item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf<String?>(null, "OnePlus", "Oppo", "Realme").forEach { b ->
-                        BrandChip(b ?: "All", vm.brandFilter == b) { vm.brandFilter = b }
+                        BrandChip(b ?: stringResource(R.string.all), vm.brandFilter == b) { vm.brandFilter = b }
                     }
                 }
             }
@@ -266,7 +266,7 @@ fun OtherTab(vm: OtaViewModel) {
                     Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(e, color = MaterialTheme.colorScheme.error)
-                            OutlinedButton(onClick = vm::reloadCatalog) { Text("Retry") }
+                            OutlinedButton(onClick = vm::reloadCatalog) { Text(stringResource(R.string.retry)) }
                         }
                     }
                 }
@@ -283,16 +283,16 @@ fun OtherTab(vm: OtaViewModel) {
             val mine = rows.filter { (_, v) -> vm.isMyDevice(v) }
             val others = rows.filterNot { (_, v) -> vm.isMyDevice(v) }
             if (mine.isNotEmpty()) {
-                item { SectionLabel("Your phone") }
+                item { SectionLabel(stringResource(R.string.your_phone)) }
                 items(mine) { (d, v) -> DeviceRow(vm, d, v, true) }
-                if (others.isNotEmpty()) item { SectionLabel("Other devices") }
+                if (others.isNotEmpty()) item { SectionLabel(stringResource(R.string.other_devices)) }
             }
             // Oppo and Realme chips are sorted by series; All and OnePlus keep the list order.
             val sorted = if (vm.brandFilter.equals("Oppo", true) || vm.brandFilter.equals("Realme", true)) {
                 others.sortedBy { DeviceRank.of(it.first.name) }
             } else others
             items(sorted) { (d, v) -> DeviceRow(vm, d, v, false) }
-            if (!vm.catalogLoading && vm.catalogError == null && rows.isEmpty()) item { Text("No devices found") }
+            if (!vm.catalogLoading && vm.catalogError == null && rows.isEmpty()) item { Text(stringResource(R.string.no_devices)) }
         } else {
             item {
                 Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
@@ -307,7 +307,7 @@ fun OtherTab(vm: OtaViewModel) {
             if (vm.otherOld.isNotEmpty()) item { AndroidChips(vm.otherOld, vm.otherAndroid, vm::pickOtherAndroid) }
             item {
                 Button(onClick = vm::checkOther, modifier = Modifier.fillMaxWidth(), colors = appButtonColors(), enabled = vm.otherCheck != CheckUi.Loading) {
-                    Text(if (vm.otherCheck == CheckUi.Loading) "Checking across update servers…" else "Find latest full OTA")
+                    Text(if (vm.otherCheck == CheckUi.Loading) stringResource(R.string.checking_servers) else stringResource(R.string.find_latest))
                 }
             }
             if (vm.otherAndroid == null) {
@@ -1106,7 +1106,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     Text(s.message, color = MaterialTheme.colorScheme.error)
                     if (s.done > 0) Text("${fmt(s.done)} is saved. Retry continues from there.")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { if (s.done > 0) vm.resume() else vm.restart(s.pkg) }) { Text("Retry") }
+                        Button(onClick = { if (s.done > 0) vm.resume() else vm.restart(s.pkg) }) { Text(stringResource(R.string.retry)) }
                         OutlinedButton(onClick = vm::cancel) { Text("Cancel") }
                     }
                 }

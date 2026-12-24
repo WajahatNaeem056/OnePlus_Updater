@@ -2,6 +2,8 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
@@ -117,15 +119,15 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
         verticalArrangement = Arrangement.spacedBy(if (page == 0) 13.dp else 12.dp),
     ) {
         item {
-            if (page != 0) ToolHeader(if (page == 1) "Downloader" else "Partition Extraction", onBack = { page = 0 })
-            else Text("Tools", style = MaterialTheme.typography.headlineMedium, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
+            if (page != 0) ToolHeader(if (page == 1) stringResource(R.string.downloader) else stringResource(R.string.partition), onBack = { page = 0 })
+            else Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineMedium, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = 8.dp, start = 4.dp))
         }
         item {
             Text(when (page) {
-                1 -> "Download any OTA file link. Paused downloads continue where they stopped."
-                2 -> "Pull boot, init_boot, vendor_boot and other partition images out of a full OTA zip."
-                else -> "Flasher Builder makes a flashable package, Downloader fetches OTA and other files, and Partition Extraction pulls out boot and other images."
+                1 -> stringResource(R.string.downloader_sub)
+                2 -> stringResource(R.string.partition_sub)
+                else -> stringResource(R.string.tools_sub)
             }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = if (page == 0) 12.sp else TextUnit.Unspecified, lineHeight = if (page == 0) 17.sp else TextUnit.Unspecified,
                 fontWeight = if (page == 0) FontWeight.Medium else null,
@@ -133,9 +135,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
         }
 
         if (page == 0) {
-            item { ToolCard(FlasherIcons.Build, "Flasher Builder", "Build a flashable package from a full OTA.") { onOpenFlasher() } }
-            item { ToolCard(FlasherIcons.Download, "Downloader", "Download any OTA file link, with pause and resume.") { page = 1 } }
-            item { ToolCard(AppIcons.Extract, "Partition Extraction", "boot, init_boot and more, from a link or a local zip.") { page = 2 } }
+            item { ToolCard(FlasherIcons.Build, "Flasher Builder", stringResource(R.string.builder_card)) { onOpenFlasher() } }
+            item { ToolCard(FlasherIcons.Download, stringResource(R.string.downloader), stringResource(R.string.downloader_card)) { page = 1 } }
+            item { ToolCard(AppIcons.Extract, stringResource(R.string.partition), stringResource(R.string.partition_card)) { page = 2 } }
         }
 
         if (id != null && page == 2) item { StatusCard(evm, info) }
