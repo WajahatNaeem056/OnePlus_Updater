@@ -12,7 +12,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.itos.coui.theme.CouiColor
 import com.itos.coui.theme.CouiPresets
+import com.itos.coui.icons.CouiIcons
 
 /** Material 3 colours taken from COUI's presets, so existing screens match the COUI controls. */
 internal fun couiMaterialScheme(dark: Boolean, amoled: Boolean): ColorScheme {
@@ -28,6 +30,7 @@ internal fun couiMaterialScheme(dark: Boolean, amoled: Boolean): ColorScheme {
         surfaceContainerLowest = bg, surfaceContainerLow = card, surfaceContainer = card,
         surfaceContainerHigh = card, surfaceContainerHighest = c.outlineVariant.compositeOver(card),
         outline = c.outlineVariant, outlineVariant = c.outlineVariant,
+        error = if (dark) CouiColor.Night.RED else CouiColor.Day.RED, onError = Color.White,
     )
 }
 
@@ -49,7 +52,7 @@ private fun filled(name: String, path: String): ImageVector =
         .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black)).build()
 
 internal val HomeIcon by lazy { filled("home", "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z") }
-internal val SettingsIcon by lazy { filled("settings", "M3 6h10v2H3z M17 6h4v2h-4z M14 4h2v6h-2z M3 16h4v2H3z M11 16h10v2H11z M8 14h2v6H8z") }
+internal val SettingsIcon: ImageVector @Composable get() = CouiIcons.Filled.Setting
 
 @Composable
 internal fun isInDarkTheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < 0.5f

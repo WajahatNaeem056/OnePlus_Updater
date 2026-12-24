@@ -2,6 +2,7 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CircularProgressIndicator
 import com.wajahatnaeem.oneplusupdater.ui.kit.CouiPage
 import com.wajahatnaeem.oneplusupdater.ui.kit.Group
 import com.wajahatnaeem.oneplusupdater.ui.kit.ItemTitle
@@ -50,7 +51,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton

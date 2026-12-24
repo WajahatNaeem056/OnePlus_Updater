@@ -1,5 +1,21 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +55,6 @@ import com.itos.coui.menu.Menu as CouiMenu
 import com.itos.coui.progressbar.ProgressBar as CouiProgressBar
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.textfield.TextField as CouiTextField
-import androidx.compose.material3.LinearProgressIndicator as MaterialLinearProgress
 
 // COUI-Kit components behind the call shapes the screens already use.
 
@@ -146,12 +161,40 @@ fun LinearProgressIndicator(progress: () -> Float, modifier: Modifier = Modifier
     CouiProgressBar(modifier = modifier, progress = value, playing = false, thickness = 6.dp)
 }
 
-/** COUI-Kit has no indeterminate bar, so this one stays Material with COUI colours. */
+/** COUI-Kit has no indeterminate bar, so this draws one in COUI's accent and track colours. */
 @Composable
 fun LinearProgressIndicator(modifier: Modifier = Modifier,
     color: Color = Color.Unspecified, trackColor: Color = Color.Unspecified,
     gapSize: Dp = 0.dp, drawStopIndicator: Any? = null) {
-    MaterialLinearProgress(modifier = modifier)
+    val accent = CouiTheme.colorScheme.controlAccent
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+    val x by rememberInfiniteTransition(label = "bar").animateFloat(
+        initialValue = -0.4f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing)), label = "x",
+    )
+    Canvas(modifier.height(6.dp).clip(CircleShape)) {
+        drawRect(track)
+        drawRoundRect(accent, topLeft = Offset(size.width * x, 0f), size = Size(size.width * 0.4f, size.height),
+            cornerRadius = CornerRadius(size.height / 2f))
+    }
+}
+
+/** ColorOS style loading ring: a faint track with a rounded accent arc turning on it. */
+@Composable
+fun CircularProgressIndicator(modifier: Modifier = Modifier, strokeWidth: Dp = 4.dp, color: Color = Color.Unspecified) {
+    val accent = CouiTheme.colorScheme.controlAccent
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val angle by rememberInfiniteTransition(label = "spin").animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing)), label = "angle",
+    )
+    Canvas(modifier.defaultMinSize(40.dp, 40.dp)) {
+        val width = strokeWidth.toPx()
+        val arcSize = Size(size.width - width, size.height - width)
+        val origin = Offset(width / 2f, width / 2f)
+        drawArc(track, 0f, 360f, false, origin, arcSize, style = Stroke(width))
+        drawArc(accent, angle - 90f, 100f, false, origin, arcSize, style = Stroke(width, cap = StrokeCap.Round))
+    }
 }
 
 @Composable

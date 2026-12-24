@@ -169,12 +169,14 @@ private fun Root(vm: OtaViewModel) {
     val flasherVm: FlasherViewModel = viewModel()
     val flasherNav = rememberFlasherNav()
     val flasherDark: Boolean? = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> null }
-    val navItems = remember {
+    val devicesIcon = AppIcons.Devices
+    val settingsIcon = SettingsIcon
+    val navItems = remember(devicesIcon, settingsIcon) {
         listOf(
             CouiNavigationItem("Home", HomeIcon),
-            CouiNavigationItem("Devices", AppIcons.Devices),
+            CouiNavigationItem("Devices", devicesIcon),
             CouiNavigationItem("Tools", AppIcons.NavExtract),
-            CouiNavigationItem("Settings", SettingsIcon),
+            CouiNavigationItem("Settings", settingsIcon),
         )
     }
     val barIndex = tab

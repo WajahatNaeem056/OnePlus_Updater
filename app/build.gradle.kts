@@ -97,6 +97,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 
     implementation("io.github.itoseo:coui:17.0.2")   // COUI-Kit theme and components (MPL-2.0)
+    implementation("io.github.itoseo:coui-icons:17.0.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 

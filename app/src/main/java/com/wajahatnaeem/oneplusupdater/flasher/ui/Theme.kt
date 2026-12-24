@@ -1,5 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.itos.coui.theme.CouiColor
+import com.itos.coui.theme.CouiPresets
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -31,14 +33,16 @@ data class IosPalette(
 )
 
 private val Light = IosPalette(
-    bg = Color(0xFFF7F7FA), card = Color(0xFFFFFFFF), ink = Color(0xFF1B1B1F), mute = Color(0xFF5C5C66),
-    sep = Color(0xFFE4E4E9), fill = Color(0xFFEFF1F4), bar = Color(0xCCF7F7FA), seg = Color(0xFFFFFFFF),
-    blue = Color(0xFF0066FF), onBlue = Color.White, green = Color(0xFF00A35C), red = Color(0xFFE5484D),
+    bg = CouiPresets.Light.background, card = CouiPresets.Light.card, ink = CouiPresets.Light.onSurface,
+    mute = CouiPresets.Light.onSurfaceVariant, sep = CouiPresets.Light.outlineVariant, fill = Color(0x14000000),
+    bar = CouiPresets.Light.background, seg = CouiPresets.Light.card,
+    blue = CouiColor.Day.BLUE, onBlue = Color.White, green = CouiColor.Day.GREEN, red = CouiColor.Day.RED,
 )
 private val Dark = IosPalette(
-    bg = Color(0xFF121212), card = Color(0xFF1E1E1E), ink = Color(0xFFF5F5F5), mute = Color(0xFFA0A0A0),
-    sep = Color(0xFF2A2A2A), fill = Color(0xFF252525), bar = Color(0xCC1E1E1E), seg = Color(0xFF252525),
-    blue = Color(0xFF5C9DFF), onBlue = Color(0xFFFFFFFF), green = Color(0xFF4CDE8A), red = Color(0xFFE5484D),
+    bg = CouiPresets.Dark.background, card = Color(0xFF1A1A1A), ink = CouiPresets.Dark.onSurface,
+    mute = CouiPresets.Dark.onSurfaceVariant, sep = CouiPresets.Dark.outlineVariant, fill = Color(0x1AFFFFFF),
+    bar = CouiPresets.Dark.background, seg = Color(0xFF1A1A1A),
+    blue = CouiColor.Night.BLUE, onBlue = Color.White, green = CouiColor.Night.GREEN, red = CouiColor.Night.RED,
 )
 
 val LocalIosPalette = staticCompositionLocalOf { Light }

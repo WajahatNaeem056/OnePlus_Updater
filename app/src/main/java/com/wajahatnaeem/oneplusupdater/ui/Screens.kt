@@ -2,6 +2,11 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CircularProgressIndicator
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import com.itos.coui.theme.CouiColor
+import com.itos.coui.sheet.BottomSheet
 import com.wajahatnaeem.oneplusupdater.ui.kit.CouiPage
 import com.wajahatnaeem.oneplusupdater.ui.kit.Group
 import com.wajahatnaeem.oneplusupdater.ui.kit.GroupTitle
@@ -76,7 +81,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -444,8 +448,8 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
 private fun StatusChip(text: String, ok: Boolean) {
     val cs = MaterialTheme.colorScheme
     val dark = cs.surface.luminance() < 0.5f
-    val bg = if (!ok) cs.primaryContainer else if (dark) Color(0xFF1E3324) else Color(0xFFDDF3E2)
-    val fg = if (!ok) cs.onPrimaryContainer else if (dark) Color(0xFF4CDE8A) else Color(0xFF1B5E2E)
+    val bg = if (!ok) cs.primaryContainer else (if (dark) CouiColor.Night.GREEN else CouiColor.Day.GREEN).copy(alpha = 0.16f)
+    val fg = if (!ok) cs.onPrimaryContainer else if (dark) CouiColor.Night.GREEN else CouiColor.Day.GREEN
     Row(Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = fg, maxLines = 1)
@@ -658,15 +662,14 @@ private fun ChangelogRow(content: @Composable () -> Unit) {
             ItemTitle("Changelog")
         }
     }
-    if (open) androidx.compose.ui.window.Dialog(onDismissRequest = { open = false }) {
-        val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.78f).dp
-        Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().heightIn(max = maxH)) {
-            Column(Modifier.padding(vertical = 12.dp)) {
-                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Changelog", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { open = false }) { Text("✕", style = MaterialTheme.typography.titleLarge, color = cs.onSurface) }
-                }
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) { content() }
+    if (open) {
+        val visible = remember { mutableStateOf(true) }
+        BottomSheet(visible = visible, onDismissRequest = { open = false }, material = null, scrollableContent = false) {
+            CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
+                val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.7f).dp
+                Text("Changelog", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Column(Modifier.heightIn(max = maxH).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp)) { content() }
             }
         }
     }
