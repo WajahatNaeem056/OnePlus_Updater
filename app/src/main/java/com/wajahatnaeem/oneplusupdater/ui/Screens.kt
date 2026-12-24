@@ -617,7 +617,7 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
     val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
     val shown = (status as? LinkStatus.Live)?.finalUrl ?: pkg.url
 
-    Text("Download link", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+    Text(stringResource(R.string.dl_link), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(shown, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -632,7 +632,7 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
             enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(20.dp), colors = copyColors,
             contentPadding = PaddingValues(horizontal = 16.dp), modifier = Modifier.height(48.dp)) {
             Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-            Text(if (status == LinkStatus.Checking) "…" else "Copy")
+            Text(if (status == LinkStatus.Checking) "…" else stringResource(R.string.copy))
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -649,12 +649,13 @@ internal fun Chip(text: String) {
     }
 }
 
+@Composable
 private fun agoLabel(at: Long, now: Long): String {
     val sec = ((now - at) / 1000).coerceAtLeast(0)
     return when {
-        sec < 60 -> "Checked just now"
-        sec < 3600 -> "Checked ${sec / 60} min ago"
-        else -> "Checked ${sec / 3600} h ago"
+        sec < 60 -> stringResource(R.string.ago_now)
+        sec < 3600 -> stringResource(R.string.ago_min, sec / 60)
+        else -> stringResource(R.string.ago_hour, sec / 3600)
     }
 }
 
@@ -746,11 +747,11 @@ private fun TranslatableChangelog(text: String) {
                     scope.launch {
                         ChangelogTranslator.toEnglish(text)
                             .onSuccess { translated = it; showEnglish = true }
-                            .onFailure { Toast.makeText(ctx, "Couldn't translate. Check the connection.", Toast.LENGTH_SHORT).show() }
+                            .onFailure { Toast.makeText(ctx, ctx.getString(R.string.translate_failed), Toast.LENGTH_SHORT).show() }
                         busy = false
                     }
                 },
-                label = { Text(if (showEnglish) "Show original" else if (busy) "Translating…" else "Translate to English") },
+                label = { Text(if (showEnglish) stringResource(R.string.show_original) else if (busy) stringResource(R.string.translating) else stringResource(R.string.to_english)) },
                 leadingIcon = {
                     if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Icon(if (showEnglish) AppIcons.Undo else AppIcons.Translate, null, Modifier.size(18.dp))
@@ -769,8 +770,8 @@ private fun ChangelogRow(content: @Composable () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainer)
         .clickable { open = true }.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Changelog", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-        Text("View", style = MaterialTheme.typography.labelLarge, color = cs.secondary)
+        Text(stringResource(R.string.changelog), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.view), style = MaterialTheme.typography.labelLarge, color = cs.secondary)
     }
     if (open) androidx.compose.ui.window.Dialog(
         onDismissRequest = { open = false },
@@ -780,7 +781,7 @@ private fun ChangelogRow(content: @Composable () -> Unit) {
         Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.padding(horizontal = 10.dp).fillMaxWidth().heightIn(max = maxH)) {
             Column(Modifier.padding(vertical = 12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Changelog", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.changelog), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     TextButton(onClick = { open = false }) { Text("✕", style = MaterialTheme.typography.titleLarge, color = cs.onSurface) }
                 }
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) { content() }
@@ -796,7 +797,7 @@ private fun OfficialChangelog(url: String) {
         val page by produceState<Result<String>?>(null, url) { value = ChangelogPage.load(url) }
         val res = page
         when {
-            res == null -> Text("Loading…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            res == null -> Text(stringResource(R.string.loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
             res.isSuccess -> Column(Modifier.fillMaxWidth()) {
                 TranslatableChangelog(res.getOrThrow())
                 // Page link sits small at the end, after the changelog, so the text starts right under the title.
@@ -805,9 +806,9 @@ private fun OfficialChangelog(url: String) {
                     onClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(url)) },
                     modifier = Modifier.align(Alignment.End).padding(top = 6.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                ) { Text("Copy page link", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface) }
+                ) { Text(stringResource(R.string.copy_page), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface) }
             }
-            else -> Text("Couldn't load the changelog. Check the connection and open it again.", color = MaterialTheme.colorScheme.error)
+            else -> Text(stringResource(R.string.log_failed), color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -839,7 +840,7 @@ private fun CheckingIndicator() {
     Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         CircularProgressIndicator(Modifier.size(56.dp), strokeWidth = 5.dp)
-        Text("Searching across servers and versions…", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.searching), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Crossfade(step, label = "checkStep") {
             Text(steps[it], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -860,9 +861,9 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                 val green = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF4CDE8A) else Color(0xFF00A35C)
                 val headColor = if (us == UpdateState.UpToDate) green else MaterialTheme.colorScheme.secondary
                 val headText = when (us) {
-                    UpdateState.UpToDate -> "Your system is up to date"
-                    UpdateState.Available -> "New update found"
-                    UpdateState.Unknown -> "Update found"
+                    UpdateState.UpToDate -> stringResource(R.string.sys_ok)
+                    UpdateState.Available -> stringResource(R.string.new_found)
+                    UpdateState.Unknown -> stringResource(R.string.found)
                 }
                 val cardColors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -888,18 +889,18 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Chip(fmt(r.pkg.sizeBytes))
                                 Chip(when (r.pkg.source) {
-                                    SourceType.OXYGEN_UPDATER, SourceType.OPPO_BACKUP, SourceType.REALME_BACKUP -> "Backup"
+                                    SourceType.OXYGEN_UPDATER, SourceType.OPPO_BACKUP, SourceType.REALME_BACKUP -> stringResource(R.string.backup)
                                     SourceType.OPLUS_EARLY, SourceType.OPPO_EARLY, SourceType.REALME_EARLY -> "Official · Early Access" // v6 taste channel: may be staged, not yet for everyone
-                                    else -> "Official"
+                                    else -> stringResource(R.string.official)
                                 })
-                                r.pkg.securityPatch?.let { Chip("Patch $it") }
+                                r.pkg.securityPatch?.let { Chip(stringResource(R.string.patch, it)) }
                                 vm.arbText[r.pkg.version]?.let { Chip(it) }
                             }
                             if (dl.isFor(r.pkg)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, dl) }
                             } else Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
                                 Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
-                                Text("Download")
+                                Text(stringResource(R.string.download))
                             }
                         }
                     }
@@ -910,7 +911,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                     // Official changelog page is read and shown here; the backup server text is the fallback.
                     val clUrl = r.pkg.changelogUrl
                     if (clUrl != null) OfficialChangelog(clUrl) else r.pkg.changelog?.let { cl -> ChangelogRow { TranslatableChangelog(cl) } }
-                    if (r.notes.isNotEmpty()) FoldCard("Source log") {
+                    if (r.notes.isNotEmpty()) FoldCard(stringResource(R.string.source_log)) {
                         Text(r.notes.joinToString("\n") { "• $it" }, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -920,10 +921,10 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                 val notes = if (r is CheckResult.NoPackage) r.notes else (r as CheckResult.Failed).notes
                 Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(if (r is CheckResult.NoPackage) "No full package found" else "All sources failed",
+                        Text(if (r is CheckResult.NoPackage) stringResource(R.string.no_package) else stringResource(R.string.all_failed),
                             style = MaterialTheme.typography.titleMedium)
                         notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                        OutlinedButton(onClick = vm::copyRawResponse) { Text("Copy raw server response") }
+                        OutlinedButton(onClick = vm::copyRawResponse) { Text(stringResource(R.string.copy_raw)) }
                     }
                 }
             }
@@ -937,7 +938,8 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
     val versions = builds.mapNotNull { it.android }.distinct().sortedDescending()
     if (versions.isEmpty()) return
     var open by remember { mutableStateOf(false) }
-    fun label(v: Int?) = if (v == null) "Latest" else "Android $v"
+    val latest = stringResource(R.string.latest)
+    fun label(v: Int?) = if (v == null) latest else "Android $v"
     val cs = MaterialTheme.colorScheme
     val picker: @Composable () -> Unit = {
         // The menu is anchored here so it opens under the value on the right.
@@ -966,14 +968,14 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
     }
     if (inCard) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Update version", style = MaterialTheme.typography.bodyLarge, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.update_version), style = MaterialTheme.typography.bodyLarge, fontSize = 17.sp, modifier = Modifier.weight(1f))
             picker()
         }
     } else {
         Surface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
             color = cs.surfaceContainer) {
             Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Update version", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.update_version), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 picker()
             }
         }
@@ -1003,7 +1005,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(r.version, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         if (!isOpen) r.securityPatch?.let {
-                            Text("Patch $it", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                            Text(stringResource(R.string.patch, it), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
                     }
                     Box(Modifier.size(32.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
@@ -1015,17 +1017,17 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                         if (busy) DownloadBody(vm, dl) else {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (r.sizeBytes > 0) Chip(fmt(r.sizeBytes))
-                                r.securityPatch?.let { Chip("Patch $it") }
+                                r.securityPatch?.let { Chip(stringResource(R.string.patch, it)) }
                                 vm.arbText[r.version]?.let { Chip(it) }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(onClick = { onDownload(pkg) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) {
                                     Icon(AppIcons.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-                                    Text("Download")
+                                    Text(stringResource(R.string.download))
                                 }
                                 OutlinedButton(onClick = { vm.copyOldLink(r.url) { LinkTools.copy(ctx, "Link", it) } }, shape = RoundedCornerShape(24.dp), modifier = Modifier.height(48.dp)) {
                                     Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                                    Text("Copy")
+                                    Text(stringResource(R.string.copy))
                                 }
                             }
                         }
@@ -1034,7 +1036,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                 }
             }
             // Heading under the opened build: everything below it is older.
-            if (isOpen && i < shown.lastIndex) SectionLabel("Older builds")
+            if (isOpen && i < shown.lastIndex) SectionLabel(stringResource(R.string.older))
         }
     }
 }
@@ -1081,23 +1083,23 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     }
                     s.note?.let { Text(it, color = cs.tertiary) }
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FilledTonalButton(onClick = vm::pause, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) { Text("Pause") }
-                        TextButton(onClick = vm::cancel, modifier = Modifier.height(48.dp)) { Text("Cancel", color = cs.error) }
+                        FilledTonalButton(onClick = vm::pause, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.pause)) }
+                        TextButton(onClick = vm::cancel, modifier = Modifier.height(48.dp)) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
                     }
                 }
                 is DlState.Paused -> {
                     val cs = MaterialTheme.colorScheme
                     val pct = if (s.total > 0) (s.done * 100.0 / s.total).coerceIn(0.0, 100.0) else -1.0
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                        Text(if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else "Paused",
+                        Text(if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else stringResource(R.string.paused),
                             style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
-                        Text("Paused", style = MaterialTheme.typography.bodyMedium, color = cs.tertiary)
+                        Text(stringResource(R.string.paused), style = MaterialTheme.typography.bodyMedium, color = cs.tertiary)
                     }
                     Progress(s.done, s.total, color = cs.tertiary)
                     Text("${fmt(s.done)} of ${fmt(s.total)} saved · ${s.reason}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = vm::resume, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) { Text("Resume") }
-                        TextButton(onClick = vm::cancel, modifier = Modifier.height(48.dp)) { Text("Cancel", color = cs.error) }
+                        Button(onClick = vm::resume, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) { Text(stringResource(R.string.resume)) }
+                        TextButton(onClick = vm::cancel, modifier = Modifier.height(48.dp)) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
                     }
                 }
                 is DlState.Failed -> {
@@ -1107,11 +1109,11 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     if (s.done > 0) Text("${fmt(s.done)} is saved. Retry continues from there.")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { if (s.done > 0) vm.resume() else vm.restart(s.pkg) }) { Text(stringResource(R.string.retry)) }
-                        OutlinedButton(onClick = vm::cancel) { Text("Cancel") }
+                        OutlinedButton(onClick = vm::cancel) { Text(stringResource(R.string.dl_cancel)) }
                     }
                 }
                 is DlState.Verifying -> {
-                    Text("Verifying MD5…")
+                    Text(stringResource(R.string.verifying))
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 is DlState.Done -> {
@@ -1120,7 +1122,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(AppIcons.CheckCircle, null, Modifier.size(22.dp), tint = green)
                         Spacer(Modifier.width(8.dp))
-                        Text("Download complete", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = green)
+                        Text(stringResource(R.string.complete), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = green)
                     }
                     Text(when (s.md5Ok) { true -> "MD5 verified"; false -> "MD5 mismatch"; null -> "No MD5 available" } +
                         if (s.exported) " · Downloads/OnePlus Updater" else "",
@@ -1134,16 +1136,16 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                                 }
                             }, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f).height(48.dp)) {
                                 Icon(AppIcons.Folder, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-                                Text("Open Downloads")
+                                Text(stringResource(R.string.open_dl))
                             }
                             FilledTonalButton(onClick = { LinkTools.copy(ctx, "Path", s.path) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.height(48.dp)) {
                                 Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                                Text("Path")
+                                Text(stringResource(R.string.path))
                             }
                         }
                     } else {
                         Text(s.path, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { vm.exportToDownloads(s.path) }) { Text("Save to Downloads") }
+                        Button(onClick = { vm.exportToDownloads(s.path) }) { Text(stringResource(R.string.save_dl)) }
                     }
                 }
                 DlState.Idle -> {}
