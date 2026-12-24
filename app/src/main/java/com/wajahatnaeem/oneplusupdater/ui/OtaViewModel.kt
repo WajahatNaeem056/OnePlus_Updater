@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -118,9 +121,9 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
                 appLastChecked = System.currentTimeMillis(); prefs.edit().putLong("app_last_checked", appLastChecked).apply()
                 appNewerVersion = it?.version
                 if (it != null) { appUpdate = it; updateCheckMsg = null; updateCheckOk = false }
-                else { updateCheckMsg = "Up to date"; updateCheckOk = true }
+                else { updateCheckMsg = Str.get(R.string.up_to_date); updateCheckOk = true }
             }
-            .onFailure { if (manual) updateCheckMsg = "Couldn't check. Check your connection and try again." }
+            .onFailure { if (manual) updateCheckMsg = Str.get(R.string.x_no_check) }
         checkingApp = false
     }
 
@@ -143,7 +146,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         val apk = u.apkUrl
         if (apk == null) { openUrl(u.url); dismissAppUpdate(); return }
         if (!app.packageManager.canRequestPackageInstalls()) {
-            updateError = "Allow \"Install unknown apps\" for this app, then tap Update again."
+            updateError = Str.get(R.string.x_unknown)
             openUrl(null, android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 android.net.Uri.parse("package:${app.packageName}")))
             return
@@ -159,7 +162,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
                     .setDataAndType(uri, "application/vnd.android.package-archive")
                     .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                 dismissAppUpdate()
-            } else updateError = "Download failed. Check your connection and tap Update again."
+            } else updateError = Str.get(R.string.x_upd_fail)
         }
     }
 
@@ -301,7 +304,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
                 .getOrDefault(emptyList())
             ServiceLocator.catalog.load(cache) { app.assets.open("oneplus_devices.json").bufferedReader().use { it.readText() } }
                 .onSuccess { catalog = it + oppo + realme }
-                .onFailure { catalogError = "Couldn't load the device list (${it.message}). Check your connection and try again." }
+                .onFailure { catalogError = Str.get(R.string.x_no_list, "${it.message}") }
             catalogLoading = false
         }
     }
@@ -373,7 +376,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         otherAndroid = null
         val spec = otherSpec ?: return
         if (variant?.conflict == true) {
-            otherCheck = CheckUi.Result(CheckResult.Failed(listOf("The device list assigns this model number to more than one device, so its region can't be confirmed. Not checking it.")))
+            otherCheck = CheckUi.Result(CheckResult.Failed(listOf(Str.get(R.string.x_dup))))
             otherCheckedAt = System.currentTimeMillis()
             return
         }
@@ -415,9 +418,9 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun copyRawResponse() {
         val raw = ServiceLocator.oplusClient.lastRawJson
-        if (raw == null) { message = "No raw OnePlus response yet"; return }
+        if (raw == null) { message = Str.get(R.string.x_no_raw); return }
         app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("oplus-raw", raw))
-        message = "Raw JSON copied"
+        message = Str.get(R.string.x_json)
     }
 
     /** Fallback when the automatic copy failed: copies the finished zip into public Downloads/OnePlus Updater. */
@@ -425,8 +428,8 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val f = File(path)
             message = withContext(Dispatchers.IO) {
-                runCatching { "Saved to ${store.exportToDownloads(f)}" }
-                    .getOrElse { "Export fail: ${it.message}" }
+                runCatching { Str.get(R.string.x_saved_to, store.exportToDownloads(f)) }
+                    .getOrElse { Str.get(R.string.x_export, "${it.message}") }
             }
         }
     }

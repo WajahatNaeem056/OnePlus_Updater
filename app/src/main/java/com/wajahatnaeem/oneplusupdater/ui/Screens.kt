@@ -2,6 +2,8 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -150,7 +152,7 @@ fun UpdateTab(vm: OtaViewModel) {
                         Text(vm.device.marketName.ifBlank { vm.device.model }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Chip(vm.device.model)
-                            if (vm.device.otaSupport.supported) Chip("Region ${vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }}")
+                            if (vm.device.otaSupport.supported) Chip(Str.get(R.string.x_region, vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }))
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             DeviceInfoRow(AppIcons.Android, stringResource(R.string.android_version), "Android ${Build.VERSION.RELEASE}", mono = false)
@@ -299,7 +301,7 @@ fun OtherTab(vm: OtaViewModel) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         vm.variant?.let { v ->
                             Text("${sel.name} (${v.code})", style = MaterialTheme.typography.titleMedium)
-                            Text("Model ${v.modelShown} · Region: ${v.label}", style = MaterialTheme.typography.bodySmall)
+                            Text(Str.get(R.string.x_model, "${v.modelShown}", "${v.label}"), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -330,12 +332,12 @@ fun OtherTab(vm: OtaViewModel) {
 private fun BrandChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     Text(
-        text, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+        text, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false,
         color = if (selected) cs.onPrimary else cs.onSurfaceVariant,
         modifier = Modifier.clip(CircleShape)
             .background(if (selected) cs.primary else cs.surfaceContainer)
             .clickable { if (TapGuard.allowed()) onClick() }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     )
 }
 
@@ -628,7 +630,7 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
             androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
                 containerColor = Color(0xFF2E2E2E), contentColor = Color(0xFFE6E6E6))
         else androidx.compose.material3.ButtonDefaults.filledTonalButtonColors()
-        FilledTonalButton(onClick = { vm.copyFreshLink(pkg, other) { LinkTools.copy(ctx, "Fresh link", it) } },
+        FilledTonalButton(onClick = { vm.copyFreshLink(pkg, other) { LinkTools.copy(ctx, Str.get(R.string.x_fresh_label), it) } },
             enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(20.dp), colors = copyColors,
             contentPadding = PaddingValues(horizontal = 16.dp), modifier = Modifier.height(48.dp)) {
             Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
@@ -636,9 +638,9 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        pkg.fileName.takeIf { !it.equals("downloadCheck", ignoreCase = true) }?.let { InfoLine("File name: $it") }
+        pkg.fileName.takeIf { !it.equals("downloadCheck", ignoreCase = true) }?.let { InfoLine(Str.get(R.string.x_file_name, it)) }
         pkg.md5?.let { InfoLine("MD5: $it") }
-        InfoLine("Source: ${pkg.source.label} · Link may expire in 15–30 minutes. Tap Check again for a fresh one.", maxLines = 3)
+        InfoLine(Str.get(R.string.x_source, pkg.source.label), maxLines = 3)
     }
 }
 
@@ -834,7 +836,7 @@ internal fun updateState(dev: DeviceInfo, pkg: OtaPackage): UpdateState {
 
 @Composable
 private fun CheckingIndicator() {
-    val steps = remember { listOf("Contacting the update server…", "Checking the backup server…", "Comparing versions…", "Almost there…") }
+    val steps = remember { listOf(Str.get(R.string.x_s1), Str.get(R.string.x_s2), Str.get(R.string.x_s3), Str.get(R.string.x_s4)) }
     var step by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(1800); if (step < steps.lastIndex) step++ } }
     Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -890,7 +892,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                                 Chip(fmt(r.pkg.sizeBytes))
                                 Chip(when (r.pkg.source) {
                                     SourceType.OXYGEN_UPDATER, SourceType.OPPO_BACKUP, SourceType.REALME_BACKUP -> stringResource(R.string.backup)
-                                    SourceType.OPLUS_EARLY, SourceType.OPPO_EARLY, SourceType.REALME_EARLY -> "Official · Early Access" // v6 taste channel: may be staged, not yet for everyone
+                                    SourceType.OPLUS_EARLY, SourceType.OPPO_EARLY, SourceType.REALME_EARLY -> Str.get(R.string.x_early) // v6 taste channel: may be staged, not yet for everyone
                                     else -> stringResource(R.string.official)
                                 })
                                 r.pkg.securityPatch?.let { Chip(stringResource(R.string.patch, it)) }
@@ -993,7 +995,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
     // ARB of every listed build, one after another (each one range-reads its OTA, so not all at once).
     LaunchedEffect(shown.map { it.version }) { shown.forEach { vm.checkArbAwait(it.toPackage()) } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (shown.isEmpty()) Text("No Android $selected builds listed for this device", color = cs.onSurfaceVariant, modifier = Modifier.padding(18.dp))
+        if (shown.isEmpty()) Text(Str.get(R.string.x_no_builds, "$selected"), color = cs.onSurfaceVariant, modifier = Modifier.padding(18.dp))
         shown.forEachIndexed { i, r ->
             val pkg = r.toPackage()
             val isOpen = open == r.version
@@ -1070,7 +1072,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     val cs = MaterialTheme.colorScheme
                     val pct = if (s.total > 0) (s.done * 100.0 / s.total).coerceIn(0.0, 100.0) else -1.0
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                        Text(if (s.done <= 0) "Starting download…" else if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else "Downloading…",
+                        Text(if (s.done <= 0) Str.get(R.string.x_start_dl) else if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else Str.get(R.string.downloading),
                             style = if (s.done <= 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
                         etaText(s.done, s.total, s.bps)?.let {
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
@@ -1106,7 +1108,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     Text(s.pkg.fileName, style = MaterialTheme.typography.titleSmall)
                     if (s.done > 0) Progress(s.done, s.total)
                     Text(s.message, color = MaterialTheme.colorScheme.error)
-                    if (s.done > 0) Text("${fmt(s.done)} is saved. Retry continues from there.")
+                    if (s.done > 0) Text(Str.get(R.string.x_is_saved, fmt(s.done)))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { if (s.done > 0) vm.resume() else vm.restart(s.pkg) }) { Text(stringResource(R.string.retry)) }
                         OutlinedButton(onClick = vm::cancel) { Text(stringResource(R.string.dl_cancel)) }
@@ -1124,7 +1126,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.complete), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = green)
                     }
-                    Text(when (s.md5Ok) { true -> "MD5 verified"; false -> "MD5 mismatch"; null -> "No MD5 available" } +
+                    Text(when (s.md5Ok) { true -> Str.get(R.string.x_md5_ok); false -> Str.get(R.string.x_md5_bad); null -> Str.get(R.string.x_md5_none) } +
                         if (s.exported) " · Downloads/OnePlus Updater" else "",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (s.exported) {

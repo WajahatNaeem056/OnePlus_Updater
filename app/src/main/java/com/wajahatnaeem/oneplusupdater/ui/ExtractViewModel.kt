@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.app.Application
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -49,12 +52,12 @@ class ExtractViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun loadFromUrl() {
         val link = url.trim()
-        if (link.isBlank()) { message = "Paste an OTA link first"; return }
+        if (link.isBlank()) { message = Str.get(R.string.x_paste_first); return }
         load(link, guessName(link))
     }
 
     fun loadFromLocal() {
-        val uri = localUri ?: run { message = "Choose a zip first"; return }
+        val uri = localUri ?: run { message = Str.get(R.string.x_zip_first); return }
         load(uri.toString(), localName.removeSuffix(".zip").ifBlank { "Local OTA" })
     }
 
@@ -71,7 +74,7 @@ class ExtractViewModel(private val app: Application) : AndroidViewModel(app) {
                 else versionName
                 sheet = PartitionSheet(source, nice, list)
             } catch (e: Exception) {
-                message = "Could not read partitions: ${e.message ?: "unknown error"}"
+                message = Str.get(R.string.x_read_fail, "${e.message ?: ""}")
             } finally {
                 loadingSource = null
             }

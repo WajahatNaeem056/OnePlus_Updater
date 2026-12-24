@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.download
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -70,7 +73,7 @@ class Aria2Service : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "Downloader", NotificationManager.IMPORTANCE_LOW))
+            .createNotificationChannel(NotificationChannel(CHANNEL, Str.get(R.string.downloader), NotificationManager.IMPORTANCE_LOW))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -84,11 +87,11 @@ class Aria2Service : Service() {
     }
 
     private fun start(req: AriaRequest) {
-        startForeground(NOTIF_ID, notification("Starting…", null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        startForeground(NOTIF_ID, notification(Str.get(R.string.x_starting), null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         if (worker?.isActive == true) return
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "OnePlusUpdater:aria2").apply { acquire(6 * 60 * 60 * 1000L) }
-        AriaCenter.set(AriaState.Running(null, "Starting…"))
+        AriaCenter.set(AriaState.Running(null, Str.get(R.string.x_starting)))
         worker = scope.launch {
             try {
                 download(req)
@@ -96,7 +99,7 @@ class Aria2Service : Service() {
                 throw e
             } catch (e: Exception) {
                 ensureActive()
-                AriaCenter.set(AriaState.Failed(e.message ?: "Download failed"))
+                AriaCenter.set(AriaState.Failed(e.message ?: Str.get(R.string.x_dl_fail)))
             }
             finish()
         }
@@ -117,13 +120,12 @@ class Aria2Service : Service() {
         }
 
         val file = dir.listFiles()?.filter { it.isFile && it.name != COMPLETE && !it.name.endsWith(".aria2") }
-            ?.maxByOrNull { it.length() } ?: run { complete.delete(); error("Downloaded file not found") }
+            ?.maxByOrNull { it.length() } ?: run { complete.delete(); error(Str.get(R.string.x_no_file)) }
         if (isWebPage(file)) {
             dir.deleteRecursively()
-            error("This link opened a web page, not a file. For Google Drive, share the file as \"Anyone with the link\"; " +
-                "a private file or a reached download limit cannot be downloaded.")
+            error(Str.get(R.string.x_web_page))
         }
-        AriaCenter.set(AriaState.Running(100, "Saving to Downloads…"))
+        AriaCenter.set(AriaState.Running(100, Str.get(R.string.x_saving)))
         val mime = if (file.extension.equals("zip", true)) "application/zip" else "application/octet-stream"
         val saved = DownloadStore(this).exportToDownloads(file, mime)
         dir.deleteRecursively()
@@ -136,15 +138,15 @@ class Aria2Service : Service() {
         var link = driveDirectLink(req.url) ?: req.url
         var out = req.name
         if (req.url.contains("drive.google.com/drive/", ignoreCase = true)) {
-            error("This is a Google Drive folder link, not a file. Use a direct file download link.")
+            error(Str.get(R.string.x_folder_link))
         }
         if (req.url.contains("/downloadCheck", ignoreCase = true)) {
             // The OnePlus link-check address needs special headers. Resolve it to the real CDN link first.
             when (val s = LinkResolver(ServiceLocator.http).resolve(req.url)) {
                 is LinkStatus.Live -> link = s.finalUrl
-                is LinkStatus.Dead -> error("Link expired or not valid (HTTP ${s.code}). Copy a fresh link.")
-                is LinkStatus.Unknown -> error("Could not check the link: ${s.reason}")
-                else -> error("Could not check the link")
+                is LinkStatus.Dead -> error(Str.get(R.string.x_dead, s.code))
+                is LinkStatus.Unknown -> error(Str.get(R.string.x_check_why, "${s.reason}"))
+                else -> error(Str.get(R.string.x_check))
             }
             if (out.isBlank()) {
                 val last = link.substringBefore('?').substringAfterLast('/').ifBlank { "ota" }
@@ -180,8 +182,8 @@ class Aria2Service : Service() {
             if (code == 0) return
             val refused = code == 22 && log.any { "status=403" in it }
             if (refused && i < identities().lastIndex) continue
-            if (refused) error("The server refused this link (403). It may have expired; try a fresh link.")
-            error("Download failed (aria2 code $code)\n" + log.joinToString("\n"))
+            if (refused) error(Str.get(R.string.x_403))
+            error(Str.get(R.string.x_aria, code) + "\n" + log.joinToString("\n"))
         }
     }
 
@@ -236,7 +238,7 @@ class Aria2Service : Service() {
         val out = File(filesDir, "aria2-cacerts.pem")
         val certs = listOf("/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts")
             .map(::File).firstNotNullOfOrNull { it.listFiles()?.takeIf { f -> f.isNotEmpty() } }
-            ?: error("System certificates not found")
+            ?: error(Str.get(R.string.x_certs))
         out.outputStream().use { o -> certs.forEach { c -> c.inputStream().use { it.copyTo(o) }; o.write('\n'.code) } }
         return out
     }
@@ -291,8 +293,8 @@ class Aria2Service : Service() {
             .setContentIntent(
                 PendingIntent.getActivity(this, 20, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
             )
-            .addAction(0, "Pause", action(ACTION_PAUSE, 21))
-            .addAction(0, "Cancel", action(ACTION_CANCEL, 22))
+            .addAction(0, Str.get(R.string.pause), action(ACTION_PAUSE, 21))
+            .addAction(0, Str.get(R.string.dl_cancel), action(ACTION_CANCEL, 22))
             .build()
 
     private fun action(act: String, code: Int) = PendingIntent.getService(

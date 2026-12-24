@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.download
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.content.ContentValues
 import android.content.Context
 import android.os.Environment
@@ -76,7 +79,7 @@ class DownloadStore(private val ctx: Context) {
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            ?: error("Could not create ${file.name} in Downloads")
+            ?: error(Str.get(R.string.x_no_create, file.name))
         try {
             val copied = resolver.openOutputStream(uri)!!.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } }
             check(copied == file.length()) { "Copy incomplete ($copied of ${file.length()} bytes)" }
@@ -111,7 +114,7 @@ object DownloadCenter {
         val fin = store.finalFile(job.pkg)
         _state.value = when {
             fin.exists() -> DlState.Done(job.pkg, fin.absolutePath, null)
-            else -> DlState.Paused(job.pkg, done, job.total, "Progress is saved, even after the app was closed")
+            else -> DlState.Paused(job.pkg, done, job.total, Str.get(R.string.x_saved_closed))
         }
     }
 }

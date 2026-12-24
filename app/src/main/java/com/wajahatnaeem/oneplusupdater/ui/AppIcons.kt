@@ -10,7 +10,8 @@ import androidx.compose.ui.unit.dp
 /** Small Material-style icons drawn from path data, so no extra icon dependency is needed. */
 object AppIcons {
     private fun icon(name: String, path: String, evenOdd: Boolean = false): ImageVector =
-        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+            autoMirror = name.startsWith("ArrowBack") || name == "ChevronRight")
             .addPath(pathData = PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black),
                 pathFillType = if (evenOdd) PathFillType.EvenOdd else PathFillType.NonZero)
             .build()

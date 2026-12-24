@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.extract
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ContentValues
@@ -54,7 +57,7 @@ class PartitionExtractorWorker(
         val extractedDir = ExtractPaths.workDir(applicationContext)
         val targetFolder = File(extractedDir, versionName).also { it.mkdirs() }
 
-        val titleName = if (partitionNames.size == 1) partitionNames[0] else "${partitionNames.size} partitions"
+        val titleName = if (partitionNames.size == 1) partitionNames[0] else Str.get(R.string.x_n_parts, partitionNames.size)
         createNotificationChannel()
 
         try {
@@ -80,28 +83,28 @@ class PartitionExtractorWorker(
                 }
 
                 // Move the finished image to public Downloads so the user can actually find it.
-                runCatching { setForeground(createForegroundInfo(titleName, ((index + 1) * 100) / total, "Saving $partitionName to Downloads")) }
+                runCatching { setForeground(createForegroundInfo(titleName, ((index + 1) * 100) / total, Str.get(R.string.x_saving_part, partitionName))) }
                 exportToDownloads(outputFile, versionName)
             }
             targetFolder.delete() // only removes the scratch folder if it is empty
 
             val where = ExtractPaths.downloadsHint(versionName)
             setProgress(workDataOf(PROGRESS_KEY to 100, OUTPUT_DIR_KEY to where))
-            showResultNotification("Extraction complete", "$titleName saved to $where", 1)
+            showResultNotification(Str.get(R.string.x_ex_done), Str.get(R.string.x_saved_where, titleName, "$where"), 1)
             Result.success(workDataOf(OUTPUT_DIR_KEY to where))
         } catch (e: CancellationException) {
             val paused = applicationContext.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
                 .getBoolean("extract_paused", false)
             if (paused) {
-                showResultNotification("Extraction paused", titleName, 3)
+                showResultNotification(Str.get(R.string.x_ex_paused), titleName, 3)
             } else {
                 partitionNames.forEach { otaExtractor.clearExtractionState(it) }
-                showResultNotification("Extraction cancelled", titleName, 3)
+                showResultNotification(Str.get(R.string.x_ex_cancel), titleName, 3)
             }
             throw e
         } catch (e: Exception) {
             Log.e("PartitionExtractor", "Extraction failed for $titleName", e)
-            showResultNotification("Extraction failed", "$titleName: ${e.message ?: "unknown error"}", 2)
+            showResultNotification(Str.get(R.string.x_ex_fail), "$titleName: ${e.message ?: "unknown error"}", 2)
             Result.failure(workDataOf("error" to (e.message ?: "unknown error")))
         }
     }
@@ -120,7 +123,7 @@ class PartitionExtractorWorker(
     private fun createForegroundInfo(titleName: String, progress: Int, text: String? = null): ForegroundInfo {
         val cancel = WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setContentTitle("Extracting $titleName")
+            .setContentTitle(Str.get(R.string.x_extracting, titleName))
             .setContentText(text ?: "$progress%")
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setProgress(100, progress, false)
@@ -133,8 +136,8 @@ class PartitionExtractorWorker(
     }
 
     private fun createNotificationChannel() {
-        val channel = NotificationChannel(CHANNEL_ID, "Partition extraction", NotificationManager.IMPORTANCE_LOW)
-            .apply { description = "Progress of partition extraction" }
+        val channel = NotificationChannel(CHANNEL_ID, Str.get(R.string.x_ch_part), NotificationManager.IMPORTANCE_LOW)
+            .apply { description = Str.get(R.string.x_ch_part_d) }
         (applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)
     }
 

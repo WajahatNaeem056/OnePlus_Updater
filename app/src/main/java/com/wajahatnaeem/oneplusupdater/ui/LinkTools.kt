@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -14,7 +17,7 @@ object LinkTools {
 
     fun copy(ctx: Context, label: String, text: String) {
         ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, text))
-        Toast.makeText(ctx, "$label copied", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, Str.get(R.string.x_copied, label), Toast.LENGTH_SHORT).show()
     }
 
     fun shareText(deviceLabel: String, pkg: OtaPackage, url: String): String = buildString {
@@ -28,15 +31,15 @@ object LinkTools {
 
     fun share(ctx: Context, text: String) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-        ctx.startActivity(Intent.createChooser(send, "Share OTA link").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ctx.startActivity(Intent.createChooser(send, Str.get(R.string.x_share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     fun openWith(ctx: Context, url: String) {
         val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         try {
-            ctx.startActivity(Intent.createChooser(view, "Open link with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ctx.startActivity(Intent.createChooser(view, Str.get(R.string.x_open_with)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(ctx, "No app can open this link", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, Str.get(R.string.x_no_app), Toast.LENGTH_SHORT).show()
         }
     }
 }

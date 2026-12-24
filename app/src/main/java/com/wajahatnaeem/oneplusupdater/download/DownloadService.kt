@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.download
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -36,7 +39,7 @@ class DownloadService : Service() {
         super.onCreate()
         store = DownloadStore(this)
         downloader = ResumableDownloader(ServiceLocator.http, NetworkWaiter(this))
-        val ch = NotificationChannel(CHANNEL, "OTA download", NotificationManager.IMPORTANCE_LOW)
+        val ch = NotificationChannel(CHANNEL, Str.get(R.string.x_ch_ota), NotificationManager.IMPORTANCE_LOW)
         getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 
@@ -44,7 +47,7 @@ class DownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_PAUSE -> pause("Paused by you")
+            ACTION_PAUSE -> pause(Str.get(R.string.x_paused_you))
             ACTION_CANCEL -> cancel()
             ACTION_START -> begin(resume = false)
             ACTION_RESUME -> begin(resume = true)
@@ -58,7 +61,7 @@ class DownloadService : Service() {
         val job = store.load() ?: run { stopSelf(); return }
         store.active = true
         val part = store.partFile(job.pkg)
-        startFg(buildNotif(job.pkg, ResumableDownloader.downloaded(part), job.total, "Starting…", running = true))
+        startFg(buildNotif(job.pkg, ResumableDownloader.downloaded(part), job.total, Str.get(R.string.x_starting), running = true))
         worker?.cancel()
         worker = scope.launch {
             DownloadCenter.set(DlState.Active(job.pkg, ResumableDownloader.downloaded(part), job.total, 0, null))
@@ -69,7 +72,7 @@ class DownloadService : Service() {
             }
             if (resume) {
                 // Retry / Resume: the old link may be dead, so fetch a fresh one first. Same file only; on any problem keep the old link.
-                DownloadCenter.set(DlState.Active(job.pkg, ResumableDownloader.downloaded(part), job.total, 0, "Fetching a fresh link…"))
+                DownloadCenter.set(DlState.Active(job.pkg, ResumableDownloader.downloaded(part), job.total, 0, Str.get(R.string.x_fresh)))
                 val fresh = withTimeoutOrNull(20_000) { runCatching { refresh() }.getOrNull() }
                 if (fresh != null && downloader.adopt(job, fresh, part, allowDifferent = false)) store.save(job)
             }
@@ -101,18 +104,18 @@ class DownloadService : Service() {
         val pkg = job.pkg
         val part = store.partFile(pkg); val fin = store.finalFile(pkg)
         DownloadCenter.set(DlState.Verifying(pkg))
-        notify(buildNotif(pkg, job.total, job.total, "Verifying MD5…", true))
+        notify(buildNotif(pkg, job.total, job.total, Str.get(R.string.verifying), true))
         fin.delete(); part.renameTo(fin); ResumableDownloader.segFile(part).delete()
         val ok: Boolean? = pkg.md5?.let { ResumableDownloader.md5Of(fin).equals(it, ignoreCase = true) }
         store.active = false
         if (ok == false) {
             // Corrupt: resuming can't fix it, so this is the one case where we discard the file.
             fin.delete(); store.clear()
-            DownloadCenter.set(DlState.Failed(pkg, 0, job.total, "MD5 mismatch: the file was corrupt, please download it again"))
+            DownloadCenter.set(DlState.Failed(pkg, 0, job.total, Str.get(R.string.x_md5_bad_dl)))
         } else {
             // Verified (or nothing to verify): put the zip in Downloads/OnePlus Updater by itself. The app-private copy is
             // deleted only after the copy succeeded; if the copy fails the file stays here and the Save button is shown.
-            notify(buildNotif(pkg, job.total, job.total, "Saving to Downloads…", true))
+            notify(buildNotif(pkg, job.total, job.total, Str.get(R.string.x_saving), true))
             val saved = withContext(Dispatchers.IO) { runCatching { store.exportToDownloads(fin) }.getOrNull() }
             if (saved != null) {
                 fin.delete(); store.clear()
@@ -122,7 +125,7 @@ class DownloadService : Service() {
             }
         }
         stopForeground(STOP_FOREGROUND_DETACH)
-        notify(buildNotif(pkg, job.total, job.total, when (ok) { false -> "Verification failed"; true -> "Download complete ✓ MD5 verified"; null -> "Download complete (no MD5 to verify)" }, false))
+        notify(buildNotif(pkg, job.total, job.total, when (ok) { false -> Str.get(R.string.x_verify_fail); true -> Str.get(R.string.x_done_md5); null -> Str.get(R.string.x_done_nomd5) }, false))
         stopSelf()
     }
 
@@ -132,7 +135,7 @@ class DownloadService : Service() {
         val done = ResumableDownloader.downloaded(store.partFile(job.pkg))
         DownloadCenter.set(DlState.Paused(job.pkg, done, job.total, reason))
         stopForeground(STOP_FOREGROUND_DETACH)
-        notify(buildNotif(job.pkg, done, job.total, "Paused", running = false))
+        notify(buildNotif(job.pkg, done, job.total, Str.get(R.string.paused), running = false))
         stopSelf()
     }
 
@@ -145,14 +148,14 @@ class DownloadService : Service() {
     }
 
     /** Android 15 limits dataSync foreground services to ~6h; pause cleanly so progress stays resumable. */
-    override fun onTimeout(startId: Int, fgsType: Int) { pause("Android's background time limit was reached. Tap Resume.") }
+    override fun onTimeout(startId: Int, fgsType: Int) { pause(Str.get(R.string.x_bg_limit)) }
 
     override fun onDestroy() { scope.cancel(); super.onDestroy() }
 
     // ---- notification ------------------------------------------------------------------------
 
     private fun speedText(bps: Long, note: String?) =
-        note ?: if (bps > 0) "%.1f MB/s".format(bps / 1_048_576.0) else "Downloading…"
+        note ?: if (bps > 0) "%.1f MB/s".format(bps / 1_048_576.0) else Str.get(R.string.downloading)
 
     private fun action(label: String, act: String, code: Int) = NotificationCompat.Action(
         0, label, PendingIntent.getForegroundService(
@@ -172,10 +175,10 @@ class DownloadService : Service() {
             .setContentIntent(open).setOnlyAlertOnce(true).setOngoing(running)
         if (running) {
             b.setProgress(100, pct, total <= 0)
-            b.addAction(action("Pause", ACTION_PAUSE, 1)).addAction(action("Cancel", ACTION_CANCEL, 2))
-        } else if (failed || text == "Paused") {
+            b.addAction(action(Str.get(R.string.pause), ACTION_PAUSE, 1)).addAction(action(Str.get(R.string.dl_cancel), ACTION_CANCEL, 2))
+        } else if (failed || text == Str.get(R.string.paused)) {
             b.setProgress(100, pct, false)
-            b.addAction(action(if (failed) "Retry" else "Resume", ACTION_RESUME, 3))
+            b.addAction(action(if (failed) Str.get(R.string.retry) else Str.get(R.string.resume), ACTION_RESUME, 3))
         }
         return b.build()
     }

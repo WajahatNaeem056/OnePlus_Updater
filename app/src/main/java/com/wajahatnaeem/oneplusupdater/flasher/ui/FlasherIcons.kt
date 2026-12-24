@@ -10,7 +10,8 @@ import com.wajahatnaeem.oneplusupdater.ui.AppIcons
 /** Icons used by Flasher Builder; drawn from path data to avoid adding the material-icons-extended dependency. */
 object FlasherIcons {
     private fun icon(name: String, path: String): ImageVector =
-        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+            autoMirror = name.startsWith("ArrowBack") || name == "ChevronRight")
             .addPath(pathData = PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black))
             .build()
 

@@ -1,5 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -170,7 +172,7 @@ fun DownloaderPage() {
             }
         }
         when (val s = state) {
-            is AriaState.Done -> Text("Saved to ${s.path}", fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
+            is AriaState.Done -> Text(Str.get(R.string.x_saved_to, s.path), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
             is AriaState.Failed -> SelectionContainer {
                 Text(s.message, fontSize = 12.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 4.dp))
             }

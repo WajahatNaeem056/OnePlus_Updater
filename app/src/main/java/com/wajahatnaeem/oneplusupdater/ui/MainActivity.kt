@@ -1,5 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
 import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
@@ -150,15 +152,14 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) { Root(vm) }
                 if (showBgPrompt) AlertDialog(
                     onDismissRequest = { closeBgPrompt(false) },
-                    title = { Text("Allow background running") },
+                    title = { Text(Str.get(R.string.x_bg_title)) },
                     text = {
                         Text(
-                            "To keep downloads fast after you leave the app, allow OnePlus Updater to run in the background without battery restrictions. " +
-                                "Otherwise Android can slow down or stop the download once the app is closed.",
+                            Str.get(R.string.x_bg_text),
                         )
                     },
                     confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text("Allow") } },
-                    dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text("Not now") } },
+                    dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text(Str.get(R.string.x_not_now)) } },
                 )
               }
             }
@@ -243,13 +244,13 @@ private fun Root(vm: OtaViewModel) {
         val downloading = vm.updateProgress >= 0
         AlertDialog(
             onDismissRequest = { if (!downloading) vm.dismissAppUpdate() },
-            title = { Text("New app update found") },
+            title = { Text(Str.get(R.string.x_app_upd)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Version ${u.version} is available on GitHub. Update to get the latest fixes and features.")
+                    Text(Str.get(R.string.x_app_ver, "${u.version}"))
                     if (downloading) {
                         LinearProgressIndicator(progress = { vm.updateProgress / 100f }, modifier = Modifier.fillMaxWidth())
-                        Text("Downloading ${vm.updateProgress}%")
+                        Text(Str.get(R.string.x_app_dl, "${vm.updateProgress}"))
                     }
                     vm.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
