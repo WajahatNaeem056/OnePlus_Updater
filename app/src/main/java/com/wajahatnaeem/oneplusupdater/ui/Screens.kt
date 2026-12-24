@@ -389,7 +389,7 @@ fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader(stringResource(R.string.language))
                 SettingsCard {
-                    LinkRow(AppIcons.Language, stringResource(R.string.app_language), currentLanguageName(), false, onLanguage)
+                    LinkRow(AppIcons.Language, stringResource(R.string.app_language), currentLanguageName(), false, AppIcons.ChevronRight, onLanguage)
                 }
             }
         }
@@ -573,7 +573,7 @@ private fun AppLogo(size: androidx.compose.ui.unit.Dp) {
 }
 
 @Composable
-internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boolean, onClick: () -> Unit) {
+internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boolean, trailing: ImageVector = AppIcons.OpenOutward, onClick: () -> Unit) {
     if (divider) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outline)
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -582,7 +582,7 @@ internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boo
             Text(title, fontSize = 16.sp, maxLines = 1)
             Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(AppIcons.OpenOutward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(trailing, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
