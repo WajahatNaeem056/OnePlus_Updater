@@ -37,6 +37,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -73,6 +74,12 @@ fun DownloaderPage() {
     val state by AriaCenter.state.collectAsState()
     val running = state is AriaState.Running
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    // Only the link that was just downloaded is cleared, not one pasted afterwards.
+    LaunchedEffect(state) {
+        val done = state as? AriaState.Done
+        if (done != null && url.trim() == done.url) { url = ""; name = "" }
+    }
 
     fun start() {
         val link = url.trim()

@@ -36,7 +36,7 @@ sealed interface AriaState {
     /** [detail] is aria2's own progress text, e.g. "1.2GiB/6.0GiB(20%)". */
     data class Running(val percent: Int?, val detail: String, val name: String = "") : AriaState
     data class Paused(val percent: Int?, val detail: String, val name: String = "") : AriaState
-    data class Done(val path: String) : AriaState
+    data class Done(val path: String, val url: String) : AriaState
     data class Failed(val message: String) : AriaState
 }
 
@@ -127,7 +127,9 @@ class Aria2Service : Service() {
         val mime = if (file.extension.equals("zip", true)) "application/zip" else "application/octet-stream"
         val saved = DownloadStore(this).exportToDownloads(file, mime)
         dir.deleteRecursively()
-        AriaCenter.set(AriaState.Done(saved))
+        // Forget the finished link. Paused and failed downloads keep it so they can be continued.
+        AriaCenter.save(this, req.copy(url = "", name = ""))
+        AriaCenter.set(AriaState.Done(saved, req.url))
     }
 
     private suspend fun fetch(req: AriaRequest, dir: File) {
