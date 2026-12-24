@@ -41,8 +41,6 @@
   {"name": "Realme Note 70T", "variants": [{"displayName": "IN", "productModel": "RMX5313", "productName": "RMX5313IN"}]},
   {"name": "Realme P4 Lite", "variants": [{"displayName": "IN", "productModel": "RMX5313", "productName": "RMX5313IN"}]},
   {"name": "Realme NARZO 80 Lite", "variants": [{"displayName": "IN", "productModel": "RMX5313", "productName": "RMX5313IN"}]},
-  {"name": "Realme Note 80", "variants": [{"displayName": "IN", "productModel": "RMX5388", "productName": "RMX5388IN"}]},
-  {"name": "Realme Note 80s", "variants": [{"displayName": "IN", "productModel": "RMX5388", "productName": "RMX5388IN"}]},
   {"name": "Realme 14 Pro", "variants": [{"displayName": "IN", "productModel": "RMX5056", "productName": "RMX5056IN"}, {"displayName": "EU", "productModel": "RMX5057", "productName": "RMX5057EEA"}]},
   {"name": "Realme 14", "variants": [{"displayName": "EU", "productModel": "RMX5070", "productName": "RMX5070EEA"}]},
   {"name": "Realme 14T", "variants": [{"displayName": "IN", "productModel": "RMX5078", "productName": "RMX5078IN"}, {"displayName": "EU", "productModel": "RMX5074", "productName": "RMX5074EEA"}]},
