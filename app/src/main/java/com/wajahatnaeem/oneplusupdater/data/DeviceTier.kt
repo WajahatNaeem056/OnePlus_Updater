@@ -1,18 +1,15 @@
 package com.wajahatnaeem.oneplusupdater.data
 
-/** Oppo and Realme groups on the Devices tab, in display order. */
-enum class DeviceTier(val title: String) { PREMIUM("Premium"), FLAGSHIP("Flagship"), MIDRANGE("Midrange"), TABLETS("Tablets") }
-
-/** Where a device sits: its group, the series order inside the group, then newest number and highest model first. */
-data class DeviceRank(val tier: DeviceTier, val series: Int, val number: Int, val level: Int) : Comparable<DeviceRank> {
+/** Where a device sits on the Oppo and Realme chips: series order, then newest number and highest model first. */
+data class DeviceRank(val series: Int, val number: Int, val level: Int) : Comparable<DeviceRank> {
     override fun compareTo(other: DeviceRank): Int =
-        compareValuesBy(this, other, { it.tier }, { it.series }, { -it.number }, { it.level })
+        compareValuesBy(this, other, { it.series }, { -it.number }, { it.level })
 
     companion object {
-        /** Works from the market name, so a new model in a known series lands in the right group by itself. */
+        /** Works from the market name, so a new model in a known series lands in the right place by itself. */
         fun of(name: String): DeviceRank {
             val n = name.substringAfter(' ').trim()
-            val (tier, series) = if (name.startsWith("Realme", true)) realme(n) else oppo(n)
+            val series = if (name.startsWith("Realme", true)) realme(n) else oppo(n)
             val number = Regex("\\d+").find(n)?.value?.toIntOrNull() ?: 0
             val level = when {
                 n.contains("Ultra") -> 0
@@ -20,27 +17,28 @@ data class DeviceRank(val tier: DeviceTier, val series: Int, val number: Int, va
                 n.contains("Pro") -> 2
                 else -> 3
             }
-            return DeviceRank(tier, series, number, level)
+            return DeviceRank(series, number, level)
         }
 
+        // Find, Find N, Reno, F, K, the rest, tablets.
         private fun oppo(n: String) = when {
-            n.startsWith("Pad") -> DeviceTier.TABLETS to 0
-            n.startsWith("Find N") -> DeviceTier.PREMIUM to 0
-            n.startsWith("Find") -> DeviceTier.PREMIUM to 1
-            n.startsWith("Reno") -> DeviceTier.FLAGSHIP to 0
-            n.startsWith("F") -> DeviceTier.MIDRANGE to 0
-            n.startsWith("K") -> DeviceTier.MIDRANGE to 1
-            else -> DeviceTier.MIDRANGE to 2
+            n.startsWith("Pad") -> 6
+            n.startsWith("Find N") -> 1
+            n.startsWith("Find") -> 0
+            n.startsWith("Reno") -> 2
+            n.startsWith("F") -> 3
+            n.startsWith("K") -> 4
+            else -> 5
         }
 
+        // GT, Neo, number series, P, the rest, tablets.
         private fun realme(n: String) = when {
-            n.startsWith("Pad") -> DeviceTier.TABLETS to 0
-            n.startsWith("GT") -> DeviceTier.PREMIUM to 0
-            n.startsWith("Neo") -> DeviceTier.PREMIUM to 1
-            n.firstOrNull()?.isDigit() == true -> DeviceTier.FLAGSHIP to 0
-            n.startsWith("P") && (n.contains("Pro") || n.contains("Ultra")) -> DeviceTier.FLAGSHIP to 1
-            n.startsWith("P") -> DeviceTier.MIDRANGE to 0
-            else -> DeviceTier.MIDRANGE to 1
+            n.startsWith("Pad") -> 5
+            n.startsWith("GT") -> 0
+            n.startsWith("Neo") -> 1
+            n.firstOrNull()?.isDigit() == true -> 2
+            n.startsWith("P") -> 3
+            else -> 4
         }
     }
 }
