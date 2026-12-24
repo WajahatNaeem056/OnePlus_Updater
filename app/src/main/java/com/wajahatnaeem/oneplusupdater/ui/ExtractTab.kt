@@ -2,6 +2,11 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CouiPage
+import com.wajahatnaeem.oneplusupdater.ui.kit.Group
+import com.wajahatnaeem.oneplusupdater.ui.kit.ItemTitle
+import com.wajahatnaeem.oneplusupdater.ui.kit.ItemSummary
+import com.itos.coui.layout.Item
 import com.wajahatnaeem.oneplusupdater.ui.kit.Button
 import com.wajahatnaeem.oneplusupdater.ui.kit.TextButton
 import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedButton
@@ -113,16 +118,10 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
     val downloader = page == 1
     BackHandler(enabled = page != 0) { page = 0 }
 
-    LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(if (page == 0) 13.dp else 12.dp),
+    CouiPage(
+        title = when (page) { 1 -> "Downloader"; 2 -> "Partition Extraction"; else -> "Tools" },
+        onBack = if (page == 0) null else ({ page = 0 }),
     ) {
-        item {
-            if (page != 0) ToolHeader(if (page == 1) "Downloader" else "Partition Extraction", onBack = { page = 0 })
-            else Text("Tools", style = MaterialTheme.typography.headlineMedium, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp))
-        }
         item {
             Text(when (page) {
                 1 -> "Download any OTA file link. Paused downloads continue where they stopped."
@@ -176,7 +175,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                     val busy = evm.loadingSource == evm.url.trim() && evm.url.isNotBlank()
                     Button(
                         onClick = { evm.loadFromUrl() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
-                        shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = pill, modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
                         else { Icon(AppIcons.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
@@ -188,7 +187,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         FilledTonalButton(
                             onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream")) },
-                            shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = pill, modifier = Modifier.fillMaxWidth(),
                         ) { Icon(AppIcons.Extract, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Choose OTA .zip") }
                     } else {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +199,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                         val busy = evm.loadingSource == evm.localUri.toString()
                         Button(
                             onClick = { evm.loadFromLocal() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
-                            shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = pill, modifier = Modifier.fillMaxWidth(),
                         ) {
                             if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
                             else { Icon(AppIcons.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
@@ -230,11 +229,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
 
 @Composable
 private fun ExtractCard(content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
-    }
+    Group { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() } }
 }
+
 
 @Composable
 private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
@@ -310,24 +307,16 @@ private fun OutputCard(note: String?) {
     }
 }
 
-/** One entry of the Tools list. */
 @Composable
 private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(30.dp),
-        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
-        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(24.dp))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                Text(subtitle, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
-            }
-            Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
-        }
+    Group {
+        Item(
+            onClick = onClick, icon = { Icon(icon, null) }, summary = { ItemSummary(subtitle) },
+            trailing = { Icon(FlasherIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        ) { ItemTitle(title) }
     }
 }
+
 
 /** From link / local zip switch. */
 @Composable
@@ -376,7 +365,7 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
             Button(
                 onClick = { onExtract(sheet.partitions.map { it.name }.filter { it in selected }) },
                 enabled = selected.isNotEmpty(), shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) { Text(if (selected.isEmpty()) "Extract" else "Extract ${selected.size}") }
             Spacer(Modifier.height(16.dp))
         }

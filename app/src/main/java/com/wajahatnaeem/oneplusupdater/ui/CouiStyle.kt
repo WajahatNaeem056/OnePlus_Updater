@@ -17,7 +17,7 @@ import com.itos.coui.theme.CouiPresets
 /** Material 3 colours taken from COUI's presets, so existing screens match the COUI controls. */
 internal fun couiMaterialScheme(dark: Boolean, amoled: Boolean): ColorScheme {
     val c = if (dark) CouiPresets.Dark else CouiPresets.Light
-    val bg = if (dark && !amoled) Color(0xFF121214) else c.background
+    val bg = c.background
     val card = c.card.compositeOver(bg)
     val base = if (dark) darkColorScheme() else lightColorScheme()
     return base.copy(

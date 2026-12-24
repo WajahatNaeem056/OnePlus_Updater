@@ -2,6 +2,13 @@
 
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CouiTitlePage
+import com.wajahatnaeem.oneplusupdater.ui.kit.Group
+import com.wajahatnaeem.oneplusupdater.ui.kit.GroupTitle
+import com.wajahatnaeem.oneplusupdater.ui.kit.ItemTitle
+import com.wajahatnaeem.oneplusupdater.ui.kit.ItemSummary
+import com.itos.coui.layout.Item
+import com.itos.coui.layout.Divider
 import com.wajahatnaeem.oneplusupdater.ui.kit.Button
 import com.wajahatnaeem.oneplusupdater.ui.kit.TextButton
 import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedButton
@@ -18,7 +25,6 @@ import com.itos.coui.dialog.CouiDialogAction
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import com.wajahatnaeem.oneplusupdater.ui.isCouiLight
-import com.wajahatnaeem.oneplusupdater.ui.ToolHeader
 import com.wajahatnaeem.oneplusupdater.ui.appTextButtonColors
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -108,18 +114,9 @@ fun FlasherPage(vm: MainViewModel, nav: FlasherNav, page: Int, onPage: (Int) -> 
        // FlasherTheme's text style carries a fixed colour; MaterialTheme only merges into it, so reset it here,
        // otherwise every Text (button labels too) is forced to that colour.
        CompositionLocalProvider(LocalContentColor provides appScheme.onSurface, LocalTextStyle provides appType.bodyLarge) {
-        Box(Modifier.fillMaxSize().background(appScheme.surface)) {
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp, bottom = 180.dp),
-            ) {
-                if (onBack != null) {
-                    ToolHeader(stringResource(R.string.flasher_app_name), onBack = onBack)
-                    Spacer(Modifier.height(14.dp))
-                } else LargeTitle(stringResource(R.string.flasher_app_name))
+        val scroll = rememberScrollState()
+        CouiTitlePage(stringResource(R.string.flasher_app_name), scroll, onBack, bottom = 180.dp) { modifier, padding ->
+            Column(modifier.verticalScroll(scroll).padding(padding)) {
                 SegmentedRow(
                     listOf(stringResource(R.string.tab_build) to "build", stringResource(R.string.log_title) to "log"),
                     if (page == 0) "build" else "log",
@@ -201,24 +198,14 @@ fun FlasherOverlays(vm: MainViewModel, nav: FlasherNav, visible: Boolean, dark: 
 }
 // ───────────────────────── Shared components ─────────────────────────
 
-@Composable
-private fun LargeTitle(text: String) {
-    Text(text, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 14.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
-}
 
 @Composable
-private fun SectionHeader(text: String) {
-    val pal = LocalIosPalette.current
-    Text(text, modifier = Modifier.padding(start = 16.dp, top = 26.dp, bottom = 7.dp), fontSize = 13.sp, color = pal.mute)
-}
+private fun SectionHeader(text: String) = GroupTitle(text, Modifier.padding(top = 8.dp))
+
 
 @Composable
-private fun IosCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val pal = LocalIosPalette.current
-    Surface(shape = RoundedCornerShape(22.dp), color = pal.card, modifier = modifier.fillMaxWidth()) {
-        Column(content = content)
-    }
-}
+private fun IosCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Group(modifier, content = content)
+
 
 @Composable
 private fun IosRow(
@@ -228,19 +215,19 @@ private fun IosRow(
     trailingText: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     showChevron: Boolean = false,
-    titleColor: Color = LocalIosPalette.current.ink,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    val pal = LocalIosPalette.current
-    var base = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-    if (onClick != null) base = base.clickable(onClick = onClick)
-    Row(base.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        leading?.invoke()
-        Text(title, modifier = Modifier.weight(1f), color = titleColor, fontSize = 17.sp)
-        trailingText?.let { Text(it, color = pal.mute) }
-        trailing?.invoke()
-        if (showChevron) Icon(FlasherIcons.ChevronRight, null, tint = pal.mute.copy(alpha = .6f))
-    }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Item(
+        icon = leading, iconSize = 30.dp, onClick = onClick,
+        trailing = {
+            trailingText?.let { Text(it, color = muted) }
+            trailing?.invoke()
+            if (showChevron) Icon(FlasherIcons.ChevronRight, null, tint = muted)
+        },
+    ) { ItemTitle(title, titleColor) }
 }
+
 
 /** iOS-style 30×30 coloured rounded badge for the icons at the start of rows (Kind, Region…). */
 @Composable
@@ -264,11 +251,9 @@ private fun <T> IosRows(items: List<T>, row: @Composable (T) -> Unit) {
 
 @Composable
 private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), color = LocalIosPalette.current.ink, fontSize = 17.sp)
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
+    Item(trailing = { Switch(checked = checked, onCheckedChange = onChange) }, onClick = { onChange(!checked) }) { ItemTitle(title) }
 }
+
 
 @Composable
 private fun SegmentedRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
@@ -301,29 +286,23 @@ private fun PillButton(
     color: Color = LocalIosPalette.current.blue, textColor: Color = LocalIosPalette.current.onBlue,
     onClick: () -> Unit,
 ) {
-    Surface(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(99.dp), color = color, modifier = modifier.fillMaxWidth().height(52.dp)) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text, color = textColor, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-        }
-    }
+    Button(onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth()) { Text(text) }
 }
+
 
 // ───────────────────────── Material 3 parts (Build / Log pages) ─────────────────────────
 
 @Composable
-private fun M3Header(text: String) {
-    Text(text, modifier = Modifier.padding(start = 4.dp, top = 22.dp, bottom = 8.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-}
+private fun M3Header(text: String) = GroupTitle(text, Modifier.padding(top = 8.dp))
+
 
 @Composable
-private fun M3Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier.fillMaxWidth(), shape = CouiPageDefaults.shape, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(content = content)
-    }
-}
+private fun M3Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Group(modifier, content = content)
+
 
 @Composable
-private fun M3Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+private fun M3Divider() = Divider()
+
 
 @Composable
 private fun M3Row(
@@ -335,19 +314,17 @@ private fun M3Row(
     chevron: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val cs = MaterialTheme.colorScheme
-    var m = Modifier.fillMaxWidth().heightIn(min = 64.dp)
-    if (onClick != null) m = m.clickable(onClick = onClick)
-    Row(m.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        icon?.let { Icon(it, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(24.dp)) }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor)
-            supporting?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }
-        }
-        trailing?.invoke()
-        if (chevron) Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
-    }
+    val iconSlot: (@Composable () -> Unit)? = icon?.let { i -> { Icon(i, null) } }
+    val summarySlot: (@Composable () -> Unit)? = supporting?.let { t -> { ItemSummary(t) } }
+    Item(
+        icon = iconSlot, summary = summarySlot, onClick = onClick,
+        trailing = {
+            trailing?.invoke()
+            if (chevron) Icon(FlasherIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+    ) { ItemTitle(title, titleColor) }
 }
+
 
 @Composable
 private fun M3LinkField(label: String, value: String, onValue: (String) -> Unit) {
@@ -488,7 +465,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
 
         M3Header(stringResource(R.string.source_header) + " · " + stringResource(R.string.img_title_short))
         M3LinkField(stringResource(R.string.img_title_short), form.imageUrl) { vm.saveForm(form.copy(imageUrl = it)) }
-        FilledTonalButton(onClick = vm::scanImages, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(48.dp), shape = RoundedCornerShape(24.dp)) {
+        FilledTonalButton(onClick = vm::scanImages, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), shape = RoundedCornerShape(24.dp)) {
             Text(stringResource(R.string.img_scan_btn))
         }
 
@@ -503,13 +480,13 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 }
             }
             if (vm.selected.isNotEmpty()) {
-                Button(onClick = vm::extractSelected, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(52.dp), shape = RoundedCornerShape(26.dp)) {
+                Button(onClick = vm::extractSelected, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(26.dp)) {
                     Text(stringResource(R.string.img_extract_btn, vm.selected.size))
                 }
             }
         }
 
-        OutlinedButton(onClick = { imgPicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(48.dp), shape = RoundedCornerShape(24.dp)) {
+        OutlinedButton(onClick = { imgPicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), shape = RoundedCornerShape(24.dp)) {
             Icon(FlasherIcons.FolderOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.img_pick_btn))
         }
     }
@@ -556,7 +533,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             } else vm.start()
         },
-        modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(26.dp), colors = com.wajahatnaeem.oneplusupdater.ui.appButtonColors(),
+        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), colors = com.wajahatnaeem.oneplusupdater.ui.appButtonColors(),
     ) {
         Icon(FlasherIcons.Play, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.start_build))
     }
@@ -598,8 +575,8 @@ private fun LogTabContent(vm: MainViewModel) {
             FilledTonalButton(onClick = {
                 ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("log", log.joinToString("\n")))
                 Toast.makeText(ctx, ctx.getString(R.string.copied), Toast.LENGTH_SHORT).show()
-            }, modifier = Modifier.weight(1f).height(48.dp), shape = RoundedCornerShape(24.dp)) { Text(stringResource(R.string.copy_log)) }
-            OutlinedButton(onClick = vm::clearLog, modifier = Modifier.weight(1f).height(48.dp), shape = RoundedCornerShape(24.dp)) {
+            }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp)) { Text(stringResource(R.string.copy_log)) }
+            OutlinedButton(onClick = vm::clearLog, modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp)) {
                 Text(stringResource(R.string.clear_log), color = cs.error)
             }
         }
@@ -617,13 +594,10 @@ private fun DeviceSheet(vm: MainViewModel, onClose: () -> Unit) {
     var detecting by remember { mutableStateOf(false) }
     var detectMsg by remember { mutableStateOf<String?>(null) }
     val groups = remember(query) { vm.catalog.filter { it.name.contains(query, ignoreCase = true) }.groupBy { it.name.substringBefore(' ') } }
-    Box(Modifier.fillMaxSize().background(cs.surface)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-            Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.device_pick_title), Modifier.weight(1f), color = cs.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                TextButton(onClick = onClose) { Text(stringResource(R.string.close), color = cs.secondary) }
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+    val scroll = rememberScrollState()
+    Box(Modifier.fillMaxSize().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)) {
+        CouiTitlePage(stringResource(R.string.device_pick_title), scroll, onClose, bottom = 40.dp) { modifier, padding ->
+            Column(modifier.verticalScroll(scroll).padding(padding)) {
                 SearchField(query) { query = it }
                 M3Header(stringResource(R.string.detect_header))
                 M3Card {
@@ -684,16 +658,10 @@ private fun OptionPushScreen(
     labelFor: @Composable (String) -> String = { it }, onBack: () -> Unit, onSelect: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxSize().background(cs.surface)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-            Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalIconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp).size(36.dp), shape = CircleShape,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = cs.surfaceContainer, contentColor = cs.onSurface)) {
-                    Icon(FlasherIcons.ArrowBack, stringResource(R.string.back), Modifier.size(20.dp))
-                }
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                LargeTitle(title)
+    val scroll = rememberScrollState()
+    Box(Modifier.fillMaxSize().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)) {
+        CouiTitlePage(title, scroll, onBack, bottom = 40.dp) { modifier, padding ->
+            Column(modifier.verticalScroll(scroll).padding(padding)) {
                 M3Card {
                     options.forEachIndexed { i, opt ->
                         if (i > 0) M3Divider()
@@ -726,16 +694,10 @@ private fun StorageScreen(vm: MainViewModel, onBack: () -> Unit) {
     var askClear by remember { mutableStateOf(false) }
     LaunchedEffect(ui.phase) { usage = withContext(Dispatchers.IO) { LocalEngine.workspaceUsage(ctx) } }
 
-    Box(Modifier.fillMaxSize().background(cs.surface)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-            Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalIconButton(onClick = onBack, modifier = Modifier.padding(start = 8.dp).size(36.dp), shape = CircleShape,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = cs.surfaceContainer, contentColor = cs.onSurface)) {
-                    Icon(FlasherIcons.ArrowBack, stringResource(R.string.back), Modifier.size(20.dp))
-                }
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                LargeTitle(stringResource(R.string.storage_header))
+    val scroll = rememberScrollState()
+    Box(Modifier.fillMaxSize().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)) {
+        CouiTitlePage(stringResource(R.string.storage_header), scroll, onBack, bottom = 40.dp) { modifier, padding ->
+            Column(modifier.verticalScroll(scroll).padding(padding)) {
                 M3Card {
                     StorageSizeRow(stringResource(R.string.storage_workspace), usage.total)
                     M3Divider()
@@ -969,14 +931,10 @@ private fun SideTaskBanner(ui: Ui, onCancel: () -> Unit) {
 
 @Composable
 private fun MissingInfoAlert(message: String, onDismiss: () -> Unit) {
-    val pal = LocalIosPalette.current
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .4f)), contentAlignment = Alignment.Center) {
-        Surface(shape = RoundedCornerShape(20.dp), color = pal.card, modifier = Modifier.width(290.dp)) {
-            Column(Modifier.padding(22.dp, 22.dp, 22.dp, 16.dp)) {
-                Text(stringResource(R.string.missing_info_title), color = pal.ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                Text(message, Modifier.padding(top = 6.dp, bottom = 18.dp), color = pal.ink, fontSize = 15.sp)
-                PillButton(stringResource(R.string.ok_button), onClick = onDismiss)
-            }
-        }
-    }
+    Dialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.missing_info_title),
+        message = message,
+        confirmAction = CouiDialogAction(stringResource(R.string.ok_button), onDismiss),
+    )
 }
