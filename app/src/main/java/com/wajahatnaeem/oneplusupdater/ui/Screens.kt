@@ -215,12 +215,15 @@ fun OtherTab(vm: OtaViewModel) {
     LaunchedEffect(Unit) { vm.loadCatalog() }
     val sel = vm.selected
     val listState = rememberLazyListState()
+    // The detail view scrolls on its own state, so the list keeps its place.
+    val detailState = remember(sel) { androidx.compose.foundation.lazy.LazyListState() }
+    val activeState = if (sel == null) listState else detailState
     // Touches during or just after a scroll are not taps.
-    LaunchedEffect(listState.isScrollInProgress) { TapGuard.block(250) }
+    LaunchedEffect(activeState.isScrollInProgress) { TapGuard.block(250) }
     // The phone's own back gesture / button returns to the list too.
     BackHandler(enabled = sel != null) { vm.select(null) }
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), state = listState, contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), state = activeState, contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.padding(top = 8.dp, start = 4.dp, bottom = if (sel == null) 2.dp else 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (sel != null) {
