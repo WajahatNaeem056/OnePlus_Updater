@@ -369,7 +369,7 @@ private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, min
 // Tab 3: Settings
 // =================================================================================================
 @Composable
-fun SettingsTab(vm: OtaViewModel) {
+fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 8.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text(stringResource(R.string.nav_settings), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp, start = 4.dp)) }
         item {
@@ -386,14 +386,10 @@ fun SettingsTab(vm: OtaViewModel) {
             }
         }
         item {
-            val ctx = LocalContext.current
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader(stringResource(R.string.language))
                 SettingsCard {
-                    LinkRow(AppIcons.Language, stringResource(R.string.app_language), stringResource(R.string.change_language), false) {
-                        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS,
-                            android.net.Uri.fromParts("package", ctx.packageName, null)))
-                    }
+                    LinkRow(AppIcons.Language, stringResource(R.string.app_language), currentLanguageName(), false, onLanguage)
                 }
             }
         }

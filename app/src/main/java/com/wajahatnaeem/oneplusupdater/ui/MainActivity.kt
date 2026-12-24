@@ -172,6 +172,7 @@ private fun Root(vm: OtaViewModel) {
     // Pages: 0 Home, 1 Devices, 2 Tools, 3 Settings. Flasher Builder opens inside Tools (its Build|Log switch is flasherLog).
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var flasherOpen by rememberSaveable { mutableStateOf(false) }
+    var languageOpen by rememberSaveable { mutableStateOf(false) }   // survives the restart a language change causes
     var flasherLog by rememberSaveable { mutableIntStateOf(0) }   // 0 = Build, 1 = Log
     // A page change (and its slide animation) must never turn a stray touch into a tap on the new page.
     LaunchedEffect(tab, flasherOpen) { TapGuard.block(450) }
@@ -199,6 +200,7 @@ private fun Root(vm: OtaViewModel) {
     // Tapping Tools while Flasher Builder is open goes back to the Tools list.
     val openBar: (Int) -> Unit = { if (it == 2 && tab == 2 && flasherOpen) flasherOpen = false; tab = it }
     BackHandler(enabled = flasherOpen && tab == 2) { flasherOpen = false }
+    BackHandler(enabled = languageOpen && tab == 3) { languageOpen = false }
     // Glass style: pages sit in a pager that follows the finger, and the bar's pill follows the pager.
     val pager = rememberPagerState(initialPage = barIndex) { 4 }
     var jumping by remember(pager) { mutableStateOf(false) }   // a tab tap is scrolling the pager
@@ -230,7 +232,7 @@ private fun Root(vm: OtaViewModel) {
                             FlasherPage(flasherVm, flasherNav, flasherLog, { flasherLog = it }, flasherDark, onBack = { flasherOpen = false })
                         }
                     }
-                    else -> SettingsTab(vm)
+                    else -> SettingsTab(vm, onLanguage = { languageOpen = true })
                 }
             }
         }
@@ -239,6 +241,7 @@ private fun Root(vm: OtaViewModel) {
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
         FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
+        if (languageOpen && tab == 3) LanguagePage(onBack = { languageOpen = false })
     }
     vm.appUpdate?.let { u ->
         val downloading = vm.updateProgress >= 0

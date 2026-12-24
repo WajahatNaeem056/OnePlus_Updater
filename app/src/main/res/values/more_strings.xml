@@ -107,4 +107,5 @@
     <string name="x_export">Export failed: %s</string>
     <string name="x_ch_new">New OTA update</string>
     <string name="x_new_avail">New OTA update available</string>
+    <string name="system_default">System default</string>
 </resources>
