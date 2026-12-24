@@ -321,6 +321,14 @@ class Aria2Service : Service() {
             return File(ctx.getExternalFilesDir("aria2") ?: File(ctx.filesDir, "aria2"), key)
         }
 
+        /** True while [req] is running or paused, or has partial files that Download can continue. */
+        fun unfinished(ctx: Context, req: AriaRequest): Boolean {
+            val state = AriaCenter.state.value
+            if (state is AriaState.Running || state is AriaState.Paused) return true
+            return req.url.isNotBlank() && folder(ctx, req).listFiles().orEmpty()
+                .any { it.name.endsWith(".aria2") || it.name == COMPLETE }
+        }
+
         fun send(ctx: Context, action: String) {
             val i = Intent(ctx, Aria2Service::class.java).setAction(action)
             if (action == ACTION_START) ctx.startForegroundService(i) else ctx.startService(i)

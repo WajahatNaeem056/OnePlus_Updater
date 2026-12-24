@@ -71,8 +71,10 @@ import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherIcons
 fun DownloaderPage() {
     val ctx = LocalContext.current
     val last = remember { AriaCenter.last(ctx) }
-    var url by rememberSaveable { mutableStateOf(last.url) }
-    var name by rememberSaveable { mutableStateOf(last.name) }
+    // The saved link comes back only while there is an unfinished download to continue.
+    val resume = remember { Aria2Service.unfinished(ctx, last) }
+    var url by rememberSaveable { mutableStateOf(if (resume) last.url else "") }
+    var name by rememberSaveable { mutableStateOf(if (resume) last.name else "") }
     var connections by rememberSaveable { mutableIntStateOf(last.connections) }
     var minSplit by rememberSaveable { mutableIntStateOf(last.minSplitMiB) }
     val state by AriaCenter.state.collectAsState()
