@@ -281,9 +281,9 @@ private suspend fun resolveOnce(
             if (dev.probe) (if (dev.regionLabel.isNotBlank()) PROBE_LETTERS + 'H' else PROBE_LETTERS).forEach { c -> syntheticOtaVersion(dev, c.toString())?.let { add(it) } }
         }
         add(dev.otaVersion)
-        // Realme: also ask with the plain "first build" string (no NV tag, zero tail).
+        // Realme: also ask with the build string without NV tag.
         if (dev.probe && dev.manufacturer.equals("Realme", true)) {
-            listOf('A', 'C', 'F', 'H').forEach { add("${dev.model}_11.$it.00_0000_000000000000") }
+            listOf('A', 'C', 'F', 'H', 'J').forEach { add("${dev.model}_11.$it.01_0001_100001010000") }
         }
     }.distinct()
     val errors = mutableListOf<String>()
