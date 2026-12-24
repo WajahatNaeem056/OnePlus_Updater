@@ -1,5 +1,13 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.Button
+import com.wajahatnaeem.oneplusupdater.ui.kit.TextButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.Card
+import com.wajahatnaeem.oneplusupdater.ui.kit.HorizontalDivider
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
+import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
+import com.wajahatnaeem.oneplusupdater.ui.kit.PillDropdown
 import android.Manifest
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -22,20 +30,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
-import com.wajahatnaeem.oneplusupdater.ui.glass.PillDropdown
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -89,13 +89,13 @@ fun DownloaderPage() {
     }
 
     val shape = RoundedCornerShape(22.dp)
-    val fieldColors = if (isGlassLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
+    val fieldColors = if (isCouiLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
         else OutlinedTextFieldDefaults.colors()
     val paused = state is AriaState.Paused
     val busy = running || paused
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(url, { url = it }, label = { Text("File link") }, singleLine = true, enabled = !running,
+        OutlinedTextField(url, { url = it }, label = "File link", singleLine = true, enabled = !running,
             shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
             trailingIcon = {
                 TextButton(colors = appTextButtonColors(), enabled = !running, onClick = {
@@ -107,7 +107,7 @@ fun DownloaderPage() {
                     }
                 }) { Text(if (url.isNotEmpty()) "Clear" else "Paste") }
             })
-        OutlinedTextField(name, { name = it }, label = { Text("Filename (optional)") }, singleLine = true, enabled = !running,
+        OutlinedTextField(name, { name = it }, label = "Filename (optional)", singleLine = true, enabled = !running,
             shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
 
         Card(Modifier.fillMaxWidth(), shape = shape,

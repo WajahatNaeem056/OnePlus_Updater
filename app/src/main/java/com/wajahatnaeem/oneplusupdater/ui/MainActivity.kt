@@ -1,9 +1,15 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
-import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
+import com.itos.coui.dialog.Dialog
+import com.itos.coui.dialog.CouiDialogAction
 import android.content.Intent
+import com.itos.coui.layout.Scaffold as CouiScaffold
+import com.itos.coui.navigation.CouiNavigationItem
+import com.itos.coui.navigation.NavigationBar as CouiNavigationBar
+import com.itos.coui.theme.CouiTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,10 +21,6 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wajahatnaeem.oneplusupdater.flasher.data.MainViewModel as FlasherViewModel
 import androidx.activity.compose.BackHandler
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.AppSettings
-import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherOverlays
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherPage
 import com.wajahatnaeem.oneplusupdater.flasher.ui.rememberFlasherNav
@@ -57,9 +59,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -72,7 +71,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import kotlinx.coroutines.flow.filterNotNull
 import androidx.compose.runtime.CompositionLocalProvider
@@ -140,25 +138,21 @@ class MainActivity : ComponentActivity() {
                 c.isAppearanceLightStatusBars = !dark
                 c.isAppearanceLightNavigationBars = !dark
             }
-            val scheme = glassColorScheme(dark, vm.themeMode == 3)
+            val scheme = couiMaterialScheme(dark, vm.themeMode == 3)
+            CouiTheme(darkTheme = dark) {
             MaterialTheme(
                 colorScheme = scheme,
             ) {
-              CompositionLocalProvider(LocalGlass provides true) {
                 Surface(Modifier.fillMaxSize()) { Root(vm) }
-                if (showBgPrompt) AlertDialog(
+                if (showBgPrompt) Dialog(
                     onDismissRequest = { closeBgPrompt(false) },
-                    title = { Text("Allow background running") },
-                    text = {
-                        Text(
-                            "To keep downloads fast after you leave the app, allow OnePlus Updater to run in the background without battery restrictions. " +
-                                "Otherwise Android can slow down or stop the download once the app is closed.",
-                        )
-                    },
-                    confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text("Allow") } },
-                    dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text("Not now") } },
+                    title = "Allow background running",
+                    message = "To keep downloads fast after you leave the app, allow OnePlus Updater to run in the background without battery restrictions. " +
+                        "Otherwise Android can slow down or stop the download once the app is closed.",
+                    confirmAction = CouiDialogAction("Allow", { closeBgPrompt(true) }),
+                    dismissAction = CouiDialogAction("Not now", { closeBgPrompt(false) }),
                 )
-              }
+            }
             }
         }
     }
@@ -175,31 +169,26 @@ private fun Root(vm: OtaViewModel) {
     val flasherVm: FlasherViewModel = viewModel()
     val flasherNav = rememberFlasherNav()
     val flasherDark: Boolean? = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> null }
-    // The bar floats over the content (no hard clip line); lists keep bottom padding so the last item scrolls above it.
-    val backdrop = rememberBackdrop()
-    // GLASMIO: the pages are recorded into this layer and the liquid glass bar bends and blurs it.
-    val liquid = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surface)
-    val glassItems = remember {
+    val navItems = remember {
         listOf(
-            // Home and Settings use the same Miuix symbols as KernelSU's bar.
-            MiuixIcons.Symbol.HomeScreen.toImageVector() to "Home",
-            AppIcons.Devices to "Devices",
-            AppIcons.NavExtract to "Tools",
-            MiuixIcons.Symbol.AppSettings.toImageVector() to "Settings",
+            CouiNavigationItem("Home", HomeIcon),
+            CouiNavigationItem("Devices", AppIcons.Devices),
+            CouiNavigationItem("Tools", AppIcons.NavExtract),
+            CouiNavigationItem("Settings", SettingsIcon),
         )
     }
     val barIndex = tab
     // Tapping Tools while Flasher Builder is open goes back to the Tools list.
     val openBar: (Int) -> Unit = { if (it == 2 && tab == 2 && flasherOpen) flasherOpen = false; tab = it }
     BackHandler(enabled = flasherOpen && tab == 2) { flasherOpen = false }
-    // Glass style: pages sit in a pager that follows the finger, and the bar's pill follows the pager.
+    // Pages sit in a pager that follows the finger, and the bar's pill follows the pager.
     val pager = rememberPagerState(initialPage = barIndex) { 4 }
     var jumping by remember(pager) { mutableStateOf(false) }   // a tab tap is scrolling the pager
     run {
         LaunchedEffect(pager, barIndex) {
             if (pager.currentPage != barIndex) {
                 jumping = true
-                try { pager.animateScrollToPage(barIndex, animationSpec = PagerNavSpring) } finally { jumping = false }
+                try { pager.animateScrollToPage(barIndex) } finally { jumping = false }
             }
         }
         LaunchedEffect(pager) {
@@ -209,10 +198,9 @@ private fun Root(vm: OtaViewModel) {
         }
         LaunchedEffect(pager.isScrollInProgress) { TapGuard.block(250) }
     }
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.statusBarsPadding().fillMaxSize().layerBackdrop(liquid)) {
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 3,
-                flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = PagerNavSpring)) { p ->
+    val pages: @Composable () -> Unit = {
+        Box(Modifier.statusBarsPadding().fillMaxSize()) {
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 3) { p ->
                 when (p) {
                     0 -> UpdateTab(vm)
                     1 -> OtherTab(vm)
@@ -227,29 +215,44 @@ private fun Root(vm: OtaViewModel) {
                 }
             }
         }
-        Box(Modifier.align(Alignment.BottomCenter)) {
-            GlassFloatingBar(glassItems, barIndex, liquid, openBar)
+    }
+    Box(Modifier.fillMaxSize()) {
+        // The floating COUI bar needs Android 14; Android 13 gets a plain bar.
+        if (Build.VERSION.SDK_INT >= 34) {
+            CouiScaffold(bottomBar = {
+                CouiNavigationBar(items = navItems, selectedIndex = barIndex, onSelection = openBar,
+                    showSelectionIndicator = true, pagerState = pager)
+            }) { _ -> pages() }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) { pages() }
+                NavigationBar {
+                    navItems.forEachIndexed { i, item ->
+                        NavigationBarItem(selected = i == barIndex, onClick = { openBar(i) },
+                            icon = { Icon(item.icon, null) }, label = { Text(item.title) })
+                    }
+                }
+            }
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
         FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
     }
     vm.appUpdate?.let { u ->
         val downloading = vm.updateProgress >= 0
-        AlertDialog(
+        Dialog(
             onDismissRequest = { if (!downloading) vm.dismissAppUpdate() },
-            title = { Text("New app update found") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Version ${u.version} is available on GitHub. Update to get the latest fixes and features.")
-                    if (downloading) {
-                        LinearProgressIndicator(progress = { vm.updateProgress / 100f }, modifier = Modifier.fillMaxWidth())
-                        Text("Downloading ${vm.updateProgress}%")
-                    }
-                    vm.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            title = "New app update found",
+            message = "Version ${u.version} is available on GitHub. Update to get the latest fixes and features.",
+            confirmAction = CouiDialogAction(if (downloading) "Downloading…" else "Update", vm::startAppUpdate, enabled = !downloading),
+            dismissAction = CouiDialogAction("Later", vm::dismissAppUpdate, enabled = !downloading),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (downloading) {
+                    LinearProgressIndicator(progress = { vm.updateProgress / 100f }, modifier = Modifier.fillMaxWidth())
+                    Text("Downloading ${vm.updateProgress}%", color = MaterialTheme.colorScheme.onSurface)
                 }
-            },
-            confirmButton = { TextButton(onClick = vm::startAppUpdate, enabled = !downloading) { Text(if (downloading) "Downloading…" else "Update") } },
-            dismissButton = { TextButton(onClick = vm::dismissAppUpdate, enabled = !downloading) { Text("Later") } },
-        )
+                vm.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        }
     }
 }

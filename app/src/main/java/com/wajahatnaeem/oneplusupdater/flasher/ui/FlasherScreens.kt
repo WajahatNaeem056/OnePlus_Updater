@@ -2,7 +2,22 @@
 
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
-import com.wajahatnaeem.oneplusupdater.ui.isGlassLight
+import com.wajahatnaeem.oneplusupdater.ui.kit.Button
+import com.wajahatnaeem.oneplusupdater.ui.kit.TextButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.FilledTonalButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.Switch
+import com.wajahatnaeem.oneplusupdater.ui.kit.Checkbox
+import com.wajahatnaeem.oneplusupdater.ui.kit.HorizontalDivider
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
+import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
+import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.dialog.Dialog
+import com.itos.coui.dialog.CouiDialogAction
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import com.wajahatnaeem.oneplusupdater.ui.isCouiLight
 import com.wajahatnaeem.oneplusupdater.ui.ToolHeader
 import com.wajahatnaeem.oneplusupdater.ui.appTextButtonColors
 import android.content.ClipData
@@ -257,23 +272,11 @@ private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
 
 @Composable
 private fun SegmentedRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
-    // Same pill shape as the original Flasher Builder, coloured from the app's Material 3 theme.
-    val cs = MaterialTheme.colorScheme
-    val light = isGlassLight()
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(99.dp)).background(if (light) Color(0xFFE4E4E9) else cs.surfaceContainerHigh).padding(3.dp)) {
-        options.forEach { (label, value) ->
-            val on = value == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(99.dp))
-                    .background(if (!on) Color.Transparent else if (light) Color.White else cs.secondaryContainer)
-                    .clickable { onSelect(value) }
-                    .padding(vertical = 7.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (on) cs.onSecondaryContainer else cs.onSurfaceVariant) }
-        }
-    }
+    SegmentedControl(
+        modifier = Modifier.fillMaxWidth(), labels = options.map { it.first },
+        selectedIndex = options.indexOfFirst { it.second == selected }.coerceAtLeast(0),
+        onSelected = { onSelect(options[it].second) },
+    )
 }
 
 /** Row-style, single-line, borderless text field (long links don't grow, they scroll horizontally). */
@@ -314,7 +317,7 @@ private fun M3Header(text: String) {
 
 @Composable
 private fun M3Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(modifier.fillMaxWidth(), shape = CouiPageDefaults.shape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(content = content)
     }
 }
@@ -351,7 +354,7 @@ private fun M3LinkField(label: String, value: String, onValue: (String) -> Unit)
     val clip = androidx.compose.ui.platform.LocalClipboardManager.current
     OutlinedTextField(
         value = value, onValueChange = onValue, singleLine = true,
-        label = { Text(label) }, placeholder = { Text("https://") },
+        label = label, placeholder = "https://",
         leadingIcon = { Icon(FlasherIcons.Link, null) },
         trailingIcon = {
             // One icon only, follows the field live: empty -> Paste, has text -> Clear (X).
@@ -363,7 +366,7 @@ private fun M3LinkField(label: String, value: String, onValue: (String) -> Unit)
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
-        colors = if (isGlassLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
+        colors = if (isCouiLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
             else OutlinedTextFieldDefaults.colors(),
     )
 }
@@ -466,7 +469,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
     M3Header(stringResource(R.string.advanced_header))
     M3Card {
         M3Row(stringResource(R.string.img_toggle), icon = FlasherIcons.ImageEdit, onClick = { vm.updateChangeImage(!vm.changeImage) },
-            trailing = { Switch(checked = vm.changeImage, onCheckedChange = vm::updateChangeImage, colors = androidx.compose.material3.SwitchDefaults.colors(uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest)) })
+            trailing = { Switch(checked = vm.changeImage, onCheckedChange = vm::updateChangeImage) })
     }
 
     if (vm.changeImage) {
@@ -665,7 +668,7 @@ private fun SearchField(value: String, onValue: (String) -> Unit) {
     val cs = MaterialTheme.colorScheme
     OutlinedTextField(
         value = value, onValueChange = onValue, singleLine = true,
-        placeholder = { Text(stringResource(R.string.device_search)) },
+        placeholder = stringResource(R.string.device_search),
         leadingIcon = { Icon(FlasherIcons.Search, null) },
         shape = RoundedCornerShape(28.dp),
         colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = cs.outlineVariant, focusedBorderColor = cs.primary),
@@ -757,22 +760,20 @@ private fun StorageScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
     }
 
-    if (askClear) AlertDialog(
+    if (askClear) Dialog(
         onDismissRequest = { askClear = false },
-        title = { Text(stringResource(R.string.clear_workspace_action)) },
-        text = { Text(stringResource(R.string.workspace_hint)) },
-        confirmButton = {
-            TextButton(onClick = {
-                askClear = false
-                scope.launch {
-                    // Delete on IO (can be many GB), then refresh the Compose state on the main thread.
-                    withContext(Dispatchers.IO) { LocalEngine.clearWorkspace(ctx) }
-                    vm.refreshStaged()
-                    usage = withContext(Dispatchers.IO) { LocalEngine.workspaceUsage(ctx) }
-                }
-            }) { Text(stringResource(R.string.clear_workspace_action), color = cs.error) }
-        },
-        dismissButton = { TextButton(onClick = { askClear = false }) { Text("Cancel") } },
+        title = stringResource(R.string.clear_workspace_action),
+        message = stringResource(R.string.workspace_hint),
+        confirmAction = CouiDialogAction(stringResource(R.string.clear_workspace_action), {
+            askClear = false
+            scope.launch {
+                // Delete on IO (can be many GB), then refresh the Compose state on the main thread.
+                withContext(Dispatchers.IO) { LocalEngine.clearWorkspace(ctx) }
+                vm.refreshStaged()
+                usage = withContext(Dispatchers.IO) { LocalEngine.workspaceUsage(ctx) }
+            }
+        }),
+        dismissAction = CouiDialogAction("Cancel", { askClear = false }),
     )
 }
 

@@ -2,6 +2,19 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.Button
+import com.wajahatnaeem.oneplusupdater.ui.kit.TextButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.FilledTonalButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.AssistChip
+import com.wajahatnaeem.oneplusupdater.ui.kit.Card
+import com.wajahatnaeem.oneplusupdater.ui.kit.Switch
+import com.wajahatnaeem.oneplusupdater.ui.kit.HorizontalDivider
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
+import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
+import com.wajahatnaeem.oneplusupdater.ui.kit.PillDropdown
+import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.layout.CouiPageDefaults
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -47,8 +60,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.BorderStroke
@@ -56,19 +67,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.Crossfade
@@ -86,11 +89,8 @@ import com.wajahatnaeem.oneplusupdater.background.UpdateScheduler
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import com.wajahatnaeem.oneplusupdater.data.ChangelogPage
-import com.wajahatnaeem.oneplusupdater.ui.glass.PillDropdown
-import com.wajahatnaeem.oneplusupdater.ui.glass.PillMenuItems
 import androidx.compose.runtime.setValue
 import android.widget.Toast
-import androidx.compose.material3.AssistChip
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.wajahatnaeem.oneplusupdater.data.ChangelogTranslator
@@ -244,7 +244,7 @@ fun OtherTab(vm: OtaViewModel) {
             item {
                 OutlinedTextField(
                     value = vm.query, onValueChange = { vm.query = it }, singleLine = true,
-                    label = { Text("Search devices") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                    label = "Search devices", modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
                     leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(22.dp)) },
                 )
             }
@@ -342,14 +342,12 @@ fun SettingsTab(vm: OtaViewModel) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader("Theme")
-                Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        ThemeOption("AMOLED", vm.themeMode == 3) { vm.setTheme(3) }
-                        ThemeOption("Dark", vm.themeMode == 2) { vm.setTheme(2) }
-                        ThemeOption("Auto", vm.themeMode == 0) { vm.setTheme(0) }
-                        ThemeOption("Light", vm.themeMode == 1) { vm.setTheme(1) }
-                    }
-                }
+                val modes = listOf(3 to "AMOLED", 2 to "Dark", 0 to "Auto", 1 to "Light")
+                SegmentedControl(
+                    modifier = Modifier.fillMaxWidth(), labels = modes.map { it.second },
+                    selectedIndex = modes.indexOfFirst { it.first == vm.themeMode }.coerceAtLeast(0),
+                    onSelected = { vm.setTheme(modes[it].first) },
+                )
             }
         }
         item {
@@ -427,7 +425,7 @@ private fun SettingsHeader(text: String) {
 
 @Composable
 private fun SettingsCard(content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(shape = CouiPageDefaults.shape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth()) { content() }
     }
 }
@@ -450,7 +448,7 @@ private fun SettingsSwitchRow(icon: ImageVector, title: String, sub: String, che
             Text(title, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = appSwitchColors())
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -542,21 +540,6 @@ internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boo
         }
         Icon(AppIcons.OpenOutward, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-}
-
-@Composable
-private fun androidx.compose.foundation.layout.RowScope.ThemeOption(name: String, on: Boolean, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    val bg by androidx.compose.animation.animateColorAsState(
-        if (on) cs.secondaryContainer else Color.Transparent, androidx.compose.animation.core.tween(220), label = "themeBg")
-    val fg by androidx.compose.animation.animateColorAsState(
-        if (on) cs.onSecondaryContainer else cs.onSurfaceVariant, androidx.compose.animation.core.tween(220), label = "themeFg")
-    Box(
-        Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(bg)
-            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClick = onClick)
-            .padding(vertical = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(name, color = fg, fontSize = 14.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1) }
 }
 
 // =================================================================================================
@@ -668,7 +651,7 @@ internal fun ChangelogBody(text: String) {
 private fun FoldCard(title: String, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isCouiLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
         .animateContentSize()) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -723,7 +706,7 @@ private fun TranslatableChangelog(text: String) {
 private fun ChangelogRow(content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isGlassLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (isCouiLight()) cs.surfaceContainer else cs.surfaceContainerHighest)
         .clickable { open = true }.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Changelog", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
         Text("View", style = MaterialTheme.typography.labelLarge, color = cs.secondary)
@@ -824,7 +807,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                         Icon(if (us == UpdateState.UpToDate) AppIcons.CheckCircle else AppIcons.UpdateAvailable, null, Modifier.size(22.dp), tint = headColor)
                         Spacer(Modifier.width(10.dp))
                         // Glass light: the time sits under the headline so the headline stays on one line.
-                        val stacked = isGlassLight()
+                        val stacked = isCouiLight()
                         Column(Modifier.weight(1f)) {
                             Text(headText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headColor)
                             if (stacked && checkedAt > 0) Text(agoLabel(checkedAt, now), style = MaterialTheme.typography.bodySmall,

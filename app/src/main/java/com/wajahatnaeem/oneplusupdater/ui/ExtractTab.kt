@@ -2,6 +2,18 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.Button
+import com.wajahatnaeem.oneplusupdater.ui.kit.TextButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.FilledTonalButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.Card
+import com.wajahatnaeem.oneplusupdater.ui.kit.Checkbox
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
+import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
+import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.sheet.BottomSheet
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
@@ -32,25 +44,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -149,9 +151,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                 } else if (fromLink) {
                     OutlinedTextField(
                         value = evm.url, onValueChange = { evm.url = it },
-                        label = { Text("Full OTA zip link") }, singleLine = true,
+                        label = "Full OTA zip link", singleLine = true,
                         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
-                        colors = if (isGlassLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
+                        colors = if (isCouiLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
                             else OutlinedTextFieldDefaults.colors(),
                         trailingIcon = {
                             if (evm.url.isNotEmpty()) {
@@ -163,7 +165,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                                     if (text.isNullOrBlank()) Toast.makeText(ctx, "Clipboard is empty", Toast.LENGTH_SHORT).show()
                                     else evm.url = text
                                 }
-                                if (isGlassLight()) IconButton(onClick = paste) { Icon(FlasherIcons.Paste, "Paste") }
+                                if (isCouiLight()) IconButton(onClick = paste) { Icon(FlasherIcons.Paste, "Paste") }
                                 else TextButton(colors = appTextButtonColors(), onClick = paste) { Text("Paste") }
                             }
                         },
@@ -330,28 +332,8 @@ private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
 /** From link / local zip switch. */
 @Composable
 private fun SourceToggle(selected: Int, onChange: (Int) -> Unit) {
-    val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
-    Surface(shape = RoundedCornerShape(99.dp), color = track) {
-        Row(Modifier.fillMaxWidth().padding(3.dp)) {
-            listOf("From link", "Local zip").forEachIndexed { i, name ->
-                SourceOption(name, selected == i) { onChange(i) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.SourceOption(name: String, selected: Boolean, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Box(
-        Modifier.weight(1f).clip(RoundedCornerShape(99.dp))
-            .background(if (!selected) Color.Transparent else if (isGlassLight()) Color.White else cs.secondaryContainer)
-            .clickable(onClick = onClick).padding(vertical = 7.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(name, maxLines = 1, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-            color = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant)
-    }
+    SegmentedControl(modifier = Modifier.fillMaxWidth(), labels = listOf("From link", "Local zip"),
+        selectedIndex = selected, onSelected = onChange)
 }
 
 @Composable
@@ -361,13 +343,15 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
     val shown = remember(sheet, query) {
         sheet.partitions.filter { it.name.contains(query.trim(), ignoreCase = true) }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    val visible = remember(sheet) { mutableStateOf(true) }
+    BottomSheet(visible = visible, onDismissRequest = onDismiss, material = null, scrollableContent = false) {
+      CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Select partitions", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(sheet.versionName, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
-                placeholder = { Text("Search partitions") }, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth())
+                placeholder = "Search partitions", shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${selected.size} selected", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 TextButton(colors = appTextButtonColors(), onClick = { selected = selected + shown.map { it.name } }) { Text("Select all") }
@@ -396,5 +380,6 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
             ) { Text(if (selected.isEmpty()) "Extract" else "Extract ${selected.size}") }
             Spacer(Modifier.height(16.dp))
         }
+      }
     }
 }

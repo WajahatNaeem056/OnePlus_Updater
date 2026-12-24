@@ -1,15 +1,12 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.FilledTonalButton
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,15 +16,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 
-/** Round back button with its own filled background, so it reads as a button on every Tools sub-page. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Round COUI back button for the Tools sub-pages. */
 @Composable
 fun ToolBackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val cs = MaterialTheme.colorScheme
-    FilledTonalIconButton(
-        onClick = onClick, modifier = modifier.size(36.dp), shape = CircleShape,
-        colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = cs.surfaceContainerHighest, contentColor = cs.onSurface),
-    ) { Icon(AppIcons.ArrowBackBold, "Back", Modifier.size(20.dp)) }
+    FilledTonalButton(onClick = onClick, modifier = modifier.size(44.dp)) { Icon(AppIcons.ArrowBackBold, "Back", Modifier.size(20.dp)) }
 }
 
 /** Back button + large title, shared by Flasher Builder, Downloader and Partition Extraction. */

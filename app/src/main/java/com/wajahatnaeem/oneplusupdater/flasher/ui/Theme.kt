@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.wajahatnaeem.oneplusupdater.ui.LocalGlass
 
 /** Colour tones close to the iOS Settings app. These names are used directly instead of Material's primary/secondary. */
 data class IosPalette(
@@ -34,16 +33,13 @@ data class IosPalette(
 private val Light = IosPalette(
     bg = Color(0xFFF7F7FA), card = Color(0xFFFFFFFF), ink = Color(0xFF1B1B1F), mute = Color(0xFF5C5C66),
     sep = Color(0xFFE4E4E9), fill = Color(0xFFEFF1F4), bar = Color(0xCCF7F7FA), seg = Color(0xFFFFFFFF),
-    blue = Color(0xFF1A73E8), onBlue = Color.White, green = Color(0xFF00A35C), red = Color(0xFFE5484D),
+    blue = Color(0xFF0066FF), onBlue = Color.White, green = Color(0xFF00A35C), red = Color(0xFFE5484D),
 )
 private val Dark = IosPalette(
     bg = Color(0xFF121212), card = Color(0xFF1E1E1E), ink = Color(0xFFF5F5F5), mute = Color(0xFFA0A0A0),
     sep = Color(0xFF2A2A2A), fill = Color(0xFF252525), bar = Color(0xCC1E1E1E), seg = Color(0xFF252525),
-    blue = Color(0xFFB5C7ED), onBlue = Color(0xFF062E6F), green = Color(0xFF4CDE8A), red = Color(0xFFE5484D),
+    blue = Color(0xFF5C9DFF), onBlue = Color(0xFFFFFFFF), green = Color(0xFF4CDE8A), red = Color(0xFFE5484D),
 )
-
-private val GlassLight = Light.copy(bg = Color(0xFFF2F2F7), fill = Color(0xFFF2F2F7), bar = Color(0xCCF2F2F7), sep = Color(0xFFD8D8DC), blue = Color(0xFF0066CC), green = Color(0xFF30D158))
-private val GlassDark = Dark.copy(bg = Color(0xFF121214), card = Color(0xFF1E1E21), fill = Color(0xFF2A2A2D), bar = Color(0xCC1E1E21), seg = Color(0xFF3A3A3E), sep = Color(0xFF2F2F33), blue = Color(0xFF409CFF), onBlue = Color.White, green = Color(0xFF30D158))
 
 val LocalIosPalette = staticCompositionLocalOf { Light }
 
@@ -51,8 +47,7 @@ val LocalIosPalette = staticCompositionLocalOf { Light }
 @Composable
 fun FlasherTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
     val isDark = dark ?: isSystemInDarkTheme()
-    val glass = LocalGlass.current
-    val pal = if (isDark) (if (glass) GlassDark else Dark) else (if (glass) GlassLight else Light)
+    val pal = if (isDark) Dark else Light
     val type = Typography(
         bodyLarge = TextStyle(fontSize = 17.sp, color = pal.ink),
         bodyMedium = TextStyle(fontSize = 15.sp, color = pal.ink),
