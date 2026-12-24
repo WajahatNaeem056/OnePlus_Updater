@@ -257,7 +257,8 @@ private suspend fun resolve(
     client: OplusClient, dev: DeviceInfo, servers: List<OplusServers.Server>,
     fullOnly: Boolean, type: SourceType,
 ): SourceOutcome {
-    val releases = if (dev.androidRelease.isBlank()) listOf("", "17", "16") else listOf(dev.androidRelease)
+    val releases = if (dev.androidRelease.isNotBlank()) listOf(dev.androidRelease)
+        else if (dev.manufacturer.equals("Realme", true)) listOf("", "17", "16", "15") else listOf("", "17", "16")
     // Every release is asked, all at once, and the newest package wins (stopping at the first hit could keep an older Android build).
     val outs = coroutineScope {
         releases.map { r -> async { resolveOnce(client, dev.copy(androidRelease = r), servers, fullOnly, type) } }.awaitAll()
