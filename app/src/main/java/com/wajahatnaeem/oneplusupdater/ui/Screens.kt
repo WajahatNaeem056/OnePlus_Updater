@@ -101,6 +101,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.wajahatnaeem.oneplusupdater.data.CatalogDevice
+import com.wajahatnaeem.oneplusupdater.data.DeviceRank
 import com.wajahatnaeem.oneplusupdater.data.CatalogVariant
 import com.wajahatnaeem.oneplusupdater.data.LinkStatus
 import androidx.compose.ui.unit.dp
@@ -284,7 +285,15 @@ fun OtherTab(vm: OtaViewModel) {
                 items(mine) { (d, v) -> DeviceRow(vm, d, v, true) }
                 if (others.isNotEmpty()) item { SectionLabel("Other devices") }
             }
-            items(others) { (d, v) -> DeviceRow(vm, d, v, false) }
+            // Oppo and Realme chips are grouped by tier; All and OnePlus keep the list order.
+            if (vm.brandFilter.equals("Oppo", true) || vm.brandFilter.equals("Realme", true)) {
+                others.map { it to DeviceRank.of(it.first.name) }.sortedBy { it.second }.groupBy { it.second.tier }.forEach { (tier, group) ->
+                    item { SectionLabel(tier.title) }
+                    items(group) { (row, _) -> DeviceRow(vm, row.first, row.second, false) }
+                }
+            } else {
+                items(others) { (d, v) -> DeviceRow(vm, d, v, false) }
+            }
             if (!vm.catalogLoading && vm.catalogError == null && rows.isEmpty()) item { Text("No devices found") }
         } else {
             item {
