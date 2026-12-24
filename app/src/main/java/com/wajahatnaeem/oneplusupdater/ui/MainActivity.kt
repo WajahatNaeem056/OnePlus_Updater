@@ -158,7 +158,7 @@ class MainActivity : ComponentActivity() {
                             Str.get(R.string.x_bg_text),
                         )
                     },
-                    confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text("Allow") } },
+                    confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text(Str.get(R.string.z_allow)) } },
                     dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text(Str.get(R.string.x_not_now)) } },
                 )
               }
@@ -258,8 +258,8 @@ private fun Root(vm: OtaViewModel) {
                     vm.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             },
-            confirmButton = { TextButton(onClick = vm::startAppUpdate, enabled = !downloading) { Text(if (downloading) "Downloading…" else "Update") } },
-            dismissButton = { TextButton(onClick = vm::dismissAppUpdate, enabled = !downloading) { Text("Later") } },
+            confirmButton = { TextButton(onClick = vm::startAppUpdate, enabled = !downloading) { Text(if (downloading) Str.get(R.string.z_downloading_dots) else Str.get(R.string.z_update)) } },
+            dismissButton = { TextButton(onClick = vm::dismissAppUpdate, enabled = !downloading) { Text(Str.get(R.string.z_later)) } },
         )
     }
 }

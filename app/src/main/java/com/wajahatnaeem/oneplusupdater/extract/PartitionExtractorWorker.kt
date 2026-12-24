@@ -127,7 +127,7 @@ class PartitionExtractorWorker(
             .setContentText(text ?: "$progress%")
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setProgress(100, progress, false)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Cancel", cancel)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, Str.get(R.string.cancel), cancel)
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)

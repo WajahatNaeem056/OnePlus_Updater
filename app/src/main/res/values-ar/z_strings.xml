@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="z_allow">سماح</string>
+    <string name="z_later">لاحقًا</string>
+    <string name="z_update">تحديث</string>
+    <string name="z_downloading_dots">جارٍ التنزيل…</string>
+    <string name="z_downloading">جارٍ التنزيل</string>
+    <string name="z_device">الجهاز</string>
+    <string name="z_dark">داكن</string>
+    <string name="z_auto">تلقائي</string>
+    <string name="z_light">فاتح</string>
+</resources>

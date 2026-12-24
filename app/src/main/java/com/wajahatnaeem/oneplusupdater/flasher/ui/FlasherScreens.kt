@@ -434,10 +434,10 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 Icon(FlasherIcons.PhoneAndroid, null, tint = cs.onPrimaryContainer)
             }
             Column(Modifier.weight(1f)) {
-                Text("Device", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                Text(Str.get(R.string.z_device), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                 Text(form.device, style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
             }
-            TextButton(onClick = onOpenDevices, colors = appTextButtonColors()) { Text("Change") }
+            TextButton(onClick = onOpenDevices, colors = appTextButtonColors()) { Text(Str.get(R.string.x_change)) }
         }
     }
 
@@ -773,7 +773,7 @@ private fun StorageScreen(vm: MainViewModel, onBack: () -> Unit) {
                 }
             }) { Text(stringResource(R.string.clear_workspace_action), color = cs.error) }
         },
-        dismissButton = { TextButton(onClick = { askClear = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { askClear = false }) { Text(Str.get(R.string.cancel)) } },
     )
 }
 

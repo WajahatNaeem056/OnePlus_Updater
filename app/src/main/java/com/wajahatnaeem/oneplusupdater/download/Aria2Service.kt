@@ -285,7 +285,7 @@ class Aria2Service : Service() {
     private fun notification(text: String, percent: Int?): Notification =
         NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Downloading")
+            .setContentTitle(Str.get(R.string.z_downloading))
             .setContentText(text)
             .setProgress(100, percent ?: 0, percent == null)
             .setOngoing(true)

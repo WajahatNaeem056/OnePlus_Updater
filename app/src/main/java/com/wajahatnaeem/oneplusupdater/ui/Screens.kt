@@ -378,9 +378,9 @@ fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
                 Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         ThemeOption("AMOLED", vm.themeMode == 3) { vm.setTheme(3) }
-                        ThemeOption("Dark", vm.themeMode == 2) { vm.setTheme(2) }
-                        ThemeOption("Auto", vm.themeMode == 0) { vm.setTheme(0) }
-                        ThemeOption("Light", vm.themeMode == 1) { vm.setTheme(1) }
+                        ThemeOption(Str.get(R.string.z_dark), vm.themeMode == 2) { vm.setTheme(2) }
+                        ThemeOption(Str.get(R.string.z_auto), vm.themeMode == 0) { vm.setTheme(0) }
+                        ThemeOption(Str.get(R.string.z_light), vm.themeMode == 1) { vm.setTheme(1) }
                     }
                 }
             }
