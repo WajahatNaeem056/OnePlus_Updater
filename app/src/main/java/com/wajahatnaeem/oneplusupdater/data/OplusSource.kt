@@ -284,7 +284,7 @@ private suspend fun resolveOnce(
         add(dev.otaVersion)
         // Realme: also ask with the build string without NV tag.
         if (dev.probe && dev.manufacturer.equals("Realme", true)) {
-            listOf('A', 'C', 'F', 'H', 'J').forEach { add("${dev.model}_11.$it.01_0001_100001010000") }
+            listOf('F', 'A', 'C', 'B', 'H').forEach { add("${dev.model}_11.$it.00_0001_100000000000") }
         }
     }.distinct()
     val errors = mutableListOf<String>()
