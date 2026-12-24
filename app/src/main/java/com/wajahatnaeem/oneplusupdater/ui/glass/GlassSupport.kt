@@ -1,5 +1,6 @@
 package com.wajahatnaeem.oneplusupdater.ui.glass
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.luminance
@@ -20,7 +21,8 @@ fun GlassBarTheme(content: @Composable () -> Unit) {
         primary = m.primary,
         onSurface = m.onSurface,
         surface = m.surface,
-        surfaceContainer = m.surfaceContainerHighest,
+        // Dark bar: the exact grey of the KernelSU manager bar (the pill is drawn lighter on top of it).
+        surfaceContainer = if (isInDarkTheme()) Color(0xFF242424) else m.surfaceContainerHighest,
         background = m.background,
         onBackground = m.onSurface,
     )
