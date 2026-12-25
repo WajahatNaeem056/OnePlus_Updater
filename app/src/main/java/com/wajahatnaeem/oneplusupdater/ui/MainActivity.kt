@@ -1,13 +1,21 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.Surface
+import com.wajahatnaeem.oneplusupdater.ui.kit.PlainNavBar
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.requiredWidth
+import com.itos.coui.navigation.NavigationBar as CouiNavigationBar
+import com.itos.coui.navigation.CouiNavigationItem
+import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.wajahatnaeem.oneplusupdater.flasher.Str
 
 import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
-import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
+import com.itos.coui.dialog.Dialog
+import com.itos.coui.dialog.CouiDialogAction
 import android.content.Intent
+import com.itos.coui.theme.CouiTheme
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,14 +23,11 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wajahatnaeem.oneplusupdater.flasher.data.MainViewModel as FlasherViewModel
 import androidx.activity.compose.BackHandler
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.AppSettings
-import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
-import top.yukonga.miuix.kmp.symbol.toImageVector
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherOverlays
 import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherPage
 import com.wajahatnaeem.oneplusupdater.flasher.ui.rememberFlasherNav
@@ -33,7 +38,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -49,7 +53,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -61,22 +64,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import com.wajahatnaeem.oneplusupdater.ui.kit.ColorScheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Icon
+import com.wajahatnaeem.oneplusupdater.ui.kit.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import kotlinx.coroutines.flow.filterNotNull
 import androidx.compose.runtime.CompositionLocalProvider
@@ -136,7 +131,7 @@ class MainActivity : ComponentActivity() {
             maybeAskBackground()
         }
         setContent {
-            val dark = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }
+            val dark = isSystemInDarkTheme()   // the app always follows the device theme
             val view = LocalView.current
             // Keep status / navigation bar icons readable when the app theme differs from the system theme.
             SideEffect {
@@ -144,24 +139,20 @@ class MainActivity : ComponentActivity() {
                 c.isAppearanceLightStatusBars = !dark
                 c.isAppearanceLightNavigationBars = !dark
             }
-            val scheme = glassColorScheme(dark, vm.themeMode == 3)
-            MaterialTheme(
+            val scheme = couiScheme(dark)
+            CouiTheme(darkTheme = dark) {
+            AppTheme(
                 colorScheme = scheme,
             ) {
-              CompositionLocalProvider(LocalGlass provides true) {
                 Surface(Modifier.fillMaxSize()) { Root(vm) }
-                if (showBgPrompt) AlertDialog(
+                if (showBgPrompt) Dialog(
                     onDismissRequest = { closeBgPrompt(false) },
-                    title = { Text(Str.get(R.string.x_bg_title)) },
-                    text = {
-                        Text(
-                            Str.get(R.string.x_bg_text),
-                        )
-                    },
-                    confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text(Str.get(R.string.z_allow)) } },
-                    dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text(Str.get(R.string.x_not_now)) } },
+                    title = Str.get(R.string.x_bg_title),
+                    message = Str.get(R.string.x_bg_text),
+                    confirmAction = CouiDialogAction(Str.get(R.string.z_allow), { closeBgPrompt(true) }),
+                    dismissAction = CouiDialogAction(Str.get(R.string.x_not_now), { closeBgPrompt(false) }),
                 )
-              }
+            }
             }
         }
     }
@@ -178,22 +169,19 @@ private fun Root(vm: OtaViewModel) {
     LaunchedEffect(tab, flasherOpen) { TapGuard.block(450) }
     val flasherVm: FlasherViewModel = viewModel()
     val flasherNav = rememberFlasherNav()
-    val flasherDark: Boolean? = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> null }
-    // The bar floats over the content (no hard clip line); lists keep bottom padding so the last item scrolls above it.
-    val backdrop = rememberBackdrop()
-    // GLASMIO: the pages are recorded into this layer and the liquid glass bar bends and blurs it.
-    val liquid = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surface)
+    val flasherDark: Boolean? = null   // null = follow the device theme
     val navHome = stringResource(R.string.nav_home)
     val navDevices = stringResource(R.string.nav_devices)
     val navTools = stringResource(R.string.nav_tools)
     val navSettings = stringResource(R.string.nav_settings)
-    val glassItems = remember(navHome, navDevices, navTools, navSettings) {
+    // Theme Store style: the selected tab has a filled icon, the others are outlined.
+    val devicesIcon = com.itos.coui.icons.CouiIcons.Filled.MultiPhone
+    val navItems = remember(navHome, navDevices, navTools, navSettings) {
         listOf(
-            // Home and Settings use the same Miuix symbols as KernelSU's bar.
-            MiuixIcons.Symbol.HomeScreen.toImageVector() to navHome,
-            AppIcons.Devices to navDevices,
-            AppIcons.NavExtract to navTools,
-            MiuixIcons.Symbol.AppSettings.toImageVector() to navSettings,
+            CouiNavigationItem(navHome, NavIcons.HomeLargeOutline, NavIcons.HomeLarge),
+            CouiNavigationItem(navDevices, devicesIcon),
+            CouiNavigationItem(navTools, NavIcons.Tools, NavIcons.ToolsFilled),
+            CouiNavigationItem(navSettings, NavIcons.Settings, NavIcons.SettingsFilled),
         )
     }
     val barIndex = tab
@@ -208,7 +196,7 @@ private fun Root(vm: OtaViewModel) {
         LaunchedEffect(pager, barIndex) {
             if (pager.currentPage != barIndex) {
                 jumping = true
-                try { pager.animateScrollToPage(barIndex, animationSpec = PagerNavSpring) } finally { jumping = false }
+                try { pager.animateScrollToPage(barIndex) } finally { jumping = false }
             }
         }
         LaunchedEffect(pager) {
@@ -218,10 +206,10 @@ private fun Root(vm: OtaViewModel) {
         }
         LaunchedEffect(pager.isScrollInProgress) { TapGuard.block(250) }
     }
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.statusBarsPadding().fillMaxSize().layerBackdrop(liquid)) {
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 3,
-                flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = PagerNavSpring)) { p ->
+    val pages: @Composable () -> Unit = {
+        // Each page's COUI title bar handles the status bar itself.
+        Box(Modifier.fillMaxSize()) {
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 3) { p ->
                 when (p) {
                     0 -> UpdateTab(vm)
                     1 -> OtherTab(vm)
@@ -236,30 +224,47 @@ private fun Root(vm: OtaViewModel) {
                 }
             }
         }
-        Box(Modifier.align(Alignment.BottomCenter)) {
-            GlassFloatingBar(glassItems, barIndex, liquid, openBar)
+    }
+    ProvideCouiMenuBackdrop { windowSource ->
+        Box(Modifier.fillMaxSize().then(windowSource).background(AppTheme.colorScheme.background)) {
+            // The floating COUI bar needs Android 14; Android 13 gets a plain bar.
+            if (Build.VERSION.SDK_INT >= 34) {
+                CouiScaffold(
+                    containerColor = AppTheme.colorScheme.background,
+                    bottomBar = {
+                        // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
+                        CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
+                            selectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 1f),
+                            unselectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+                    },
+                ) { _ -> pages() }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f)) { pages() }
+                    PlainNavBar(navItems, barIndex, openBar)
+                }
+            }
+            // Full-screen Flasher Builder pages sit above the bar, like in the original app.
+            FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
+            if (languageOpen && tab == 3) LanguagePage(onBack = { languageOpen = false })
         }
-        // Full-screen Flasher Builder pages sit above the bar, like in the original app.
-        FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
-        if (languageOpen && tab == 3) LanguagePage(onBack = { languageOpen = false })
     }
     vm.appUpdate?.let { u ->
         val downloading = vm.updateProgress >= 0
-        AlertDialog(
+        Dialog(
             onDismissRequest = { if (!downloading) vm.dismissAppUpdate() },
-            title = { Text(Str.get(R.string.x_app_upd)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(Str.get(R.string.x_app_ver, "${u.version}"))
-                    if (downloading) {
-                        LinearProgressIndicator(progress = { vm.updateProgress / 100f }, modifier = Modifier.fillMaxWidth())
-                        Text(Str.get(R.string.x_app_dl, "${vm.updateProgress}"))
-                    }
-                    vm.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            title = Str.get(R.string.x_app_upd),
+            message = Str.get(R.string.x_app_ver, "${u.version}"),
+            confirmAction = CouiDialogAction(if (downloading) Str.get(R.string.z_downloading_dots) else Str.get(R.string.z_update), vm::startAppUpdate, enabled = !downloading),
+            dismissAction = CouiDialogAction(Str.get(R.string.z_later), vm::dismissAppUpdate, enabled = !downloading),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (downloading) {
+                    LinearProgressIndicator(progress = { vm.updateProgress / 100f }, modifier = Modifier.fillMaxWidth())
+                    Text(Str.get(R.string.x_app_dl, "${vm.updateProgress}"), color = AppTheme.colorScheme.onSurface)
                 }
-            },
-            confirmButton = { TextButton(onClick = vm::startAppUpdate, enabled = !downloading) { Text(if (downloading) Str.get(R.string.z_downloading_dots) else Str.get(R.string.z_update)) } },
-            dismissButton = { TextButton(onClick = vm::dismissAppUpdate, enabled = !downloading) { Text(Str.get(R.string.z_later)) } },
-        )
+                vm.updateError?.let { Text(it, color = AppTheme.colorScheme.error) }
+            }
+        }
     }
 }

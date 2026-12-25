@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "com.wajahatnaeem.oneplusupdater"
-        minSdk = 33
+        minSdk = 31
         targetSdk = 37
         versionCode = 6
         versionName = "1.9.0"
@@ -96,15 +96,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.foundation:foundation")
 
-    // GLASMIO liquid glass bar (Miuix blur/glass, same version as the KernelSU manager)
-    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06")   // Home / Settings icons, same as KernelSU
-
-    implementation("androidx.graphics:graphics-shapes:1.1.0")   // continuous card corners (Glass)
+    implementation("io.github.itoseo:coui:17.0.2")   // COUI-Kit theme and components (MPL-2.0)
+    implementation("io.github.itoseo:coui-icons:17.0.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 

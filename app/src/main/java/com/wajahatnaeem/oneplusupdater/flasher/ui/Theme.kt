@@ -1,11 +1,12 @@
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.ColorScheme
+import com.itos.coui.theme.CouiColor
+import com.itos.coui.theme.CouiPresets
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.LocalContentColor
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -13,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.wajahatnaeem.oneplusupdater.ui.LocalGlass
 
 /** Colour tones close to the iOS Settings app. These names are used directly instead of Material's primary/secondary. */
 data class IosPalette(
@@ -32,18 +32,17 @@ data class IosPalette(
 )
 
 private val Light = IosPalette(
-    bg = Color(0xFFF7F7FA), card = Color(0xFFFFFFFF), ink = Color(0xFF1B1B1F), mute = Color(0xFF5C5C66),
-    sep = Color(0xFFE4E4E9), fill = Color(0xFFEFF1F4), bar = Color(0xCCF7F7FA), seg = Color(0xFFFFFFFF),
-    blue = Color(0xFF1A73E8), onBlue = Color.White, green = Color(0xFF00A35C), red = Color(0xFFE5484D),
+    bg = CouiPresets.Light.background, card = CouiPresets.Light.card, ink = CouiPresets.Light.onSurface,
+    mute = CouiPresets.Light.onSurfaceVariant, sep = CouiPresets.Light.outlineVariant, fill = Color(0x14000000),
+    bar = CouiPresets.Light.background, seg = CouiPresets.Light.card,
+    blue = CouiColor.Day.BLUE, onBlue = Color.White, green = CouiColor.Day.GREEN, red = CouiColor.Day.RED,
 )
 private val Dark = IosPalette(
-    bg = Color(0xFF121212), card = Color(0xFF1E1E1E), ink = Color(0xFFF5F5F5), mute = Color(0xFFA0A0A0),
-    sep = Color(0xFF2A2A2A), fill = Color(0xFF252525), bar = Color(0xCC1E1E1E), seg = Color(0xFF252525),
-    blue = Color(0xFFB5C7ED), onBlue = Color(0xFF062E6F), green = Color(0xFF4CDE8A), red = Color(0xFFE5484D),
+    bg = CouiPresets.Dark.background, card = Color(0xFF1A1A1A), ink = CouiPresets.Dark.onSurface,
+    mute = CouiPresets.Dark.onSurfaceVariant, sep = CouiPresets.Dark.outlineVariant, fill = Color(0x1AFFFFFF),
+    bar = CouiPresets.Dark.background, seg = Color(0xFF1A1A1A),
+    blue = CouiColor.Night.BLUE, onBlue = Color.White, green = CouiColor.Night.GREEN, red = CouiColor.Night.RED,
 )
-
-private val GlassLight = Light.copy(bg = Color(0xFFF2F2F7), fill = Color(0xFFF2F2F7), bar = Color(0xCCF2F2F7), sep = Color(0xFFD8D8DC), blue = Color(0xFF0066CC), green = Color(0xFF30D158))
-private val GlassDark = Dark.copy(bg = Color(0xFF121214), card = Color(0xFF1A1A1A), fill = Color(0xFF2A2A2D), bar = Color(0xCC1E1E21), seg = Color(0xFF3A3A3E), sep = Color(0xFF2F2F33), blue = Color(0xFF409CFF), onBlue = Color.White, green = Color(0xFF30D158))
 
 val LocalIosPalette = staticCompositionLocalOf { Light }
 
@@ -51,8 +50,7 @@ val LocalIosPalette = staticCompositionLocalOf { Light }
 @Composable
 fun FlasherTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
     val isDark = dark ?: isSystemInDarkTheme()
-    val glass = LocalGlass.current
-    val pal = if (isDark) (if (glass) GlassDark else Dark) else (if (glass) GlassLight else Light)
+    val pal = if (isDark) Dark else Light
     val type = Typography(
         bodyLarge = TextStyle(fontSize = 17.sp, color = pal.ink),
         bodyMedium = TextStyle(fontSize = 15.sp, color = pal.ink),
@@ -63,23 +61,18 @@ fun FlasherTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
     // Material3's default colour scheme assumes dark text (even in dark mode).
     // Here we map the scheme to the iOS palette and fix the text colour too; otherwise in Dark Mode
     // some text without an explicit light colour (titles, alert text, log) stays black.
-    val scheme = if (isDark) {
-        darkColorScheme(
-            background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
-            surfaceVariant = pal.card, onSurfaceVariant = pal.ink, primary = pal.blue, onPrimary = pal.onBlue,
-            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, error = pal.red, onError = Color.White,
-            outline = pal.sep, outlineVariant = pal.sep,
-        )
-    } else {
-        lightColorScheme(
-            background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
-            surfaceVariant = pal.card, onSurfaceVariant = pal.ink, primary = pal.blue, onPrimary = pal.onBlue,
-            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, error = pal.red, onError = Color.White,
-            outline = pal.sep, outlineVariant = pal.sep,
-        )
-    }
+    val scheme = ColorScheme(
+        primary = pal.blue, onPrimary = pal.onBlue, secondary = pal.blue,
+        secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, tertiary = pal.blue,
+        background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
+        surfaceVariant = pal.card, onSurfaceVariant = pal.ink,
+        surfaceContainerLowest = pal.bg, surfaceContainerLow = pal.card, surfaceContainer = pal.card,
+        surfaceContainerHigh = pal.card, surfaceContainerHighest = pal.fill,
+        primaryContainer = pal.fill, onPrimaryContainer = pal.blue,
+        outline = pal.sep, outlineVariant = pal.sep, error = pal.red, onError = Color.White,
+    )
     CompositionLocalProvider(LocalIosPalette provides pal) {
-        MaterialTheme(colorScheme = scheme, typography = type) {
+        AppTheme(colorScheme = scheme, typography = type) {
             CompositionLocalProvider(LocalContentColor provides pal.ink, content = content)
         }
     }
