@@ -1,5 +1,6 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBar
@@ -176,14 +177,12 @@ private fun Root(vm: OtaViewModel) {
     val navDevices = stringResource(R.string.nav_devices)
     val navTools = stringResource(R.string.nav_tools)
     val navSettings = stringResource(R.string.nav_settings)
-    val devicesIcon = AppIcons.Devices
-    val settingsIcon = SettingsIcon
-    val navItems = remember(navHome, navDevices, navTools, navSettings, devicesIcon, settingsIcon) {
+    val navItems = remember(navHome, navDevices, navTools, navSettings) {
         listOf(
-            CouiNavigationItem(navHome, HomeIcon),
-            CouiNavigationItem(navDevices, devicesIcon),
-            CouiNavigationItem(navTools, AppIcons.NavExtract),
-            CouiNavigationItem(navSettings, settingsIcon),
+            CouiNavigationItem(navHome, NavIcons.Home, NavIcons.HomeFilled),
+            CouiNavigationItem(navDevices, NavIcons.Devices, NavIcons.DevicesFilled),
+            CouiNavigationItem(navTools, NavIcons.Tools, NavIcons.ToolsFilled),
+            CouiNavigationItem(navSettings, NavIcons.Settings, NavIcons.SettingsFilled),
         )
     }
     val barIndex = tab
@@ -234,8 +233,7 @@ private fun Root(vm: OtaViewModel) {
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
                     // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
-                    CouiNavigationBar(modifier = Modifier.requiredWidth(448.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
-                        showSelectionIndicator = true, pagerState = pager)
+                    CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar)
                 },
             ) { _ -> pages() }
         } else {
