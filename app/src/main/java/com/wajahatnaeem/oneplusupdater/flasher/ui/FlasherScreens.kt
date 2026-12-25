@@ -116,7 +116,7 @@ fun FlasherPage(vm: MainViewModel, nav: FlasherNav, page: Int, onPage: (Int) -> 
        // otherwise every Text (button labels too) is forced to that colour.
        CompositionLocalProvider(LocalContentColor provides appScheme.onSurface, LocalTextStyle provides appType.bodyLarge) {
         val scroll = rememberScrollState()
-        CouiTitlePage(stringResource(R.string.flasher_app_name), onBack, bottom = 180.dp) { modifier, padding ->
+        CouiTitlePage(stringResource(R.string.flasher_app_name), scroll, onBack, bottom = 180.dp) { modifier, padding ->
             Column(modifier.verticalScroll(scroll).padding(padding)) {
                 SegmentedRow(
                     listOf(stringResource(R.string.tab_build) to "build", stringResource(R.string.log_title) to "log"),
@@ -597,7 +597,7 @@ private fun DeviceSheet(vm: MainViewModel, onClose: () -> Unit) {
     val groups = remember(query) { vm.catalog.filter { it.name.contains(query, ignoreCase = true) }.groupBy { it.name.substringBefore(' ') } }
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)) {
-        CouiTitlePage(stringResource(R.string.device_pick_title), onClose, bottom = 40.dp) { modifier, padding ->
+        CouiTitlePage(stringResource(R.string.device_pick_title), scroll, onClose, bottom = 40.dp) { modifier, padding ->
             Column(modifier.verticalScroll(scroll).padding(padding)) {
                 SearchField(query) { query = it }
                 M3Header(stringResource(R.string.detect_header))
@@ -661,7 +661,7 @@ private fun OptionPushScreen(
     val cs = MaterialTheme.colorScheme
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)) {
-        CouiTitlePage(title, onBack, bottom = 40.dp) { modifier, padding ->
+        CouiTitlePage(title, scroll, onBack, bottom = 40.dp) { modifier, padding ->
             Column(modifier.verticalScroll(scroll).padding(padding)) {
                 M3Card {
                     options.forEachIndexed { i, opt ->
@@ -697,7 +697,7 @@ private fun StorageScreen(vm: MainViewModel, onBack: () -> Unit) {
 
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)) {
-        CouiTitlePage(stringResource(R.string.storage_header), onBack, bottom = 40.dp) { modifier, padding ->
+        CouiTitlePage(stringResource(R.string.storage_header), scroll, onBack, bottom = 40.dp) { modifier, padding ->
             Column(modifier.verticalScroll(scroll).padding(padding)) {
                 M3Card {
                     StorageSizeRow(stringResource(R.string.storage_workspace), usage.total)

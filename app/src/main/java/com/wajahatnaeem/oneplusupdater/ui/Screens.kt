@@ -2,6 +2,10 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.itos.coui.chip.CouiChipTabItem
+import com.itos.coui.chip.ChipTabRow
+import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.backdrop.couiBackdrop
 import com.wajahatnaeem.oneplusupdater.flasher.Str
 
 import com.wajahatnaeem.oneplusupdater.R
@@ -241,11 +245,7 @@ fun OtherTab(vm: OtaViewModel) {
                 )
             }
             item {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf<String?>(null, "OnePlus", "Oppo", "Realme").forEach { b ->
-                        BrandChip(b ?: stringResource(R.string.all), vm.brandFilter == b) { vm.brandFilter = b }
-                    }
-                }
+                BrandTabs(vm.brandFilter) { vm.brandFilter = it }
             }
             if (vm.catalogLoading) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() } }
             vm.catalogError?.let { e ->
@@ -312,18 +312,29 @@ fun OtherTab(vm: OtaViewModel) {
     }
 }
 
-/** Plain brand selector for the Devices list: All / OnePlus / OPPO / Realme. */
+/** Brand selector for the Devices list: COUI category chips on Android 14+, a segmented control below that. */
 @Composable
-private fun BrandChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Text(
-        text, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false,
-        color = if (selected) cs.onPrimary else cs.onSurfaceVariant,
-        modifier = Modifier.clip(CircleShape)
-            .background(if (selected) cs.primary else cs.surfaceContainer)
-            .clickable { if (TapGuard.allowed()) onClick() }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    )
+private fun BrandTabs(selected: String?, onSelect: (String?) -> Unit) {
+    val all = stringResource(R.string.all)
+    val brands = listOf("OnePlus", "Oppo", "Realme")
+    val pick: (String) -> Unit = { if (TapGuard.allowed()) onSelect(it.ifEmpty { null }) }
+    if (Build.VERSION.SDK_INT >= 34) {
+        val backdrop = rememberCouiBackdrop()
+        val background = MaterialTheme.colorScheme.background
+        Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(background))
+            ChipTabRow(
+                modifier = Modifier.fillMaxWidth(),
+                items = listOf(CouiChipTabItem("", all)) + brands.map { CouiChipTabItem(it, it) },
+                selectedKey = selected.orEmpty(), onSelectedKeyChange = { pick(it as String) }, backdrop = backdrop,
+                selectedColor = MaterialTheme.colorScheme.primary, selectedContentColor = Color.White,
+            )
+        }
+    } else {
+        SegmentedControl(modifier = Modifier.fillMaxWidth(), labels = listOf(all) + brands,
+            selectedIndex = if (selected == null) 0 else brands.indexOf(selected) + 1,
+            onSelected = { pick(if (it == 0) "" else brands[it - 1]) })
+    }
 }
 
 @Composable

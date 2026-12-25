@@ -1,13 +1,11 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.ui.text.font.FontWeight
-import com.wajahatnaeem.oneplusupdater.ui.ToolHeader
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -15,51 +13,72 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.topappbar.CouiTopAppBarDefaults
+import com.itos.coui.topappbar.LargeTopAppBar
+import com.itos.coui.topappbar.TopAppBarButton
+import com.wajahatnaeem.oneplusupdater.ui.AppIcons
 import com.itos.coui.text.Text as CouiText
 
-/** The app's page header: large title with an optional tagline, or a back button and title on sub pages. */
-@Composable
-private fun PageHeader(title: String, subtitle: String?, onBack: (() -> Unit)?) {
-    Column(Modifier.fillMaxWidth()) {
-        if (onBack != null) ToolHeader(title, onBack)
-        else Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 8.dp, start = 4.dp))
-        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp))
-    }
-}
-
-/** Room for the floating bar plus the system navigation inset. */
-@Composable
-private fun bottomRoom(bottom: Dp): Dp = bottom + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-
-/** A header that stays put above a body that scrolls. [content] gets the padding its body must apply. */
+/** A page with COUI's collapsing large title. [content] gets the padding its scrolling body must apply. */
 @Composable
 fun CouiTitlePage(
-    title: String, onBack: (() -> Unit)? = null, bottom: Dp = 104.dp,
+    title: String, scrollState: ScrollableState, onBack: (() -> Unit)? = null, bottom: Dp = 104.dp,
     content: @Composable (Modifier, PaddingValues) -> Unit,
 ) {
-    // statusBarsPadding adds nothing where a parent already applied it.
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
-        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) { PageHeader(title, null, onBack) }
+    val behavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scrollState)
+    val density = LocalDensity.current
+    val room = bottom + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    CouiScaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,   // keeps AMOLED black
+        topBar = {
+            val navigation: @Composable () -> Unit = {
+                if (onBack != null) {
+                    if (Build.VERSION.SDK_INT >= 34) {
+                        TopAppBarButton(onClick = onBack) { Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp)) }
+                    } else FilledTonalButton(onClick = onBack) { Icon(AppIcons.ArrowBack, "Back", Modifier.size(20.dp)) }
+                }
+            }
+            LargeTopAppBar(
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = navigation, scrollBehavior = behavior,
+            )
+        },
+    ) { inner ->
+        val top = remember(behavior, inner, density) { behavior.state.contentPadding(inner, density) }
+        val padding = remember(top, room) {
+            object : PaddingValues {
+                override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 16.dp
+                override fun calculateRightPadding(layoutDirection: LayoutDirection) = 16.dp
+                override fun calculateTopPadding() = top.calculateTopPadding()
+                override fun calculateBottomPadding() = room
+            }
+        }
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            content(Modifier.fillMaxWidth().weight(1f), PaddingValues(start = 16.dp, end = 16.dp, bottom = bottomRoom(bottom)))
+            content(Modifier.fillMaxSize().nestedScroll(behavior.nestedScrollConnection), padding)
         }
     }
 }
@@ -69,11 +88,13 @@ fun CouiPage(
     title: String, onBack: (() -> Unit)? = null, state: LazyListState = rememberLazyListState(),
     spacing: Dp = 12.dp, subtitle: String? = null, content: LazyListScope.() -> Unit,
 ) {
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), state = state,
-            contentPadding = PaddingValues(top = 8.dp, bottom = bottomRoom(104.dp)),
+    CouiTitlePage(title, state, onBack) { modifier, padding ->
+        LazyColumn(modifier, state = state, contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(spacing)) {
-            item { PageHeader(title, subtitle, onBack) }
+            if (subtitle != null) item {
+                CouiText(modifier = Modifier.padding(start = 16.dp), text = subtitle,
+                    kind = CouiTextKind.GroupTitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             content()
         }
     }

@@ -98,12 +98,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
 
-    // Bottom navigation bar (Miuix)
-    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-blur-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-glass-android:0.9.5-rc06")
-    implementation("top.yukonga.miuix.kmp:miuix-icons-symbol-android:0.9.5-rc06")
-
     implementation("io.github.itoseo:coui:17.0.2")   // COUI-Kit theme and components (MPL-2.0)
     implementation("io.github.itoseo:coui-icons:17.0.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")

@@ -1,27 +1,23 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CouiTitlePage
+import androidx.compose.foundation.layout.Box
 import android.app.LocaleManager
 import android.os.LocaleList
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wajahatnaeem.oneplusupdater.R
 import com.itos.coui.layout.Item
@@ -48,13 +44,11 @@ fun LanguagePage(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val selected = currentLanguage().first
+    val scroll = rememberScrollState()
     // pointerInput stops touches from reaching the Settings page underneath.
-    Column(Modifier.fillMaxSize().background(cs.surface).pointerInput(Unit) {}
-        .statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        ToolBackButton(onBack)
-        Text(stringResource(R.string.language), style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
+    Box(Modifier.fillMaxSize().pointerInput(Unit) {}) {
+        CouiTitlePage(stringResource(R.string.language), scroll, onBack, bottom = 24.dp) { modifier, padding ->
+            Column(modifier.verticalScroll(scroll).padding(padding)) {
         Group {
             Languages.forEachIndexed { i, (tag, name) ->
                 if (i > 0) Divider()
@@ -65,6 +59,8 @@ fun LanguagePage(onBack: () -> Unit) {
                     },
                     trailing = { if (tag == selected) Icon(AppIcons.Check, null, Modifier.size(22.dp), tint = cs.primary) },
                 ) { ItemTitle(name.ifEmpty { stringResource(R.string.system_default) }) }
+            }
+        }
             }
         }
     }

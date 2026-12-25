@@ -1,18 +1,14 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
-import androidx.compose.foundation.pager.PagerDefaults
-import kotlin.math.sqrt
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBar
+import com.itos.coui.navigation.NavigationBar as CouiNavigationBar
+import com.itos.coui.navigation.CouiNavigationItem
+import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.wajahatnaeem.oneplusupdater.flasher.Str
 
 import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
-import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.AppSettings
-import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
-import top.yukonga.miuix.kmp.symbol.toImageVector
-import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
 import com.itos.coui.dialog.Dialog
 import com.itos.coui.dialog.CouiDialogAction
@@ -39,7 +35,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -55,7 +50,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -165,11 +159,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Spring used for tab taps and snapping. */
-private val PagerNavSpring = spring<Float>(
-    stiffness = 322.2f, dampingRatio = 32.31f / (2f * sqrt(322.2f)), visibilityThreshold = 0.5f,
-)
-
 @Composable
 private fun Root(vm: OtaViewModel) {
     // Pages: 0 Home, 1 Devices, 2 Tools, 3 Settings. Flasher Builder opens inside Tools (its Build|Log switch is flasherLog).
@@ -182,21 +171,18 @@ private fun Root(vm: OtaViewModel) {
     val flasherVm: FlasherViewModel = viewModel()
     val flasherNav = rememberFlasherNav()
     val flasherDark: Boolean? = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> null }
-    // The bar floats over the content (no hard clip line); lists keep bottom padding so the last item scrolls above it.
-    // GLASMIO: the pages are recorded into this layer and the liquid glass bar bends and blurs it.
-    val liquid = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surface)
     val navHome = stringResource(R.string.nav_home)
     val navDevices = stringResource(R.string.nav_devices)
     val navTools = stringResource(R.string.nav_tools)
     val navSettings = stringResource(R.string.nav_settings)
     val devicesIcon = AppIcons.Devices
-    val glassItems = remember(navHome, navDevices, navTools, navSettings, devicesIcon) {
+    val settingsIcon = SettingsIcon
+    val navItems = remember(navHome, navDevices, navTools, navSettings, devicesIcon, settingsIcon) {
         listOf(
-            // Home and Settings use the same Miuix symbols as KernelSU's bar.
-            MiuixIcons.Symbol.HomeScreen.toImageVector() to navHome,
-            devicesIcon to navDevices,
-            AppIcons.NavExtract to navTools,
-            MiuixIcons.Symbol.AppSettings.toImageVector() to navSettings,
+            CouiNavigationItem(navHome, HomeIcon),
+            CouiNavigationItem(navDevices, devicesIcon),
+            CouiNavigationItem(navTools, AppIcons.NavExtract),
+            CouiNavigationItem(navSettings, settingsIcon),
         )
     }
     val barIndex = tab
@@ -211,7 +197,7 @@ private fun Root(vm: OtaViewModel) {
         LaunchedEffect(pager, barIndex) {
             if (pager.currentPage != barIndex) {
                 jumping = true
-                try { pager.animateScrollToPage(barIndex, animationSpec = PagerNavSpring) } finally { jumping = false }
+                try { pager.animateScrollToPage(barIndex) } finally { jumping = false }
             }
         }
         LaunchedEffect(pager) {
@@ -221,10 +207,10 @@ private fun Root(vm: OtaViewModel) {
         }
         LaunchedEffect(pager.isScrollInProgress) { TapGuard.block(250) }
     }
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.statusBarsPadding().fillMaxSize().layerBackdrop(liquid)) {
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 3,
-                flingBehavior = PagerDefaults.flingBehavior(state = pager, snapAnimationSpec = PagerNavSpring)) { p ->
+    val pages: @Composable () -> Unit = {
+        // Each page's COUI title bar handles the status bar itself.
+        Box(Modifier.fillMaxSize()) {
+            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize(), beyondViewportPageCount = 3) { p ->
                 when (p) {
                     0 -> UpdateTab(vm)
                     1 -> OtherTab(vm)
@@ -239,8 +225,27 @@ private fun Root(vm: OtaViewModel) {
                 }
             }
         }
-        Box(Modifier.align(Alignment.BottomCenter)) {
-            GlassFloatingBar(glassItems, barIndex, liquid, openBar)
+    }
+    Box(Modifier.fillMaxSize()) {
+        // The floating COUI bar needs Android 14; Android 13 gets a plain bar.
+        if (Build.VERSION.SDK_INT >= 34) {
+            CouiScaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                bottomBar = {
+                    CouiNavigationBar(items = navItems, selectedIndex = barIndex, onSelection = openBar,
+                        showSelectionIndicator = true, pagerState = pager)
+                },
+            ) { _ -> pages() }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) { pages() }
+                NavigationBar {
+                    navItems.forEachIndexed { i, item ->
+                        NavigationBarItem(selected = i == barIndex, onClick = { openBar(i) },
+                            icon = { Icon(item.icon, null) }, label = { Text(item.title) })
+                    }
+                }
+            }
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
         FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
