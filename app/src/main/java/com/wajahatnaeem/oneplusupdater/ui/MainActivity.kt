@@ -1,5 +1,6 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.itos.coui.icons.CouiIcons
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.NavigationBarItem
@@ -177,12 +178,14 @@ private fun Root(vm: OtaViewModel) {
     val navDevices = stringResource(R.string.nav_devices)
     val navTools = stringResource(R.string.nav_tools)
     val navSettings = stringResource(R.string.nav_settings)
-    val navItems = remember(navHome, navDevices, navTools, navSettings) {
+    val devicesIcon = CouiIcons.Filled.MultiPhone
+    val settingsIcon = CouiIcons.Filled.Setting
+    val navItems = remember(navHome, navDevices, navTools, navSettings, devicesIcon, settingsIcon) {
         listOf(
-            CouiNavigationItem(navHome, NavIcons.Home, NavIcons.HomeFilled),
-            CouiNavigationItem(navDevices, NavIcons.Devices, NavIcons.DevicesFilled),
-            CouiNavigationItem(navTools, NavIcons.Tools, NavIcons.ToolsFilled),
-            CouiNavigationItem(navSettings, NavIcons.Settings, NavIcons.SettingsFilled),
+            CouiNavigationItem(navHome, HomeIcon),
+            CouiNavigationItem(navDevices, devicesIcon),
+            CouiNavigationItem(navTools, NavIcons.ToolsFilled),
+            CouiNavigationItem(navSettings, settingsIcon),
         )
     }
     val barIndex = tab
