@@ -97,7 +97,7 @@ fun CouiPage(
                 state = state, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottom),
                 verticalArrangement = Arrangement.spacedBy(spacing)) {
                 item {
-                    Column(Modifier.padding(top = 8.dp, start = 4.dp, bottom = 12.dp)) {
+                    Column(Modifier.padding(top = 8.dp, start = 4.dp, bottom = if (subtitle != null) 12.dp else 0.dp)) {
                         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                         if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))

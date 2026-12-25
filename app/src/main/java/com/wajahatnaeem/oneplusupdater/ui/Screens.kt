@@ -320,37 +320,40 @@ fun OtherTab(vm: OtaViewModel) {
 /** Brand selector for the Devices list: COUI category chips on Android 14+, a segmented control below that. */
 @Composable
 private fun BrandTabs(selected: String?, onSelect: (String?) -> Unit) {
-    val all = stringResource(R.string.all)
-    val brands = listOf("OnePlus", "Oppo", "Realme")
-    val pick: (String) -> Unit = { if (TapGuard.allowed()) onSelect(it.ifEmpty { null }) }
-    if (Build.VERSION.SDK_INT >= 34) {
-        val backdrop = rememberCouiBackdrop()
-        val background = MaterialTheme.colorScheme.background
-        Box(Modifier.fillMaxWidth()) {
-            Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(background))
-            ChipTabRow(
-                modifier = Modifier.fillMaxWidth(),
-                items = listOf(CouiChipTabItem("", all)) + brands.map { CouiChipTabItem(it, it) },
-                selectedKey = selected.orEmpty(), onSelectedKeyChange = { pick(it as String) }, backdrop = backdrop,
-                selectedColor = MaterialTheme.colorScheme.primary, selectedContentColor = Color.White,
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf<String?>(null, "OnePlus", "Oppo", "Realme").forEach { b ->
+            val on = selected == b
+            Text(
+                b ?: stringResource(R.string.all), fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false,
+                color = if (on) cs.onPrimary else cs.onSurfaceVariant,
+                modifier = Modifier.clip(CircleShape).background(if (on) cs.primary else cs.surfaceContainer)
+                    .clickable { if (TapGuard.allowed()) onSelect(b) }.padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }
-    } else {
-        SegmentedControl(modifier = Modifier.fillMaxWidth(), labels = listOf(all) + brands,
-            selectedIndex = if (selected == null) 0 else brands.indexOf(selected) + 1,
-            onSelected = { pick(if (it == 0) "" else brands[it - 1]) })
     }
 }
 
 @Composable
-private fun SectionLabel(text: String) = GroupTitle(text)
+private fun SectionLabel(text: String) {
+    Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(start = 4.dp))
+}
 
 
 @Composable
 private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, mine: Boolean) {
-    Group {
-        Item(onClick = { if (TapGuard.allowed()) vm.pick(d, v) }, summary = { ItemSummary(v.modelShown) }, trailing = { Chip(v.code) }) {
-            ItemTitle(d.name)
+    Row(Modifier.fillMaxWidth().clip(cardShape(18.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .clickable { if (TapGuard.allowed()) vm.pick(d, v) }.padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(d.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                Chip(v.code)
+            }
+            Text(v.modelShown, fontFamily = FontFamily.Monospace, fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
