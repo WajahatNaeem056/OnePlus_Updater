@@ -181,7 +181,7 @@ private fun Root(vm: OtaViewModel) {
     val settingsIcon = CouiIcons.Filled.Setting
     val navItems = remember(navHome, navDevices, navTools, navSettings, devicesIcon, settingsIcon) {
         listOf(
-            CouiNavigationItem(navHome, HomeIcon),
+            CouiNavigationItem(navHome, NavIcons.HomeLarge),
             CouiNavigationItem(navDevices, devicesIcon),
             CouiNavigationItem(navTools, NavIcons.ToolsFilled),
             CouiNavigationItem(navSettings, settingsIcon),
