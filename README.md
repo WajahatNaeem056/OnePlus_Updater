@@ -19,7 +19,7 @@ Every push to `main` also builds a signed test APK on GitHub Actions: open the *
 - **Latest full OTA lookup** with a fresh link on every check, so links are never stale.
 - **Three sources, checked together**: Early Access, your device's own region server and a backup server. The newest verified package is shown, and on the same version the official source wins.
 - **Early Access**: newer builds that are still rolling out. They are labelled in the app.
-- **Regions**: Global, EU, India and China, plus Singapore for OPPO.
+- **Regions**: Global, EU, India and China, plus Singapore.
 - **Backup server**: used for every device. China devices accept only CN builds from it, and other devices never get a CN build.
 - **Region guard**: a package is shown only if its own metadata matches your device and region. If it carries no readable model, it is marked unverified, not guessed.
 - **Changelog and Source log**: the official changelog opens in a popup (with a translate chip for Chinese), and the Source log shows which version each source found.
