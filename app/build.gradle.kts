@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "com.wajahatnaeem.oneplusupdater"
-        minSdk = 33
+        minSdk = 31
         targetSdk = 37
         versionCode = 6
         versionName = "1.9.0"

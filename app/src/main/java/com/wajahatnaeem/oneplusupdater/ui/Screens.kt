@@ -364,7 +364,8 @@ private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, min
 @Composable
 fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
     CouiPage(stringResource(R.string.nav_settings)) {
-        item {
+        // Per-app language needs Android 13; Android 12 follows the phone's language.
+        if (Build.VERSION.SDK_INT >= 33) item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader(stringResource(R.string.language))
                 SettingsCard {
