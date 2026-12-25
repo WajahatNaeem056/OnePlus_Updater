@@ -53,7 +53,6 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
 
     // ---- settings (kept on the phone) ------------------------------------------------------------
     private val prefs = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
-        private set
     /** Newer app release found on GitHub (shown as a popup on open); null = none or dismissed. */
     var appUpdate by mutableStateOf<AppUpdate?>(null)
         private set
