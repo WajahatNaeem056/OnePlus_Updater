@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -93,12 +96,21 @@ fun OutlinedButton(
     shape: Shape? = null, colors: ButtonColors? = null, content: @Composable RowScope.() -> Unit,
 ) = FilledTonalButton(onClick, modifier, enabled, content = content)
 
+/** Plain text action: no pill, glass or ripple behind it. */
 @Composable
 fun TextButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     shape: Shape? = null, colors: ButtonColors? = null, content: @Composable RowScope.() -> Unit,
-) = AppButtonBase(onClick, modifier, enabled, CouiButtonStyle.Transparent,
-    CouiButtonDefaults.transparentColors(CouiTheme.isDark).copy(content = MaterialTheme.colorScheme.primary), CouiButtonDefaults.contentPadding, content)
+) {
+    val color = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f)
+    Row(
+        modifier.clickable(interactionSource = null, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides color, LocalTextStyle provides MaterialTheme.typography.labelLarge) { content() }
+    }
+}
 
 @Composable
 fun AssistChip(onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier,
