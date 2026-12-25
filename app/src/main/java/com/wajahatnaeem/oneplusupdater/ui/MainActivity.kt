@@ -1,10 +1,10 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.Surface
+import com.wajahatnaeem.oneplusupdater.ui.kit.PlainNavBar
 import com.itos.coui.icons.CouiIcons
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.requiredWidth
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBar
 import com.itos.coui.navigation.NavigationBar as CouiNavigationBar
 import com.itos.coui.navigation.CouiNavigationItem
 import com.itos.coui.layout.Scaffold as CouiScaffold
@@ -70,7 +70,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -242,12 +241,7 @@ private fun Root(vm: OtaViewModel) {
         } else {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) { pages() }
-                NavigationBar {
-                    navItems.forEachIndexed { i, item ->
-                        NavigationBarItem(selected = i == barIndex, onClick = { openBar(i) },
-                            icon = { Icon(item.icon, null) }, label = { Text(item.title) })
-                    }
-                }
+                PlainNavBar(navItems, barIndex, openBar)
             }
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
