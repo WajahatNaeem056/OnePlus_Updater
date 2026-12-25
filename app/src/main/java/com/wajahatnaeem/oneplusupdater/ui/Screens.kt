@@ -157,15 +157,20 @@ fun UpdateTab(vm: OtaViewModel) {
         run {
             item {
                 Group {
-                    Item(summary = {
-                        ItemSummary(vm.device.model + if (vm.device.otaSupport.supported) " · " + Str.get(R.string.x_region, vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }) else "")
-                    }) { ItemTitle(vm.device.marketName.ifBlank { vm.device.model }) }
-                    Divider()
-                    DeviceInfoRow(AppIcons.Android, stringResource(R.string.android_version), "Android ${Build.VERSION.RELEASE}", mono = false)
-                    Divider()
-                    DeviceInfoRow(AppIcons.Ring, stringResource(R.string.os_version), vm.device.fullOsVersion.ifBlank { vm.device.displayVersion }.ifBlank { "unknown" })
-                    Divider()
-                    DeviceInfoRow(AppIcons.Ring, stringResource(R.string.ota_version), vm.device.otaVersion.ifBlank { "unknown" })
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(vm.device.marketName.ifBlank { vm.device.model }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Chip(vm.device.model)
+                            if (vm.device.otaSupport.supported) Chip(Str.get(R.string.x_region, vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }))
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            DeviceInfoRow(AppIcons.Android, stringResource(R.string.android_version), "Android ${Build.VERSION.RELEASE}", mono = false)
+                            HorizontalDivider()
+                            DeviceInfoRow(AppIcons.Ring, stringResource(R.string.os_version), vm.device.fullOsVersion.ifBlank { vm.device.displayVersion }.ifBlank { "unknown" })
+                            HorizontalDivider()
+                            DeviceInfoRow(AppIcons.Ring, stringResource(R.string.ota_version), vm.device.otaVersion.ifBlank { "unknown" })
+                        }
+                    }
                 }
             }
         }
@@ -1114,5 +1119,12 @@ private fun Progress(done: Long, total: Long, color: Color = MaterialTheme.color
 
 @Composable
 private fun DeviceInfoRow(icon: ImageVector, label: String, value: String, mono: Boolean = true) {
-    Item(icon = { Icon(icon, null) }, summary = { ItemSummary(value) }) { ItemTitle(label) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, fontFamily = if (mono) FontFamily.Monospace else null, fontSize = if (mono) 13.sp else 14.sp,
+                fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+        }
+    }
 }

@@ -33,7 +33,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
@@ -113,7 +112,7 @@ fun Group(modifier: Modifier = Modifier, title: String? = null, content: @Compos
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Column(modifier.fillMaxWidth()) {
             if (title != null) GroupTitle(title)
-            Column(Modifier.fillMaxWidth().clip(CouiPageDefaults.shape)
+            Column(Modifier.fillMaxWidth().clip(AppCardShape)
                 .background(MaterialTheme.colorScheme.surfaceContainer), content = content)
         }
     }

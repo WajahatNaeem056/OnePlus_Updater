@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.button.CouiButtonColors
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
-import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.button.Button as CouiButton
@@ -106,6 +105,9 @@ fun AssistChip(onClick: () -> Unit, label: @Composable () -> Unit, modifier: Mod
     FilledTonalButton(onClick, modifier) { leadingIcon?.invoke(); label() }
 }
 
+/** Corner radius of every card, as round as before the COUI change. */
+val AppCardShape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+
 @Composable
 fun Card(
     modifier: Modifier = Modifier, shape: Shape? = null, colors: CardColors? = null,
@@ -113,7 +115,7 @@ fun Card(
 ) {
     val container = colors?.containerColor ?: MaterialTheme.colorScheme.surfaceContainer
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        Column(modifier.clip(CouiPageDefaults.shape).background(container), content = content)
+        Column(modifier.clip(AppCardShape).background(container), content = content)
     }
 }
 
@@ -143,7 +145,7 @@ fun OutlinedTextField(
     shape: Shape? = null, colors: TextFieldColors? = null, keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        Box(modifier.clip(CouiPageDefaults.shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
+        Box(modifier.clip(AppCardShape).background(MaterialTheme.colorScheme.surfaceContainer)) {
             CouiTextField(
                 modifier = Modifier.fillMaxWidth(), value = value, onValueChange = onValueChange, enabled = enabled,
                 maxLines = if (singleLine) 1 else 6, title = label, placeholder = placeholder,
