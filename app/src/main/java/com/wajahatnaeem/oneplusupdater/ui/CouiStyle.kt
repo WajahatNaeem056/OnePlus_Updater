@@ -36,7 +36,7 @@ internal fun couiMaterialScheme(dark: Boolean, amoled: Boolean): ColorScheme {
 }
 
 @Suppress("UNUSED_PARAMETER")
-internal fun cardShape(classic: Dp): CornerBasedShape = RoundedCornerShape(30.dp)
+internal fun cardShape(classic: Dp): CornerBasedShape = RoundedCornerShape(26.dp)
 
 @Composable
 internal fun isCouiLight(): Boolean = MaterialTheme.colorScheme.background.luminance() > 0.5f

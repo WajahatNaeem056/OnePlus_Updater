@@ -107,7 +107,7 @@ fun AssistChip(onClick: () -> Unit, label: @Composable () -> Unit, modifier: Mod
 }
 
 /** Corner radius of every card, as round as before the COUI change. */
-val AppCardShape = androidx.compose.foundation.shape.RoundedCornerShape(30.dp)
+val AppCardShape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
 
 @Composable
 fun Card(

@@ -1,5 +1,6 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBar
 import com.itos.coui.navigation.NavigationBar as CouiNavigationBar
@@ -232,7 +233,8 @@ private fun Root(vm: OtaViewModel) {
             CouiScaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 bottomBar = {
-                    CouiNavigationBar(items = navItems, selectedIndex = barIndex, onSelection = openBar,
+                    // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
+                    CouiNavigationBar(modifier = Modifier.requiredWidth(448.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
                         showSelectionIndicator = true, pagerState = pager)
                 },
             ) { _ -> pages() }

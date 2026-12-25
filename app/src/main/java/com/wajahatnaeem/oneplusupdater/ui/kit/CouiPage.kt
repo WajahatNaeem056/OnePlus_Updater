@@ -1,5 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -87,7 +89,24 @@ fun CouiPage(
     title: String, onBack: (() -> Unit)? = null, state: LazyListState = rememberLazyListState(),
     spacing: Dp = 12.dp, subtitle: String? = null, content: LazyListScope.() -> Unit,
 ) {
-    CouiTitlePage(title, state, onBack) { modifier, padding ->
+    if (onBack == null) {
+        // Root tabs: compact large title that scrolls with the page, as in the oppo branch.
+        val bottom = 104.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(),
+                state = state, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottom),
+                verticalArrangement = Arrangement.spacedBy(spacing)) {
+                item {
+                    Column(Modifier.padding(top = 8.dp, start = 4.dp, bottom = 12.dp)) {
+                        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
+                content()
+            }
+        }
+    } else CouiTitlePage(title, state, onBack) { modifier, padding ->
         LazyColumn(modifier, state = state, contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(spacing)) {
             if (subtitle != null) item {
