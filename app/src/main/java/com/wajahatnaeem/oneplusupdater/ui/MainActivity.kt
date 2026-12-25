@@ -189,11 +189,12 @@ private fun Root(vm: OtaViewModel) {
     val navDevices = stringResource(R.string.nav_devices)
     val navTools = stringResource(R.string.nav_tools)
     val navSettings = stringResource(R.string.nav_settings)
-    val glassItems = remember(navHome, navDevices, navTools, navSettings) {
+    val devicesIcon = AppIcons.Devices
+    val glassItems = remember(navHome, navDevices, navTools, navSettings, devicesIcon) {
         listOf(
             // Home and Settings use the same Miuix symbols as KernelSU's bar.
             MiuixIcons.Symbol.HomeScreen.toImageVector() to navHome,
-            AppIcons.Devices to navDevices,
+            devicesIcon to navDevices,
             AppIcons.NavExtract to navTools,
             MiuixIcons.Symbol.AppSettings.toImageVector() to navSettings,
         )
