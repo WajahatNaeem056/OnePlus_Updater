@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -43,20 +44,23 @@ data class ColorScheme(
     val outline: Color, val outlineVariant: Color, val error: Color, val onError: Color,
 )
 
-private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
-    TextStyle(fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
+// Same metrics as the Material 3 type scale the screens were laid out with.
+private fun style(size: Int, line: Int, spacing: Float = 0f, weight: FontWeight = FontWeight.Normal) = TextStyle(
+    fontSize = size.sp, lineHeight = line.sp, letterSpacing = spacing.sp, fontWeight = weight,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+)
 
 data class Typography(
     val headlineMedium: TextStyle = style(28, 36),
     val titleLarge: TextStyle = style(22, 28),
-    val titleMedium: TextStyle = style(16, 24, FontWeight.Medium),
-    val titleSmall: TextStyle = style(14, 20, FontWeight.Medium),
-    val bodyLarge: TextStyle = style(16, 24),
-    val bodyMedium: TextStyle = style(14, 20),
-    val bodySmall: TextStyle = style(12, 16),
-    val labelLarge: TextStyle = style(14, 20, FontWeight.Medium),
-    val labelMedium: TextStyle = style(12, 16, FontWeight.Medium),
-    val labelSmall: TextStyle = style(11, 16, FontWeight.Medium),
+    val titleMedium: TextStyle = style(16, 24, 0.1f, FontWeight.Medium),
+    val titleSmall: TextStyle = style(14, 20, 0.1f, FontWeight.Medium),
+    val bodyLarge: TextStyle = style(16, 24, 0.5f),
+    val bodyMedium: TextStyle = style(14, 20, 0.2f),
+    val bodySmall: TextStyle = style(12, 16, 0.3f),
+    val labelLarge: TextStyle = style(14, 20, 0.1f, FontWeight.Medium),
+    val labelMedium: TextStyle = style(12, 16, 0.4f, FontWeight.Medium),
+    val labelSmall: TextStyle = style(11, 16, 0.5f, FontWeight.Medium),
 )
 
 private val LocalColors = staticCompositionLocalOf<ColorScheme> { error("AppTheme is missing") }
