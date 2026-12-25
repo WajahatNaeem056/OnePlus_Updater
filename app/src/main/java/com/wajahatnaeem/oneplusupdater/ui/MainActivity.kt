@@ -7,6 +7,10 @@ import com.wajahatnaeem.oneplusupdater.flasher.Str
 import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
 import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.AppSettings
+import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
