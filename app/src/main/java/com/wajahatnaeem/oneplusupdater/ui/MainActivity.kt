@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
             maybeAskBackground()
         }
         setContent {
-            val dark = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }
+            val dark = isSystemInDarkTheme()   // the app always follows the device theme
             val view = LocalView.current
             // Keep status / navigation bar icons readable when the app theme differs from the system theme.
             SideEffect {
@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
                 c.isAppearanceLightStatusBars = !dark
                 c.isAppearanceLightNavigationBars = !dark
             }
-            val scheme = couiMaterialScheme(dark, vm.themeMode == 3)
+            val scheme = couiMaterialScheme(dark)
             CouiTheme(darkTheme = dark) {
             MaterialTheme(
                 colorScheme = scheme,
@@ -173,7 +173,7 @@ private fun Root(vm: OtaViewModel) {
     LaunchedEffect(tab, flasherOpen) { TapGuard.block(450) }
     val flasherVm: FlasherViewModel = viewModel()
     val flasherNav = rememberFlasherNav()
-    val flasherDark: Boolean? = when (vm.themeMode) { 1 -> false; 2, 3 -> true; else -> null }
+    val flasherDark: Boolean? = null   // null = follow the device theme
     val navHome = stringResource(R.string.nav_home)
     val navDevices = stringResource(R.string.nav_devices)
     val navTools = stringResource(R.string.nav_tools)

@@ -33,7 +33,6 @@ import com.wajahatnaeem.oneplusupdater.ui.kit.HorizontalDivider
 import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
 import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
 import com.wajahatnaeem.oneplusupdater.ui.kit.PillDropdown
-import com.wajahatnaeem.oneplusupdater.ui.kit.AppSegmentedControl
 import com.itos.coui.layout.CouiPageDefaults
 import android.Manifest
 import android.os.Build
@@ -365,17 +364,6 @@ private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, min
 @Composable
 fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
     CouiPage(stringResource(R.string.nav_settings)) {
-        item {
-            Column {
-                SettingsHeader(stringResource(R.string.theme))
-                val modes = listOf(3 to "AMOLED", 2 to Str.get(R.string.z_dark), 0 to Str.get(R.string.z_auto), 1 to Str.get(R.string.z_light))
-                AppSegmentedControl(
-                    labels = modes.map { it.second },
-                    selectedIndex = modes.indexOfFirst { it.first == vm.themeMode }.coerceAtLeast(0),
-                    onSelected = { vm.setTheme(modes[it].first) },
-                )
-            }
-        }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsHeader(stringResource(R.string.language))
