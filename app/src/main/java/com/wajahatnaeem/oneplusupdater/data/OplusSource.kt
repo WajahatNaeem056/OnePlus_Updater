@@ -75,7 +75,7 @@ class OplusClient(private val http: OkHttpClient) {
             .put("imei", "000000000000000").put("imei1", "000000000000000")
             .put("mode", "0").put("registrationId", "unknown").put("deviceId", deviceId)
             .put("version", "3").put("type", "1").put("otaPrefix", prefix)
-            .put("isRealme", "0").put("time", now.toString())
+            .put("isRealme", if (modelName.startsWith("RMX", ignoreCase = true) && (rui ?: 0) < 17) "1" else "0").put("time", now.toString())
             .put("canCheckSelf", "0").put("gray", "0").put("reqMode", dev.reqMode)
 
         val session = OplusCrypto.newSession()
@@ -257,7 +257,8 @@ private suspend fun resolve(
     client: OplusClient, dev: DeviceInfo, servers: List<OplusServers.Server>,
     fullOnly: Boolean, type: SourceType,
 ): SourceOutcome {
-    val releases = if (dev.androidRelease.isBlank()) listOf("", "17", "16") else listOf(dev.androidRelease)
+    val releases = if (dev.androidRelease.isNotBlank()) listOf(dev.androidRelease)
+        else if (dev.manufacturer.equals("Realme", true)) listOf("", "17", "16", "15") else listOf("", "17", "16")
     // Every release is asked, all at once, and the newest package wins (stopping at the first hit could keep an older Android build).
     val outs = coroutineScope {
         releases.map { r -> async { resolveOnce(client, dev.copy(androidRelease = r), servers, fullOnly, type) } }.awaitAll()
@@ -278,9 +279,13 @@ private suspend fun resolveOnce(
     val versions = buildList {
         if (fullOnly) {
             syntheticOtaVersion(dev)?.let { add(it) }
-            if (dev.probe) PROBE_LETTERS.forEach { c -> syntheticOtaVersion(dev, c.toString())?.let { add(it) } }
+            if (dev.probe) (if (dev.regionLabel.isNotBlank()) PROBE_LETTERS + 'H' else PROBE_LETTERS).forEach { c -> syntheticOtaVersion(dev, c.toString())?.let { add(it) } }
         }
         add(dev.otaVersion)
+        // Realme: also ask with the build string without NV tag.
+        if (dev.probe && dev.manufacturer.equals("Realme", true)) {
+            listOf('F', 'A', 'C', 'B', 'H').forEach { add("${dev.model}_11.$it.00_0001_100000000000") }
+        }
     }.distinct()
     val errors = mutableListOf<String>()
     var sawResponse = false

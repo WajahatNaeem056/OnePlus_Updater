@@ -10,7 +10,8 @@ import androidx.compose.ui.unit.dp
 /** Small Material-style icons drawn from path data, so no extra icon dependency is needed. */
 object AppIcons {
     private fun icon(name: String, path: String, evenOdd: Boolean = false): ImageVector =
-        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+            autoMirror = name.startsWith("ArrowBack") || name == "ChevronRight")
             .addPath(pathData = PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black),
                 pathFillType = if (evenOdd) PathFillType.EvenOdd else PathFillType.NonZero)
             .build()
@@ -52,7 +53,9 @@ object AppIcons {
     val PersonOutline by lazy { icon("PersonOutline", "M12 5.9a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2m0 9c2.97 0 6.1 1.46 6.1 2.1v1.1H5.9V17c0-.64 3.13-2.1 6.1-2.1M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z", evenOdd = true) }
     val SendOutline by lazy { icon("SendOutline", "M4.01 6.03l7.51 3.22-7.52-1 .01-2.22m7.5 8.72L4 17.97v-2.22l7.51-1M2.01 3 2 10l15 2-15 2 .01 7L23 12 2.01 3z", evenOdd = true) }
     val Telegram by lazy { icon("Telegram", "M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z", evenOdd = true) }
+    val Language by lazy { icon("Language", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15 15 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a17 17 0 0 0 0 4zm.8 2h2.9a15 15 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6A15 15 0 0 0 8 8zm4 12a14 14 0 0 1-1.9-4h3.8a14 14 0 0 1-1.9 4zm2.3-6H9.7a15 15 0 0 1 0-4h4.6a15 15 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zM16.4 14a17 17 0 0 0 0-4h3.4a8 8 0 0 1 0 4z") }
     val OpenOutward by lazy { icon("OpenOutward", "M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z") }
+    val ChevronRight by lazy { icon("ChevronRight", "M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z") }
     /** Back arrow with a 2.5-unit stroke (the plain one is 2): a little bolder, so it stays clear on a small round button. */
     val ArrowBackBold by lazy { icon("ArrowBackBold", "M20 10.75H8.25L13.5 5.5l-1.75-1.77L3.5 12l8.25 8.27 1.75-1.77-5.25-5.25H20z") }
     val ArrowBack by lazy { icon("ArrowBack", "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z") }

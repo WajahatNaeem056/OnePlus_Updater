@@ -31,15 +31,23 @@ class OtaSupportTest {
         assertFalse(dev("OnePlus", region = 9).otaSupport.supported)
     }
 
-    @Test fun realme_isDetectedButNotSupported() {
+    @Test fun realme_isSupported_andNotOnePlus() {
         val d = dev("realme", model = "RMX3700")
         assertFalse(d.isOnePlus)
-        assertFalse(d.otaSupport.supported)
-        assertEquals("realme devices are not supported by this app.", d.otaSupport.message)
+        assertTrue(d.otaSupport.supported)
+        assertTrue(d.isRealme)
     }
 
     @Test fun otherMakers_notSupported() {
-        for (m in listOf("samsung", "Xiaomi", "OPPO", "Google")) assertFalse(m, dev(m).otaSupport.supported)
+        for (m in listOf("samsung", "Xiaomi", "Google")) assertFalse(m, dev(m).otaSupport.supported)
+    }
+
+    @Test fun oppo_isSupported_inEveryServedRegion_andNotOnePlus() {
+        for (r in 0..3) assertTrue("region $r", dev("OPPO", region = r, model = "CPH2797").otaSupport.supported)
+        val d = dev("OPPO", model = "CPH2797")
+        assertTrue(d.isOppo)
+        assertFalse(d.isOnePlus)
+        assertFalse(dev("OPPO", region = -1).otaSupport.supported)
     }
 
     @Test fun blankMaker_notSupported_genericMessage() {
@@ -49,6 +57,6 @@ class OtaSupportTest {
     }
 
     @Test fun brandIsUsedWhenManufacturerIsBlank_forTheMessage() {
-        assertEquals("Realme devices are not supported by this app.", dev("", brand = "Realme").otaSupport.message)
+        assertEquals("Xiaomi devices are not supported by this app.", dev("", brand = "Xiaomi").otaSupport.message)
     }
 }

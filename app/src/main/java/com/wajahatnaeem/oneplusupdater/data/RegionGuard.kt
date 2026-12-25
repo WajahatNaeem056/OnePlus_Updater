@@ -40,12 +40,17 @@ internal object RegionGuard {
 
     private fun same(a: String, b: String) = a == b || a.startsWith(b) || b.startsWith(a) // e.g. PJE110 vs PJE110YS (Genshin edition)
 
+    /** OPPO: the package must carry exactly this device's model (an edition suffix of letters is allowed), never "unknown". */
+    private fun strictSame(a: String, b: String): Boolean =
+        a == b || (a.startsWith(b) && a.drop(b.length).all { it.isLetter() }) || (b.startsWith(a) && b.drop(a.length).all { it.isLetter() })
+
     fun verify(dev: DeviceInfo, pkg: OtaPackage): Verdict {
+        val strict = dev.regionLabel.isNotBlank()
         val expected = baseModel(dev.model)
-        if (!MODEL_TOKEN.matches(expected)) return Verdict.Unverifiable
+        if (!MODEL_TOKEN.matches(expected)) return if (strict) Verdict.Mismatch(expected, "unknown") else Verdict.Unverifiable
         val found = listOf(pkg.version, pkg.otaVersion, pkg.fileName).mapNotNull(::modelOf).distinct()
-        if (found.isEmpty()) return Verdict.Unverifiable
-        found.firstOrNull { !same(it, expected) }?.let { return Verdict.Mismatch(expected, it) }
+        if (found.isEmpty()) return if (strict) Verdict.Mismatch(expected, "unknown") else Verdict.Unverifiable
+        found.firstOrNull { !(if (strict) strictSame(it, expected) else same(it, expected)) }?.let { return Verdict.Mismatch(expected, it) }
         return Verdict.Verified
     }
 
@@ -82,6 +87,42 @@ internal object RegionGuard {
             val d = devices.optJSONObject(i) ?: continue
             val values = strings(d).flatMap { it.split(',') }.map { it.trim().lowercase() }
             if (ids.any { it in values }) hits += d.optLong("id", -1L) to d.optString("name", "#${d.optLong("id", -1L)}")
+        }
+        return when (hits.size) {
+            0 -> OxygenMatch.None
+            1 -> if (hits[0].first >= 0) OxygenMatch.Found(hits[0].first) else OxygenMatch.None
+            else -> OxygenMatch.Ambiguous(hits.map { it.second })
+        }
+    }
+
+    /**
+     * Oxygen Updater lists OPPO devices per region with product_names = model + region suffix
+     * (CPH2781EEA = EU, CPH2781IN, CPH2781ID, CPH2781MY, CPH2781PH ...). EU is "EEA", every other region uses its own code.
+     * A phone that already reports a suffixed product name is matched on that name. Exact tokens only: a bare model number
+     * (shared by several regions) never matches, and a region whose product name is not listed simply finds nothing.
+     */
+    internal fun oppoProductNames(dev: DeviceInfo): Set<String> {
+        val model = baseModel(dev.model).lowercase()
+        val region = dev.regionLabel.trim().uppercase()
+        val own = dev.product.trim().lowercase()
+        return when {
+            region.isNotBlank() && model.isNotBlank() -> {
+                val suffix = when (region) { "EU" -> "eea"; "CN" -> ""; else -> region.lowercase() }
+                setOf(model + suffix)
+            }
+            own.isNotBlank() && own != model -> setOf(own)
+            else -> emptySet()
+        }
+    }
+
+    fun matchOppoOxygenDevice(devices: JSONArray, dev: DeviceInfo): OxygenMatch {
+        val wanted = oppoProductNames(dev)
+        if (wanted.isEmpty()) return OxygenMatch.None
+        val hits = mutableListOf<Pair<Long, String>>()
+        for (i in 0 until devices.length()) {
+            val d = devices.optJSONObject(i) ?: continue
+            val names = d.optString("product_names").split(',').map { it.trim().lowercase() }
+            if (names.any { it in wanted }) hits += d.optLong("id", -1L) to d.optString("name", "#${d.optLong("id", -1L)}")
         }
         return when (hits.size) {
             0 -> OxygenMatch.None

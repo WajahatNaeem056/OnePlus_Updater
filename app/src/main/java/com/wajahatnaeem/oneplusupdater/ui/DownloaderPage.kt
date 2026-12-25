@@ -1,5 +1,9 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
+import com.wajahatnaeem.oneplusupdater.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.ClipboardManager
 import android.widget.Toast
@@ -37,6 +41,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -66,22 +71,30 @@ import com.wajahatnaeem.oneplusupdater.flasher.ui.FlasherIcons
 fun DownloaderPage() {
     val ctx = LocalContext.current
     val last = remember { AriaCenter.last(ctx) }
-    var url by rememberSaveable { mutableStateOf(last.url) }
-    var name by rememberSaveable { mutableStateOf(last.name) }
+    // The saved link comes back only while there is an unfinished download to continue.
+    val resume = remember { Aria2Service.unfinished(ctx, last) }
+    var url by rememberSaveable { mutableStateOf(if (resume) last.url else "") }
+    var name by rememberSaveable { mutableStateOf(if (resume) last.name else "") }
     var connections by rememberSaveable { mutableIntStateOf(last.connections) }
     var minSplit by rememberSaveable { mutableIntStateOf(last.minSplitMiB) }
     val state by AriaCenter.state.collectAsState()
     val running = state is AriaState.Running
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    // Only the link that was just downloaded is cleared, not one pasted afterwards.
+    LaunchedEffect(state) {
+        val done = state as? AriaState.Done
+        if (done != null && url.trim() == done.url) { url = ""; name = "" }
+    }
+
     fun start() {
         val link = url.trim()
         val file = name.trim()
         if (!link.startsWith("http://", true) && !link.startsWith("https://", true)) {
-            Toast.makeText(ctx, "Enter a valid http(s) link", Toast.LENGTH_SHORT).show(); return
+            Toast.makeText(ctx, ctx.getString(R.string.bad_link), Toast.LENGTH_SHORT).show(); return
         }
         if (file.contains('/') || file == "." || file == "..") {
-            Toast.makeText(ctx, "Filename cannot contain /", Toast.LENGTH_SHORT).show(); return
+            Toast.makeText(ctx, ctx.getString(R.string.bad_name), Toast.LENGTH_SHORT).show(); return
         }
         notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         AriaCenter.save(ctx, AriaRequest(link, file, connections, minSplit))
@@ -95,26 +108,26 @@ fun DownloaderPage() {
     val busy = running || paused
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(url, { url = it }, label = { Text("File link") }, singleLine = true, enabled = !running,
+        OutlinedTextField(url, { url = it }, label = { Text(stringResource(R.string.file_link)) }, singleLine = true, enabled = !running,
             shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
             trailingIcon = {
                 TextButton(colors = appTextButtonColors(), enabled = !running, onClick = {
                     if (url.isNotEmpty()) url = "" else {
                         val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip
                         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
-                        if (text.isNullOrBlank()) Toast.makeText(ctx, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+                        if (text.isNullOrBlank()) Toast.makeText(ctx, ctx.getString(R.string.clip_empty), Toast.LENGTH_SHORT).show()
                         else url = text
                     }
-                }) { Text(if (url.isNotEmpty()) "Clear" else "Paste") }
+                }) { Text(if (url.isNotEmpty()) stringResource(R.string.clear) else stringResource(R.string.paste)) }
             })
-        OutlinedTextField(name, { name = it }, label = { Text("Filename (optional)") }, singleLine = true, enabled = !running,
+        OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.file_name)) }, singleLine = true, enabled = !running,
             shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
 
         Card(Modifier.fillMaxWidth(), shape = shape,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-            NumberRow("Connections", connections, "", listOf(1, 4, 8, 16), !running) { connections = it }
+            NumberRow(stringResource(R.string.connections), connections, "", listOf(1, 4, 8, 16), !running) { connections = it }
             HorizontalDivider(Modifier.padding(horizontal = 18.dp))
-            NumberRow("Min split size", minSplit, " MiB", listOf(4, 8, 16, 32, 64, 128, 256, 512), !running) { minSplit = it }
+            NumberRow(stringResource(R.string.min_split), minSplit, " MiB", listOf(4, 8, 16, 32, 64, 128, 256, 512), !running) { minSplit = it }
         }
 
         if (busy) {
@@ -133,35 +146,35 @@ fun DownloaderPage() {
                                 Icon(AppIcons.Extract, null, Modifier.size(26.dp))
                             }
                             Column(Modifier.weight(1f)) {
-                                Text(fileName.ifBlank { "File" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                                Text(fileName.ifBlank { stringResource(R.string.file) }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
                                 if (total.isNotBlank()) Text(total, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(if (paused) "Paused" else "Downloading", fontWeight = FontWeight.SemiBold)
+                        Text(if (paused) stringResource(R.string.paused) else stringResource(R.string.downloading), fontWeight = FontWeight.SemiBold)
                         if (percent != null) Text("$percent%", fontWeight = FontWeight.SemiBold)
                     }
                     Progress(if (paused) percent ?: 0 else percent, detail)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(onClick = { if (paused) start() else Aria2Service.send(ctx, Aria2Service.ACTION_PAUSE) },
                             colors = appButtonColors(), modifier = Modifier.weight(1f).height(46.dp)) {
-                            Text(if (paused) "Resume" else "Pause")
+                            Text(if (paused) stringResource(R.string.resume) else stringResource(R.string.pause))
                         }
                         OutlinedButton(onClick = { Aria2Service.send(ctx, Aria2Service.ACTION_CANCEL) },
-                            modifier = Modifier.weight(1f).height(46.dp)) { Text("Cancel") }
+                            modifier = Modifier.weight(1f).height(46.dp)) { Text(stringResource(R.string.dl_cancel)) }
                     }
                 }
             }
         } else {
             Button(onClick = { start() }, colors = appButtonColors(),
                 shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
-                Icon(FlasherIcons.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Download")
+                Icon(FlasherIcons.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.download))
             }
         }
         when (val s = state) {
-            is AriaState.Done -> Text("Saved to ${s.path}", fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
+            is AriaState.Done -> Text(Str.get(R.string.x_saved_to, s.path), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
             is AriaState.Failed -> SelectionContainer {
                 Text(s.message, fontSize = 12.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 4.dp))
             }

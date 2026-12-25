@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="z_allow">Разрешить</string>
+    <string name="z_later">Позже</string>
+    <string name="z_update">Обновить</string>
+    <string name="z_downloading_dots">Загрузка…</string>
+    <string name="z_downloading">Загрузка</string>
+    <string name="z_device">Устройство</string>
+    <string name="z_dark">Тёмная</string>
+    <string name="z_auto">Авто</string>
+    <string name="z_light">Светлая</string>
+</resources>

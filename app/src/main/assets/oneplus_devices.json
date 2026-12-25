@@ -553,5 +553,9 @@
         "productName": "CPH2551EEA"
       }
     ]
-  }
+  },
+  {"name": "OnePlus Nord CE 6 Lite", "variants": [{"displayName": "IN", "productModel": "CPH2943"}]},
+  {"name": "OnePlus N6", "variants": [{"displayName": "IN", "productModel": "CPH2955"}]},
+  {"name": "OnePlus N6x", "variants": [{"displayName": "IN", "productModel": "CPH2971"}]},
+  {"name": "OnePlus N6 Lite", "variants": [{"displayName": "IN", "productModel": "CPH2993"}]}
 ]

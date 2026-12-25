@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.download
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -104,16 +107,16 @@ class ResumableDownloader(private val http: OkHttpClient, private val net: Netwo
                 if (if (multi) attemptMulti(job, part, onProgress) else attempt(job, part, onProgress)) return RunResult.Completed
             } catch (e: ExpiredLink) {
                 if (downloaded(part) > bytesAtRefresh) refreshes = 0 // it moved since the last refresh, so a long download may refresh again
-                if (refreshes >= 2) return RunResult.GaveUp("Link expired or was rejected (HTTP ${e.code}). Check for the update again, then tap Retry.")
-                onProgress(before, job.total, 0, "Link expired, fetching a new one…")
-                val fresh = refresh() ?: return RunResult.GaveUp("Couldn't get a new link (HTTP ${e.code}). Try again later.")
+                if (refreshes >= 2) return RunResult.GaveUp(Str.get(R.string.x_link_rej, e.code))
+                onProgress(before, job.total, 0, Str.get(R.string.x_link_exp))
+                val fresh = refresh() ?: return RunResult.GaveUp(Str.get(R.string.x_no_link, e.code))
                 adopt(job, fresh, part, allowDifferent = true)
                 refreshes++
                 bytesAtRefresh = downloaded(part)
             } catch (e: RangeUnsupported) {
                 job.noMulti = true
                 part.delete(); segFile(part).delete()
-                onProgress(0, job.total, 0, "Server doesn't allow parallel download, using one connection")
+                onProgress(0, job.total, 0, Str.get(R.string.x_single))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
@@ -121,10 +124,10 @@ class ResumableDownloader(private val http: OkHttpClient, private val net: Netwo
                 val progressed = downloaded(part) > before
                 failures = if (progressed) 1 else failures + 1
                 if (failures > MAX_AUTO_RETRIES) {
-                    return RunResult.GaveUp("Network error: ${e.message}. Your progress is saved. Tap Retry.")
+                    return RunResult.GaveUp(Str.get(R.string.x_net, "${e.message}"))
                 }
                 val have = downloaded(part)
-                onProgress(have, job.total, 0, "Network error — retry $failures/$MAX_AUTO_RETRIES")
+                onProgress(have, job.total, 0, Str.get(R.string.x_net_retry, failures, MAX_AUTO_RETRIES))
                 net.awaitOnline(60_000)
                 delay(minOf(30_000L, 1_000L shl (failures - 1)))
             }
@@ -267,7 +270,7 @@ class ResumableDownloader(private val http: OkHttpClient, private val net: Netwo
                             cr.substringAfterLast('/', "").toLongOrNull()?.let { job.total = it }
                         }
                         200 -> {
-                            if (have > 0) { part.delete(); have = 0L; note = "Server didn't allow resuming, restarting from the beginning (file changed or Range unsupported)" }
+                            if (have > 0) { part.delete(); have = 0L; note = Str.get(R.string.x_no_resume) }
                             val len = resp.body?.contentLength() ?: -1L
                             if (len > 0) job.total = len
                             job.etag = resp.header("ETag"); job.lastModified = resp.header("Last-Modified")

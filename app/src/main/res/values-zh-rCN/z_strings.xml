@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="z_allow">允许</string>
+    <string name="z_later">稍后</string>
+    <string name="z_update">更新</string>
+    <string name="z_downloading_dots">正在下载…</string>
+    <string name="z_downloading">正在下载</string>
+    <string name="z_device">设备</string>
+    <string name="z_dark">深色</string>
+    <string name="z_auto">自动</string>
+    <string name="z_light">浅色</string>
+</resources>

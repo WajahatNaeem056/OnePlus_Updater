@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.background
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
@@ -65,7 +68,7 @@ class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
         if (!enabled) return Result.success() // switched off in Settings: do nothing
         val dev = DeviceReader.read()
         if (!dev.otaSupport.supported) return Result.success()
-        val pkg = (ServiceLocator.chain.check(dev, fullOnly = true) as? CheckResult.Found)?.pkg
+        val pkg = (ServiceLocator.chainFor(dev).check(dev, fullOnly = true) as? CheckResult.Found)?.pkg
             ?: return Result.success() // offline or nothing found: the next run tries again
         if (updateState(dev, pkg) != UpdateState.Available) return Result.success()
         val prefs = applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -82,14 +85,14 @@ class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
         val nm = NotificationManagerCompat.from(ctx)
         if (!nm.areNotificationsEnabled()) return false
         ctx.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "New OTA update", NotificationManager.IMPORTANCE_DEFAULT))
+            .createNotificationChannel(NotificationChannel(CHANNEL, Str.get(R.string.x_ch_new), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle("New OTA update available")
+            .setContentTitle(Str.get(R.string.x_new_avail))
             .setContentText(pkg.version)
             .setContentIntent(open)
             .setAutoCancel(true)

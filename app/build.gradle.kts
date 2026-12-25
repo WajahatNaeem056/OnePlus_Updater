@@ -17,8 +17,8 @@ android {
         applicationId = "com.wajahatnaeem.oneplusupdater"
         minSdk = 33
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.8.0"
+        versionCode = 6
+        versionName = "1.9.0"
         ndk { abiFilters += "arm64-v8a" }   // Flasher Builder's native tools are arm64 only
     }
 
@@ -57,6 +57,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Screens are translated step by step; untranslated text falls back to English.
+    lint { disable += "MissingTranslation" }
     buildFeatures {
         compose = true
         buildConfig = true

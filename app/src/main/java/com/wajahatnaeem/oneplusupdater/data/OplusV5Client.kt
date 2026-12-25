@@ -15,7 +15,7 @@ import org.json.JSONObject
 class OplusV5Client(private val http: OkHttpClient) {
 
     /** Blocking: call from Dispatchers.IO. [mode] is the request mode: manual / taste / server_auto / client_auto. */
-    fun query(dev: DeviceInfo, otaVersion: String, model: String, mode: String): JSONObject {
+    fun query(dev: DeviceInfo, otaVersion: String, model: String, mode: String, cos17: Boolean = false): JSONObject {
         val region = OplusV6Client.regionOf(dev.regionId) ?: error("Region ${dev.regionId} not supported on v5")
         val server = OplusServers.byId(dev.regionId) ?: error("No key for region ${dev.regionId}")
         val now = System.currentTimeMillis()
@@ -33,7 +33,8 @@ class OplusV5Client(private val http: OkHttpClient) {
         val req = Request.Builder().url("https://${region.host}/update/v5")
             .post(OplusCrypto.encryptBody(payload.toString(), session).toRequestBody("application/json; charset=utf-8".toMediaType()))
             .header("language", region.language)
-            .header("androidVersion", "unknown").header("colorOSVersion", "unknown").header("romVersion", "unknown")
+            .header("androidVersion", if (cos17) "Android 17" else "unknown").header("colorOSVersion", if (cos17) "ColorOS 17.0" else "unknown")
+            .header("romVersion", "unknown")
             .header("otaVersion", otaVersion).header("model", model).header("mode", mode)
             .header("nvCarrier", dev.nvId.trim().ifBlank { region.carrier })
             .header("infVersion", "1").header("version", "2").header("deviceId", zeros)

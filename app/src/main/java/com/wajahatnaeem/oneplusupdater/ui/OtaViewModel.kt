@@ -1,5 +1,8 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -118,9 +121,9 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
                 appLastChecked = System.currentTimeMillis(); prefs.edit().putLong("app_last_checked", appLastChecked).apply()
                 appNewerVersion = it?.version
                 if (it != null) { appUpdate = it; updateCheckMsg = null; updateCheckOk = false }
-                else { updateCheckMsg = "Up to date"; updateCheckOk = true }
+                else { updateCheckMsg = Str.get(R.string.up_to_date); updateCheckOk = true }
             }
-            .onFailure { if (manual) updateCheckMsg = "Couldn't check. Check your connection and try again." }
+            .onFailure { if (manual) updateCheckMsg = Str.get(R.string.x_no_check) }
         checkingApp = false
     }
 
@@ -143,7 +146,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         val apk = u.apkUrl
         if (apk == null) { openUrl(u.url); dismissAppUpdate(); return }
         if (!app.packageManager.canRequestPackageInstalls()) {
-            updateError = "Allow \"Install unknown apps\" for this app, then tap Update again."
+            updateError = Str.get(R.string.x_unknown)
             openUrl(null, android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                 android.net.Uri.parse("package:${app.packageName}")))
             return
@@ -159,7 +162,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
                     .setDataAndType(uri, "application/vnd.android.package-archive")
                     .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                 dismissAppUpdate()
-            } else updateError = "Download failed. Check your connection and tap Update again."
+            } else updateError = Str.get(R.string.x_upd_fail)
         }
     }
 
@@ -201,7 +204,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
             val shown = ((if (other) otherCheck else check) as? CheckUi.Result)?.r as? CheckResult.Found
             if (spec != null) {
                 // Only the server that gave this package is asked again, so the link never jumps to another source.
-                val res = ServiceLocator.chain.check(spec, fullOnly, only = pkg.source)
+                val res = ServiceLocator.chainFor(spec).check(spec, fullOnly, only = pkg.source)
                 if (res is CheckResult.Found) {
                     // One server was asked, so for the same build keep what the full check already found: changelog, patch date, source log.
                     val sameBuild = res.pkg.version == pkg.version
@@ -232,7 +235,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         private set
     private var oldAll by mutableStateOf<List<DanielRelease>>(emptyList())
     /** This phone's region only (follows the region override). */
-    val oldBuilds: List<DanielRelease> get() = oldAll.forRegion(updateSpec.regionId)
+    val oldBuilds: List<DanielRelease> get() = oldAll.forRegion(updateSpec.regionId, updateSpec.regionLabel)
     var oldError by mutableStateOf<String?>(null)
         private set
     private var oldLoading = false
@@ -262,9 +265,12 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** True for the catalog row that is this phone: same model number and same region build. */
-    fun isMyDevice(v: CatalogVariant): Boolean = !v.conflict && device.isOnePlus &&
+    fun isMyDevice(v: CatalogVariant): Boolean = !v.conflict &&
+        // OPPO rows are matched on the region code (SG, ID...), because several regions share one gateway.
+        (if (v.isOnePlusBrand) device.isOnePlus else if (v.brand.equals("Realme", true)) device.isRealme else device.isOppo) &&
         (v.productName.equals(device.product, true) ||
-            (v.productModel.equals(device.model, true) && v.regionId == device.regionId))
+            (v.productModel.equals(device.model, true) &&
+                if (v.isOnePlusBrand) v.regionId == device.regionId else v.region.equals(device.regionLabel, true)))
 
     /** Device as it will be queried on the Update tab (region override applied). */
     val updateSpec: DeviceInfo get() = device.copy(regionId = regionId ?: device.regionId)
@@ -277,6 +283,8 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     var catalogError by mutableStateOf<String?>(null)
         private set
     var query by mutableStateOf("")
+    /** Devices tab brand filter: null = All, otherwise "OnePlus", "OPPO" or "realme". */
+    var brandFilter by mutableStateOf<String?>(null)
     var selected by mutableStateOf<CatalogDevice?>(null)
         private set
     var variant by mutableStateOf<CatalogVariant?>(null)
@@ -289,9 +297,14 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             catalogLoading = true; catalogError = null
             val cache = File(app.filesDir, "oneplus_catalog.json")
+            // OPPO has its own list; if it fails the OnePlus list still loads.
+            val oppo = ServiceLocator.oppoCatalog.load(File(app.filesDir, "oppo_catalog.json")) { app.assets.open("oppo_devices.json").bufferedReader().use { it.readText() } }
+                .getOrDefault(emptyList())
+            val realme = ServiceLocator.realmeCatalog.load(File(app.filesDir, "realme_catalog.json")) { app.assets.open("realme_devices.json").bufferedReader().use { it.readText() } }
+                .getOrDefault(emptyList())
             ServiceLocator.catalog.load(cache) { app.assets.open("oneplus_devices.json").bufferedReader().use { it.readText() } }
-                .onSuccess { catalog = it }
-                .onFailure { catalogError = "Couldn't load the device list (${it.message}). Check your connection and try again." }
+                .onSuccess { catalog = it + oppo + realme }
+                .onFailure { catalogError = Str.get(R.string.x_no_list, "${it.message}") }
             catalogLoading = false
         }
     }
@@ -312,7 +325,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         private set
     private var otherOldAll by mutableStateOf<List<DanielRelease>>(emptyList())
     /** The picked variant's region only. */
-    val otherOld: List<DanielRelease> get() = otherOldAll.forRegion(variant?.regionId ?: 0)
+    val otherOld: List<DanielRelease> get() = otherOldAll.forRegion(variant?.regionId ?: 0, variant?.regionLabel.orEmpty())
 
     fun pickOtherAndroid(v: Int?) { otherAndroid = v }
 
@@ -363,13 +376,13 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         otherAndroid = null
         val spec = otherSpec ?: return
         if (variant?.conflict == true) {
-            otherCheck = CheckUi.Result(CheckResult.Failed(listOf("The device list assigns this model number to more than one device, so its region can't be confirmed. Not checking it.")))
+            otherCheck = CheckUi.Result(CheckResult.Failed(listOf(Str.get(R.string.x_dup))))
             otherCheckedAt = System.currentTimeMillis()
             return
         }
         viewModelScope.launch {
             otherCheck = CheckUi.Loading; linkFor = null; linkStatus = LinkStatus.Idle
-            val res = ServiceLocator.chain.check(spec, fullOnly)
+            val res = ServiceLocator.chainFor(spec).check(spec, fullOnly)
             otherCheck = CheckUi.Result(res); otherCheckedAt = System.currentTimeMillis()
             (res as? CheckResult.Found)?.let { checkArb(it.pkg) }
         }
@@ -380,7 +393,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         androidFilter = null
         viewModelScope.launch {
             check = CheckUi.Loading; linkFor = null; linkStatus = LinkStatus.Idle
-            val res = ServiceLocator.chain.check(updateSpec, fullOnly)
+            val res = ServiceLocator.chainFor(updateSpec).check(updateSpec, fullOnly)
             check = CheckUi.Result(res); checkedAt = System.currentTimeMillis()
             (res as? CheckResult.Found)?.let { checkArb(it.pkg) }
         }
@@ -405,9 +418,9 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun copyRawResponse() {
         val raw = ServiceLocator.oplusClient.lastRawJson
-        if (raw == null) { message = "No raw OnePlus response yet"; return }
+        if (raw == null) { message = Str.get(R.string.x_no_raw); return }
         app.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("oplus-raw", raw))
-        message = "Raw JSON copied"
+        message = Str.get(R.string.x_json)
     }
 
     /** Fallback when the automatic copy failed: copies the finished zip into public Downloads/OnePlus Updater. */
@@ -415,8 +428,8 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val f = File(path)
             message = withContext(Dispatchers.IO) {
-                runCatching { "Saved to ${store.exportToDownloads(f)}" }
-                    .getOrElse { "Export fail: ${it.message}" }
+                runCatching { Str.get(R.string.x_saved_to, store.exportToDownloads(f)) }
+                    .getOrElse { Str.get(R.string.x_export, "${it.message}") }
             }
         }
     }

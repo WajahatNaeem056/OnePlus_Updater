@@ -1,0 +1,45 @@
+package com.wajahatnaeem.oneplusupdater.data
+
+/**
+ * Region table for OPPO phones: the region label, its carrier tag (NV id) and the gateway(s) that serve it.
+ * Gateway ids are the same as [OplusServers]: 0 Global (sg host), 1 China, 2 India, 3 Europe.
+ * A region that is not listed here is never queried and never guessed.
+ *
+ * OTA-Pulse serves SG and RU from the eu host while the CLI binary lists the sg host, so those are asked on both (sg first).
+ * Documented gateways (read from the OplusUpdater CLI binary): GL, SG, RU, TR -> sg host; EU -> eu; IN -> in; CN -> cn.
+ * For every other region no server is documented, so [gateways] lists the candidates (sg, then eu) that are asked in order
+ * with the region's own tag, and [documented] is false.
+ */
+internal object OppoRegions {
+    class Info(val label: String, val tag: String, val gateways: List<Int>, val documented: Boolean = true) {
+        /** First (or only) gateway. */
+        val gateway: Int get() = gateways.first()
+    }
+
+    private val SG_THEN_EU = listOf(0, 3)
+
+    private val all = listOf(
+        Info("Global", "NVA7", listOf(0)) to "GLO",
+        Info("China", "NV97", listOf(1)) to "CN",
+        Info("India", "NV1B", listOf(2)) to "IN",
+        Info("Europe", "NV44", listOf(3)) to "EU",
+        Info("Singapore", "NV2C", SG_THEN_EU) to "SG",
+    )
+
+    private val byCode = all.associate { (info, code) -> code to info }
+
+    /** Table entry for a region code such as "SG", or null when the code is not in the table. */
+    fun of(code: String): Info? = byCode[code.trim().uppercase()]
+
+    /** Region code of a carrier tag as the phone reports it (NV2C or 00101100), or null. Tags shared by two codes give null. */
+    fun codeOfTag(raw: String): String? {
+        val id = raw.trim()
+        val tag = when {
+            id.length == 8 && id.all { it == '0' || it == '1' } -> "NV%02X".format(id.toInt(2))
+            id.length == 4 && id.startsWith("NV", ignoreCase = true) -> id.uppercase()
+            else -> return null
+        }
+        val hits = all.filter { it.first.tag == tag }
+        return hits.singleOrNull()?.second
+    }
+}

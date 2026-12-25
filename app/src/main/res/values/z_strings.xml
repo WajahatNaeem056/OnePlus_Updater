@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="z_allow">Allow</string>
+    <string name="z_later">Later</string>
+    <string name="z_update">Update</string>
+    <string name="z_downloading_dots">Downloading…</string>
+    <string name="z_downloading">Downloading</string>
+    <string name="z_device">Device</string>
+    <string name="z_dark">Dark</string>
+    <string name="z_auto">Auto</string>
+    <string name="z_light">Light</string>
+</resources>

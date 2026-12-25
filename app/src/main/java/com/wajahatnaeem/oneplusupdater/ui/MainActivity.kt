@@ -1,5 +1,9 @@
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.flasher.Str
+
+import com.wajahatnaeem.oneplusupdater.R
+import androidx.compose.ui.res.stringResource
 import com.wajahatnaeem.oneplusupdater.ui.glass.GlassFloatingBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -148,15 +152,14 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) { Root(vm) }
                 if (showBgPrompt) AlertDialog(
                     onDismissRequest = { closeBgPrompt(false) },
-                    title = { Text("Allow background running") },
+                    title = { Text(Str.get(R.string.x_bg_title)) },
                     text = {
                         Text(
-                            "To keep downloads fast after you leave the app, allow OnePlus Updater to run in the background without battery restrictions. " +
-                                "Otherwise Android can slow down or stop the download once the app is closed.",
+                            Str.get(R.string.x_bg_text),
                         )
                     },
-                    confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text("Allow") } },
-                    dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text("Not now") } },
+                    confirmButton = { TextButton(onClick = { closeBgPrompt(true) }) { Text(Str.get(R.string.z_allow)) } },
+                    dismissButton = { TextButton(onClick = { closeBgPrompt(false) }) { Text(Str.get(R.string.x_not_now)) } },
                 )
               }
             }
@@ -169,6 +172,7 @@ private fun Root(vm: OtaViewModel) {
     // Pages: 0 Home, 1 Devices, 2 Tools, 3 Settings. Flasher Builder opens inside Tools (its Build|Log switch is flasherLog).
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var flasherOpen by rememberSaveable { mutableStateOf(false) }
+    var languageOpen by rememberSaveable { mutableStateOf(false) }   // survives the restart a language change causes
     var flasherLog by rememberSaveable { mutableIntStateOf(0) }   // 0 = Build, 1 = Log
     // A page change (and its slide animation) must never turn a stray touch into a tap on the new page.
     LaunchedEffect(tab, flasherOpen) { TapGuard.block(450) }
@@ -179,19 +183,24 @@ private fun Root(vm: OtaViewModel) {
     val backdrop = rememberBackdrop()
     // GLASMIO: the pages are recorded into this layer and the liquid glass bar bends and blurs it.
     val liquid = rememberLayerBackdrop(backgroundColor = MaterialTheme.colorScheme.surface)
-    val glassItems = remember {
+    val navHome = stringResource(R.string.nav_home)
+    val navDevices = stringResource(R.string.nav_devices)
+    val navTools = stringResource(R.string.nav_tools)
+    val navSettings = stringResource(R.string.nav_settings)
+    val glassItems = remember(navHome, navDevices, navTools, navSettings) {
         listOf(
             // Home and Settings use the same Miuix symbols as KernelSU's bar.
-            MiuixIcons.Symbol.HomeScreen.toImageVector() to "Home",
-            AppIcons.Devices to "Devices",
-            AppIcons.NavExtract to "Tools",
-            MiuixIcons.Symbol.AppSettings.toImageVector() to "Settings",
+            MiuixIcons.Symbol.HomeScreen.toImageVector() to navHome,
+            AppIcons.Devices to navDevices,
+            AppIcons.NavExtract to navTools,
+            MiuixIcons.Symbol.AppSettings.toImageVector() to navSettings,
         )
     }
     val barIndex = tab
     // Tapping Tools while Flasher Builder is open goes back to the Tools list.
     val openBar: (Int) -> Unit = { if (it == 2 && tab == 2 && flasherOpen) flasherOpen = false; tab = it }
     BackHandler(enabled = flasherOpen && tab == 2) { flasherOpen = false }
+    BackHandler(enabled = languageOpen && tab == 3) { languageOpen = false }
     // Glass style: pages sit in a pager that follows the finger, and the bar's pill follows the pager.
     val pager = rememberPagerState(initialPage = barIndex) { 4 }
     var jumping by remember(pager) { mutableStateOf(false) }   // a tab tap is scrolling the pager
@@ -223,7 +232,7 @@ private fun Root(vm: OtaViewModel) {
                             FlasherPage(flasherVm, flasherNav, flasherLog, { flasherLog = it }, flasherDark, onBack = { flasherOpen = false })
                         }
                     }
-                    else -> SettingsTab(vm)
+                    else -> SettingsTab(vm, onLanguage = { languageOpen = true })
                 }
             }
         }
@@ -232,24 +241,25 @@ private fun Root(vm: OtaViewModel) {
         }
         // Full-screen Flasher Builder pages sit above the bar, like in the original app.
         FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
+        if (languageOpen && tab == 3) LanguagePage(onBack = { languageOpen = false })
     }
     vm.appUpdate?.let { u ->
         val downloading = vm.updateProgress >= 0
         AlertDialog(
             onDismissRequest = { if (!downloading) vm.dismissAppUpdate() },
-            title = { Text("New app update found") },
+            title = { Text(Str.get(R.string.x_app_upd)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Version ${u.version} is available on GitHub. Update to get the latest fixes and features.")
+                    Text(Str.get(R.string.x_app_ver, "${u.version}"))
                     if (downloading) {
                         LinearProgressIndicator(progress = { vm.updateProgress / 100f }, modifier = Modifier.fillMaxWidth())
-                        Text("Downloading ${vm.updateProgress}%")
+                        Text(Str.get(R.string.x_app_dl, "${vm.updateProgress}"))
                     }
                     vm.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             },
-            confirmButton = { TextButton(onClick = vm::startAppUpdate, enabled = !downloading) { Text(if (downloading) "Downloading…" else "Update") } },
-            dismissButton = { TextButton(onClick = vm::dismissAppUpdate, enabled = !downloading) { Text("Later") } },
+            confirmButton = { TextButton(onClick = vm::startAppUpdate, enabled = !downloading) { Text(if (downloading) Str.get(R.string.z_downloading_dots) else Str.get(R.string.z_update)) } },
+            dismissButton = { TextButton(onClick = vm::dismissAppUpdate, enabled = !downloading) { Text(Str.get(R.string.z_later)) } },
         )
     }
 }

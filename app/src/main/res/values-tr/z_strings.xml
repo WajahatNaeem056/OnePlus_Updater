@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="z_allow">İzin ver</string>
+    <string name="z_later">Daha sonra</string>
+    <string name="z_update">Güncelle</string>
+    <string name="z_downloading_dots">İndiriliyor…</string>
+    <string name="z_downloading">İndiriliyor</string>
+    <string name="z_device">Cihaz</string>
+    <string name="z_dark">Koyu</string>
+    <string name="z_auto">Otomatik</string>
+    <string name="z_light">Açık</string>
+</resources>
