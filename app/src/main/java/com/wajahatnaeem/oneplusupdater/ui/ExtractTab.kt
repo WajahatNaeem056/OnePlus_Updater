@@ -23,6 +23,7 @@ import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
 import com.wajahatnaeem.oneplusupdater.ui.kit.AppSegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import com.wajahatnaeem.oneplusupdater.ui.kit.LocalContentColor
+import com.wajahatnaeem.oneplusupdater.ui.kit.LocalTextStyle
 import androidx.compose.runtime.CompositionLocalProvider
 import android.Manifest
 import android.content.ClipboardManager
@@ -73,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
@@ -307,14 +309,16 @@ private fun OutputCard(note: String?) {
 @Composable
 private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     val cs = AppTheme.colorScheme
+    // Compact text: no extra line padding or letter spacing inside these cards.
+    val tight = LocalTextStyle.current.copy(letterSpacing = 0.sp, lineHeightStyle = LineHeightStyle.Default)
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(cs.surfaceContainer).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(24.dp), tint = cs.onSurface)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = cs.onSurface)
-            Text(subtitle, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = cs.onSurface, style = tight)
+            Text(subtitle, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant, style = tight)
         }
         Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
     }
