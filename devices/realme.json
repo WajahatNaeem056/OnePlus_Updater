@@ -27,6 +27,7 @@
   {"name": "Realme P4s", "variants": [{"displayName": "IN", "productModel": "RMX5125", "productName": "RMX5125IN"}]},
   {"name": "Realme P4x", "variants": [{"displayName": "IN", "productModel": "RMX5108", "productName": "RMX5108IN"}]},
   {"name": "Realme P4R", "variants": [{"displayName": "IN", "productModel": "RMX5266", "productName": "RMX5266IN"}]},
+  {"name": "Realme NARZO 100x", "variants": [{"displayName": "IN", "productModel": "RMX5266", "productName": "RMX5266IN"}]},
   {"name": "Realme P4 Power", "variants": [{"displayName": "IN", "productModel": "RMX5107", "productName": "RMX5107IN"}]},
   {"name": "Realme NARZO Power", "variants": [{"displayName": "IN", "productModel": "RMX5107", "productName": "RMX5107IN"}]},
   {"name": "Realme P3", "variants": [{"displayName": "IN", "productModel": "RMX5070", "productName": "RMX5070IN"}]},
