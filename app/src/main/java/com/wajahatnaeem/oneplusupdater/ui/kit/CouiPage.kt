@@ -1,5 +1,10 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBars
@@ -43,43 +48,28 @@ import com.itos.coui.topappbar.TopAppBarButton
 import com.wajahatnaeem.oneplusupdater.ui.AppIcons
 import com.itos.coui.text.Text as CouiText
 
-/** A page with COUI's collapsing large title. [content] gets the padding its scrolling body must apply. */
+/** A sub page with the back button and large title on one line. [content] gets the padding its scrolling body must apply. */
 @Composable
 fun CouiTitlePage(
     title: String, scrollState: ScrollableState, onBack: (() -> Unit)? = null, bottom: Dp = 104.dp,
     content: @Composable (Modifier, PaddingValues) -> Unit,
 ) {
-    val behavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scrollState)
-    val density = LocalDensity.current
     val room = bottom + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    CouiScaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,   // keeps AMOLED black
-        topBar = {
-            val navigation: @Composable () -> Unit = {
+    val padding = PaddingValues(start = 16.dp, end = 16.dp, bottom = room)
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
-                    if (Build.VERSION.SDK_INT >= 34) {
-                        TopAppBarButton(onClick = onBack) { Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp)) }
-                    } else FilledTonalButton(onClick = onBack) { Icon(AppIcons.ArrowBack, "Back", Modifier.size(20.dp)) }
+                    IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+                    }
+                    Spacer(Modifier.width(14.dp))
                 }
+                Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
-            LargeTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = navigation, scrollBehavior = behavior,
-            )
-        },
-    ) { inner ->
-        val top = remember(behavior, inner, density) { behavior.state.contentPadding(inner, density) }
-        val padding = remember(top, room) {
-            object : PaddingValues {
-                override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 16.dp
-                override fun calculateRightPadding(layoutDirection: LayoutDirection) = 16.dp
-                override fun calculateTopPadding() = top.calculateTopPadding()
-                override fun calculateBottomPadding() = room
-            }
-        }
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            content(Modifier.fillMaxSize().nestedScroll(behavior.nestedScrollConnection), padding)
+            content(Modifier.weight(1f).fillMaxWidth(), padding)
         }
     }
 }
