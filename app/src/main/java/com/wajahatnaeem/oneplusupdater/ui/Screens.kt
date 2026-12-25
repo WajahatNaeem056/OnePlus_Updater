@@ -182,7 +182,7 @@ fun UpdateTab(vm: OtaViewModel) {
         item {
             val checkButton: @Composable () -> Unit = {
                 Button(onClick = vm::checkUpdate, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
-,
+
                     enabled = vm.check != CheckUi.Loading) {
                     Icon(AppIcons.Refresh, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                     Text(if (vm.check == CheckUi.Loading) stringResource(R.string.checking_servers) else if (vm.check is CheckUi.Result) stringResource(R.string.check_again) else stringResource(R.string.check_update))
@@ -407,7 +407,7 @@ fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
                                 }
                             }
                             FilledTonalButton(onClick = { vm.checkAppUpdate() }, enabled = !vm.checkingApp, modifier = Modifier.height(36.dp),
-, contentPadding = PaddingValues(horizontal = 14.dp)) {
+                    contentPadding = PaddingValues(horizontal = 14.dp)) {
                                 if (vm.checkingApp) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 else Icon(AppIcons.Refresh, null, Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))

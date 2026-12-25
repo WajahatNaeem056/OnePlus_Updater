@@ -94,12 +94,13 @@ fun OutlinedButton(
 @Composable
 fun TextButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    shape: Shape? = null, content: @Composable RowScope.() -> Unit,
+    shape: Shape? = null, contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
+    content: @Composable RowScope.() -> Unit,
 ) {
     val color = AppTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f)
     Row(
         modifier.clickable(interactionSource = null, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 14.dp),
+            .padding(contentPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalContentColor provides color, LocalTextStyle provides AppTheme.typography.labelLarge) { content() }

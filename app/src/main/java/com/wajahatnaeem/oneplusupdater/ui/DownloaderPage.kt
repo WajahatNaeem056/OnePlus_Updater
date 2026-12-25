@@ -154,7 +154,7 @@ fun DownloaderPage() {
                     Progress(if (paused) percent ?: 0 else percent, detail)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(onClick = { if (paused) start() else Aria2Service.send(ctx, Aria2Service.ACTION_PAUSE) },
-, modifier = Modifier.weight(1f).height(46.dp)) {
+                    modifier = Modifier.weight(1f).height(46.dp)) {
                             Text(if (paused) stringResource(R.string.resume) else stringResource(R.string.pause))
                         }
                         OutlinedButton(onClick = { Aria2Service.send(ctx, Aria2Service.ACTION_CANCEL) },
