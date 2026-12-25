@@ -2,7 +2,6 @@ package com.wajahatnaeem.oneplusupdater.ui
 
 import com.wajahatnaeem.oneplusupdater.ui.kit.Surface
 import com.wajahatnaeem.oneplusupdater.ui.kit.PlainNavBar
-import com.itos.coui.icons.CouiIcons
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.requiredWidth
 import com.itos.coui.navigation.NavigationBar as CouiNavigationBar
@@ -174,14 +173,13 @@ private fun Root(vm: OtaViewModel) {
     val navDevices = stringResource(R.string.nav_devices)
     val navTools = stringResource(R.string.nav_tools)
     val navSettings = stringResource(R.string.nav_settings)
-    val devicesIcon = CouiIcons.Filled.MultiPhone
-    val settingsIcon = CouiIcons.Filled.Setting
-    val navItems = remember(navHome, navDevices, navTools, navSettings, devicesIcon, settingsIcon) {
+    // Theme Store style: the selected tab has a filled icon, the others are outlined.
+    val navItems = remember(navHome, navDevices, navTools, navSettings) {
         listOf(
-            CouiNavigationItem(navHome, NavIcons.HomeLarge),
-            CouiNavigationItem(navDevices, devicesIcon),
-            CouiNavigationItem(navTools, NavIcons.ToolsFilled),
-            CouiNavigationItem(navSettings, settingsIcon),
+            CouiNavigationItem(navHome, NavIcons.HomeLargeOutline, NavIcons.HomeLarge),
+            CouiNavigationItem(navDevices, NavIcons.Devices, NavIcons.DevicesFilled),
+            CouiNavigationItem(navTools, NavIcons.Tools, NavIcons.ToolsFilled),
+            CouiNavigationItem(navSettings, NavIcons.Settings, NavIcons.SettingsFilled),
         )
     }
     val barIndex = tab
@@ -232,7 +230,9 @@ private fun Root(vm: OtaViewModel) {
                 containerColor = AppTheme.colorScheme.background,
                 bottomBar = {
                     // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
-                    CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar)
+                    CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
+                        selectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 1f),
+                        unselectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 0.55f))
                 },
             ) { _ -> pages() }
         } else {

@@ -45,13 +45,13 @@ fun Surface(
 fun PlainNavBar(items: List<CouiNavigationItem>, selectedIndex: Int, onSelection: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().background(AppTheme.colorScheme.surfaceContainer).navigationBarsPadding()) {
         items.forEachIndexed { i, item ->
-            val tint = if (i == selectedIndex) CouiTheme.colorScheme.controlAccent else AppTheme.colorScheme.onSurfaceVariant
+            val tint = if (i == selectedIndex) AppTheme.colorScheme.onSurface else AppTheme.colorScheme.onSurface.copy(alpha = 0.55f)
             Column(
                 Modifier.weight(1f).selectable(selected = i == selectedIndex, interactionSource = null, indication = null,
                     role = Role.Tab, onClick = { onSelection(i) }).padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(item.icon, null, tint = tint)
+                Icon(if (i == selectedIndex) item.selectedIcon else item.icon, null, tint = tint)
                 Text(item.title, color = tint, style = AppTheme.typography.labelMedium)
             }
         }
