@@ -212,7 +212,7 @@ fun CircularProgressIndicator(modifier: Modifier = Modifier, strokeWidth: Dp = 4
 fun PillDropdown(expanded: Boolean, onDismiss: () -> Unit, labels: List<String>, selectedIndex: Int, onPick: (Int) -> Unit) {
     CouiMenu(
         expanded = expanded, onDismissRequest = onDismiss,
-        items = labels.mapIndexed { i, text -> CouiMenuItem(value = i, text = text, selected = i == selectedIndex) },
+        items = labels.mapIndexed { i, text -> CouiMenuItem(value = i, text = text) },
         onItemClick = { onPick(it.value) },
     )
 }

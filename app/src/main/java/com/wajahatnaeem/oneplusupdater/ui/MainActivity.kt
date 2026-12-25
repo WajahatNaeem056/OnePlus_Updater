@@ -23,6 +23,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.wajahatnaeem.oneplusupdater.flasher.data.MainViewModel as FlasherViewModel
@@ -224,27 +225,29 @@ private fun Root(vm: OtaViewModel) {
             }
         }
     }
-    Box(Modifier.fillMaxSize()) {
-        // The floating COUI bar needs Android 14; Android 13 gets a plain bar.
-        if (Build.VERSION.SDK_INT >= 34) {
-            CouiScaffold(
-                containerColor = AppTheme.colorScheme.background,
-                bottomBar = {
-                    // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
-                    CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
-                        selectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 1f),
-                        unselectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 0.55f))
-                },
-            ) { _ -> pages() }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f)) { pages() }
-                PlainNavBar(navItems, barIndex, openBar)
+    ProvideCouiMenuBackdrop { windowSource ->
+        Box(Modifier.fillMaxSize().then(windowSource).background(AppTheme.colorScheme.background)) {
+            // The floating COUI bar needs Android 14; Android 13 gets a plain bar.
+            if (Build.VERSION.SDK_INT >= 34) {
+                CouiScaffold(
+                    containerColor = AppTheme.colorScheme.background,
+                    bottomBar = {
+                        // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
+                        CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
+                            selectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 1f),
+                            unselectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+                    },
+                ) { _ -> pages() }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f)) { pages() }
+                    PlainNavBar(navItems, barIndex, openBar)
+                }
             }
+            // Full-screen Flasher Builder pages sit above the bar, like in the original app.
+            FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
+            if (languageOpen && tab == 3) LanguagePage(onBack = { languageOpen = false })
         }
-        // Full-screen Flasher Builder pages sit above the bar, like in the original app.
-        FlasherOverlays(flasherVm, flasherNav, visible = tab == 2 && flasherOpen, dark = flasherDark)
-        if (languageOpen && tab == 3) LanguagePage(onBack = { languageOpen = false })
     }
     vm.appUpdate?.let { u ->
         val downloading = vm.updateProgress >= 0
