@@ -61,8 +61,8 @@ fun CouiTitlePage(
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-                        Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+                    IconButton(onClick = onBack, modifier = Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        Icon(AppIcons.ArrowBack, "Back", Modifier.size(20.dp))
                     }
                     Spacer(Modifier.width(14.dp))
                 }

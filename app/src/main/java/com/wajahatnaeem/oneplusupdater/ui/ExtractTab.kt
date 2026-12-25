@@ -313,14 +313,14 @@ private fun OutputCard(note: String?) {
 @Composable
 private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(cs.surfaceContainer).clickable(onClick = onClick).padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(cs.surfaceContainer).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(24.dp), tint = cs.onSurface)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = cs.onSurface)
-            Text(subtitle, fontSize = 13.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
+            Text(subtitle, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
         }
         Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
     }
