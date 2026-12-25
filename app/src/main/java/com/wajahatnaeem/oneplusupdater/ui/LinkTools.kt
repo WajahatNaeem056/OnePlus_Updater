@@ -23,10 +23,10 @@ object LinkTools {
     fun shareText(deviceLabel: String, pkg: OtaPackage, url: String): String = buildString {
         appendLine(deviceLabel)
         appendLine(pkg.version)
-        appendLine("${if (pkg.isFull) "Full OTA" else "OTA"} · ${bytes(pkg.sizeBytes)}")
+        appendLine("${if (pkg.isFull) Str.get(R.string.z_full_ota) else "OTA"} · ${bytes(pkg.sizeBytes)}")
         pkg.md5?.let { appendLine("MD5: $it") }
-        appendLine("Download link: $url")
-        append("Link may expire in 15–30 minutes. Verify the MD5 after downloading.")
+        appendLine(Str.get(R.string.z_share_link, url))
+        append(Str.get(R.string.z_share_note))
     }
 
     fun share(ctx: Context, text: String) {

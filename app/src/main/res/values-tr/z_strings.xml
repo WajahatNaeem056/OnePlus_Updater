@@ -9,4 +9,24 @@
     <string name="z_dark">Koyu</string>
     <string name="z_auto">Otomatik</string>
     <string name="z_light">Açık</string>
+    <string name="z_check_every">Kontrol sıklığı</string>
+    <string name="z_off">Kapalı</string>
+    <string name="z_min">%d dk</string>
+    <string name="z_hour">%d sa</string>
+    <string name="z_of">%1$s / %2$s</string>
+    <string name="z_of_saved">%1$s / %2$s kaydedildi</string>
+    <string name="z_left_hm">yaklaşık %1$d sa %2$d dk kaldı</string>
+    <string name="z_left_h">yaklaşık %d sa kaldı</string>
+    <string name="z_left_m">yaklaşık %d dk kaldı</string>
+    <string name="z_left_less">bir dakikadan az kaldı</string>
+    <string name="z_link_old">Yeni bağlantı alınamadı, sonuncusu kopyalandı.</string>
+    <string name="z_link_fail">Bu sürüm için çalışan bir bağlantı alınamadı.</string>
+    <string name="z_old_fail">Eski sürümler yüklenemedi (%s)</string>
+    <string name="z_share_link">İndirme bağlantısı: %s</string>
+    <string name="z_share_note">Bağlantının süresi 15–30 dakika içinde dolabilir. İndirdikten sonra MD5 değerini doğrulayın.</string>
+    <string name="z_full_ota">Tam OTA</string>
+    <string name="z_link">Bağlantı</string>
+    <string name="z_path">Dosya yolu</string>
+    <string name="z_safe">Güvenli</string>
+    <string name="z_protected">Korumalı</string>
 </resources>

@@ -156,7 +156,7 @@ fun UpdateTab(vm: OtaViewModel) {
                         Text(vm.device.marketName.ifBlank { vm.device.model }, style = AppTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Chip(vm.device.model)
-                            if (vm.device.otaSupport.supported) Chip(Str.get(R.string.x_region, vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }))
+                            if (vm.device.otaSupport.supported) Chip(Str.get(R.string.x_region, regionText(vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) })))
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             DeviceInfoRow(AppIcons.Android, stringResource(R.string.android_version), "Android ${Build.VERSION.RELEASE}", mono = false)
@@ -210,6 +210,15 @@ fun UpdateTab(vm: OtaViewModel) {
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp)) }
     }
 }
+
+/** Translated region name; codes and unknown names are shown as they are. */
+private fun regionText(label: String): String = when (label) {
+    "Global" -> R.string.region_glo; "Europe" -> R.string.region_eu; "India" -> R.string.region_in; "China" -> R.string.region_cn
+    "Indonesia" -> R.string.region_id; "Japan" -> R.string.region_jp; "Mexico" -> R.string.region_mx; "Malaysia" -> R.string.region_my
+    "Singapore" -> R.string.region_sg; "Thailand" -> R.string.region_th; "Taiwan" -> R.string.region_tw; "Vietnam" -> R.string.region_vn
+    "North America" -> R.string.region_na; "Asia Pacific" -> R.string.region_apc
+    else -> null
+}?.let { Str.get(it) } ?: label
 
 internal fun regionName(id: Int) = when (id) { 1 -> "CN"; 2 -> "IN"; 3 -> "EU"; else -> "Global" }
 
@@ -286,7 +295,7 @@ fun OtherTab(vm: OtaViewModel) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         vm.variant?.let { v ->
                             Text("${sel.name} (${v.code})", style = AppTheme.typography.titleMedium)
-                            Text(Str.get(R.string.x_model, "${v.modelShown}", "${v.label}"), style = AppTheme.typography.bodySmall)
+                            Text(Str.get(R.string.x_model, "${v.modelShown}", regionText(v.label)), style = AppTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -494,7 +503,7 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
             )
           }
         },
-    ) { ItemTitle("Check every") }
+    ) { ItemTitle(stringResource(R.string.z_check_every)) }
 }
 
 /** "Last checked today, 8:42 AM" / "Last checked 5 Dec, 8:42 AM" / "Not checked yet". */
@@ -567,7 +576,7 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         pkg.fileName.takeIf { !it.equals("downloadCheck", ignoreCase = true) }?.let { InfoLine(Str.get(R.string.x_file_name, it)) }
         pkg.md5?.let { InfoLine("MD5: $it") }
-        InfoLine(Str.get(R.string.x_source, pkg.source.label), maxLines = 3)
+        InfoLine(Str.get(R.string.x_source, pkg.source.label.replace("backup", Str.get(R.string.backup))), maxLines = 3)
     }
 }
 
@@ -950,7 +959,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                                     Icon(AppIcons.Download, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.download))
                                 }
-                                OutlinedButton(onClick = { vm.copyOldLink(r.url) { LinkTools.copy(ctx, "Link", it) } }, shape = RoundedCornerShape(24.dp), modifier = Modifier) {
+                                OutlinedButton(onClick = { vm.copyOldLink(r.url) { LinkTools.copy(ctx, Str.get(R.string.z_link), it) } }, shape = RoundedCornerShape(24.dp), modifier = Modifier) {
                                     Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                                     Text(stringResource(R.string.copy))
                                 }
@@ -1003,7 +1012,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     }
                     Progress(s.done, s.total)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${if (s.done <= 0) "0 MB" else fmt(s.done)} of ${fmt(s.total)}", style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                        Text(Str.get(R.string.z_of, if (s.done <= 0) "0 MB" else fmt(s.done), fmt(s.total)), style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         Text(if (s.bps > 0) "%.1f MB/s".format(s.bps / 1048576.0) else "…", style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     }
                     s.note?.let { Text(it, color = cs.tertiary) }
@@ -1021,7 +1030,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                         Text(stringResource(R.string.paused), style = AppTheme.typography.bodyMedium, color = cs.tertiary)
                     }
                     Progress(s.done, s.total, color = cs.tertiary)
-                    Text("${fmt(s.done)} of ${fmt(s.total)} saved · ${s.reason}", style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    Text(Str.get(R.string.z_of_saved, fmt(s.done), fmt(s.total)) + " · " + s.reason, style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = vm::resume, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.resume)) }
                         TextButton(onClick = vm::cancel, modifier = Modifier) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
@@ -1063,7 +1072,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                                 Icon(AppIcons.Folder, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.open_dl))
                             }
-                            FilledTonalButton(onClick = { LinkTools.copy(ctx, "Path", s.path) }, shape = RoundedCornerShape(24.dp), modifier = Modifier) {
+                            FilledTonalButton(onClick = { LinkTools.copy(ctx, Str.get(R.string.z_path), s.path) }, shape = RoundedCornerShape(24.dp), modifier = Modifier) {
                                 Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.path))
                             }
@@ -1083,10 +1092,10 @@ internal fun etaText(done: Long, total: Long, bps: Long): String? {
     val h = secs / 3600
     val m = (secs % 3600) / 60
     return when {
-        h > 0 && m > 0 -> "about ${h}h ${m}m left"
-        h > 0 -> "about ${h}h left"
-        m > 0 -> "about ${m}m left"
-        else -> "less than a minute left"
+        h > 0 && m > 0 -> Str.get(R.string.z_left_hm, h.toInt(), m.toInt())
+        h > 0 -> Str.get(R.string.z_left_h, h.toInt())
+        m > 0 -> Str.get(R.string.z_left_m, m.toInt())
+        else -> Str.get(R.string.z_left_less)
     }
 }
 

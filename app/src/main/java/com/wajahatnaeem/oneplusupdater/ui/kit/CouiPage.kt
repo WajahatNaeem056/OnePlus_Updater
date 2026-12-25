@@ -1,5 +1,7 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import com.wajahatnaeem.oneplusupdater.R
+import com.wajahatnaeem.oneplusupdater.flasher.Str
 import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
@@ -61,12 +63,12 @@ private fun BackButton(onBack: () -> Unit) {
             Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(background))
             TopAppBarButton(onClick = onBack, backdrop = backdrop,
                 style = style.copy(contentColor = AppTheme.colorScheme.onSurface)) {
-                Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+                Icon(AppIcons.ArrowBack, Str.get(R.string.back), Modifier.size(24.dp))
             }
         }
     } else {
         IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(AppTheme.colorScheme.surfaceContainerHigh)) {
-            Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+            Icon(AppIcons.ArrowBack, Str.get(R.string.back), Modifier.size(24.dp))
         }
     }
 }

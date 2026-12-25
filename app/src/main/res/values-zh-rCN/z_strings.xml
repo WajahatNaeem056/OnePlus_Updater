@@ -9,4 +9,24 @@
     <string name="z_dark">深色</string>
     <string name="z_auto">自动</string>
     <string name="z_light">浅色</string>
+    <string name="z_check_every">检查间隔</string>
+    <string name="z_off">关闭</string>
+    <string name="z_min">%d 分钟</string>
+    <string name="z_hour">%d 小时</string>
+    <string name="z_of">%1$s / %2$s</string>
+    <string name="z_of_saved">已保存 %1$s / %2$s</string>
+    <string name="z_left_hm">剩余约 %1$d 小时 %2$d 分钟</string>
+    <string name="z_left_h">剩余约 %d 小时</string>
+    <string name="z_left_m">剩余约 %d 分钟</string>
+    <string name="z_left_less">剩余不到 1 分钟</string>
+    <string name="z_link_old">无法获取新链接，已复制上一个链接。</string>
+    <string name="z_link_fail">无法获取此版本的可用链接。</string>
+    <string name="z_old_fail">无法加载旧版本（%s）</string>
+    <string name="z_share_link">下载链接：%s</string>
+    <string name="z_share_note">链接可能在 15–30 分钟后失效。下载后请校验 MD5。</string>
+    <string name="z_full_ota">完整 OTA 包</string>
+    <string name="z_link">链接</string>
+    <string name="z_path">路径</string>
+    <string name="z_safe">安全</string>
+    <string name="z_protected">受保护</string>
 </resources>

@@ -9,4 +9,24 @@
     <string name="z_dark">Dark</string>
     <string name="z_auto">Auto</string>
     <string name="z_light">Light</string>
+    <string name="z_check_every">Check every</string>
+    <string name="z_off">Off</string>
+    <string name="z_min">%d min</string>
+    <string name="z_hour">%d h</string>
+    <string name="z_of">%1$s of %2$s</string>
+    <string name="z_of_saved">%1$s of %2$s saved</string>
+    <string name="z_left_hm">about %1$d h %2$d m left</string>
+    <string name="z_left_h">about %d h left</string>
+    <string name="z_left_m">about %d m left</string>
+    <string name="z_left_less">less than a minute left</string>
+    <string name="z_link_old">Couldn\'t get a fresh link, copied the last one.</string>
+    <string name="z_link_fail">Couldn\'t get a working link for this build.</string>
+    <string name="z_old_fail">Couldn\'t load older builds (%s)</string>
+    <string name="z_share_link">Download link: %s</string>
+    <string name="z_share_note">Link may expire in 15–30 minutes. Verify the MD5 after downloading.</string>
+    <string name="z_full_ota">Full OTA</string>
+    <string name="z_link">Link</string>
+    <string name="z_path">Path</string>
+    <string name="z_safe">Safe</string>
+    <string name="z_protected">Protected</string>
 </resources>

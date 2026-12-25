@@ -9,4 +9,24 @@
     <string name="z_dark">داكن</string>
     <string name="z_auto">تلقائي</string>
     <string name="z_light">فاتح</string>
+    <string name="z_check_every">التحقق كل</string>
+    <string name="z_off">إيقاف</string>
+    <string name="z_min">%d دقيقة</string>
+    <string name="z_hour">%d ساعة</string>
+    <string name="z_of">%1$s من %2$s</string>
+    <string name="z_of_saved">تم حفظ %1$s من %2$s</string>
+    <string name="z_left_hm">بقي حوالي %1$d س %2$d د</string>
+    <string name="z_left_h">بقي حوالي %d س</string>
+    <string name="z_left_m">بقي حوالي %d د</string>
+    <string name="z_left_less">بقي أقل من دقيقة</string>
+    <string name="z_link_old">تعذّر الحصول على رابط جديد، تم نسخ الرابط الأخير.</string>
+    <string name="z_link_fail">تعذّر الحصول على رابط صالح لهذا الإصدار.</string>
+    <string name="z_old_fail">تعذّر تحميل الإصدارات الأقدم (%s)</string>
+    <string name="z_share_link">رابط التنزيل: %s</string>
+    <string name="z_share_note">قد تنتهي صلاحية الرابط خلال 15–30 دقيقة. تحقّق من MD5 بعد التنزيل.</string>
+    <string name="z_full_ota">تحديث OTA كامل</string>
+    <string name="z_link">الرابط</string>
+    <string name="z_path">المسار</string>
+    <string name="z_safe">آمن</string>
+    <string name="z_protected">محمي</string>
 </resources>

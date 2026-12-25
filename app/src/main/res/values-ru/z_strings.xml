@@ -9,4 +9,24 @@
     <string name="z_dark">Тёмная</string>
     <string name="z_auto">Авто</string>
     <string name="z_light">Светлая</string>
+    <string name="z_check_every">Проверять каждые</string>
+    <string name="z_off">Выкл.</string>
+    <string name="z_min">%d мин</string>
+    <string name="z_hour">%d ч</string>
+    <string name="z_of">%1$s из %2$s</string>
+    <string name="z_of_saved">Сохранено %1$s из %2$s</string>
+    <string name="z_left_hm">осталось около %1$d ч %2$d мин</string>
+    <string name="z_left_h">осталось около %d ч</string>
+    <string name="z_left_m">осталось около %d мин</string>
+    <string name="z_left_less">осталось меньше минуты</string>
+    <string name="z_link_old">Не удалось получить новую ссылку, скопирована последняя.</string>
+    <string name="z_link_fail">Не удалось получить рабочую ссылку для этой сборки.</string>
+    <string name="z_old_fail">Не удалось загрузить старые сборки (%s)</string>
+    <string name="z_share_link">Ссылка для скачивания: %s</string>
+    <string name="z_share_note">Ссылка может устареть через 15–30 минут. Проверьте MD5 после скачивания.</string>
+    <string name="z_full_ota">Полное OTA</string>
+    <string name="z_link">Ссылка</string>
+    <string name="z_path">Путь</string>
+    <string name="z_safe">Безопасно</string>
+    <string name="z_protected">Защищено</string>
 </resources>

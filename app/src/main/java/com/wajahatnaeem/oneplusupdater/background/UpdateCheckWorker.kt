@@ -35,7 +35,9 @@ import java.util.concurrent.TimeUnit
 /** Turns the periodic background check on or off. WorkManager keeps the schedule across app restarts and reboots. */
 object UpdateScheduler {
     /** minutes to label. 0 = off. Android's minimum for periodic work is 15 minutes. */
-    val options = listOf(0 to "Off", 15 to "15 min", 30 to "30 min", 60 to "1 h", 180 to "3 h", 360 to "6 h", 720 to "12 h", 1440 to "24 h")
+    val options get() = listOf(0, 15, 30, 60, 180, 360, 720, 1440).map {
+        it to when { it == 0 -> Str.get(R.string.z_off); it < 60 -> Str.get(R.string.z_min, it); else -> Str.get(R.string.z_hour, it / 60) }
+    }
     /** What the "Check every" menu offers, in minutes. Shorter than 1 hour only drains battery for no gain. */
     val choices = listOf(60, 180, 360, 720, 1440)
     private const val NAME = "ota_background_check"

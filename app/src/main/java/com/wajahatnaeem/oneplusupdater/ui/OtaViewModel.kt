@@ -207,7 +207,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
                     use = if (sameBuild) res.pkg.copy(changelog = res.pkg.changelog ?: pkg.changelog, securityPatch = res.pkg.securityPatch ?: pkg.securityPatch) else res.pkg
                     val result = CheckResult.Found(use, if (sameBuild) shown?.notes ?: res.notes else res.notes)
                     if (other) { otherCheck = CheckUi.Result(result); otherCheckedAt = System.currentTimeMillis() } else { check = CheckUi.Result(result); checkedAt = System.currentTimeMillis() }
-                } else message = "Couldn't get a fresh link, copied the last one."
+                } else message = Str.get(R.string.z_link_old)
             }
             linkFor = use.url
             val s = if (use.url.contains("/downloadCheck", ignoreCase = true))
@@ -243,7 +243,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         if (!url.contains("/downloadCheck", ignoreCase = true)) { action(url); return }
         viewModelScope.launch {
             val s = ServiceLocator.linkResolver.resolve(url)
-            if (s is LinkStatus.Live) action(s.finalUrl) else message = "Couldn't get a working link for this build."
+            if (s is LinkStatus.Live) action(s.finalUrl) else message = Str.get(R.string.z_link_fail)
         }
     }
 
@@ -255,7 +255,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
             oldLoading = true; oldError = null
             ServiceLocator.daniel.releases(model)
                 .onSuccess { oldAll = it }
-                .onFailure { oldError = "Couldn't load older builds (${it.message})" }
+                .onFailure { oldError = Str.get(R.string.z_old_fail, "${it.message}") }
             oldLoading = false
         }
     }
@@ -363,8 +363,8 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         val r = arbChecker.check(url)
         return when {
             r == null -> "ARB N/A"
-            r.arb == 0 -> "ARB 0 · Safe"
-            else -> "ARB ${r.arb} · Protected"
+            r.arb == 0 -> "ARB 0 · " + Str.get(R.string.z_safe)
+            else -> "ARB ${r.arb} · " + Str.get(R.string.z_protected)
         }
     }
 

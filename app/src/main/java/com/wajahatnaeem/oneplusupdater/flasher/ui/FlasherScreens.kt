@@ -337,9 +337,9 @@ private fun M3LinkField(label: String, value: String, onValue: (String) -> Unit)
         trailingIcon = {
             // One icon only, follows the field live: empty -> Paste, has text -> Clear (X).
             if (value.isEmpty()) {
-                IconButton(onClick = { clip.getText()?.text?.trim()?.takeIf { it.isNotEmpty() }?.let(onValue) }) { Icon(FlasherIcons.Paste, "Paste") }
+                IconButton(onClick = { clip.getText()?.text?.trim()?.takeIf { it.isNotEmpty() }?.let(onValue) }) { Icon(FlasherIcons.Paste, Str.get(R.string.paste)) }
             } else {
-                IconButton(onClick = { onValue("") }) { Icon(FlasherIcons.Close, "Clear") }
+                IconButton(onClick = { onValue("") }) { Icon(FlasherIcons.Close, Str.get(R.string.clear)) }
             }
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
