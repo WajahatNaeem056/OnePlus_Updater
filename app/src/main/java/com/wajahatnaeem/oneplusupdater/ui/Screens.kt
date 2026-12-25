@@ -15,7 +15,6 @@ import com.wajahatnaeem.oneplusupdater.ui.kit.CircularProgressIndicator
 import androidx.compose.runtime.CompositionLocalProvider
 import com.wajahatnaeem.oneplusupdater.ui.kit.LocalContentColor
 import com.itos.coui.theme.CouiColor
-import com.itos.coui.sheet.BottomSheet
 import com.wajahatnaeem.oneplusupdater.ui.kit.CouiPage
 import com.wajahatnaeem.oneplusupdater.ui.kit.Group
 import com.wajahatnaeem.oneplusupdater.ui.kit.GroupTitle
@@ -702,14 +701,18 @@ private fun ChangelogRow(content: @Composable () -> Unit) {
             ItemTitle(stringResource(R.string.changelog))
         }
     }
-    if (open) {
-        val visible = remember { mutableStateOf(true) }
-        BottomSheet(visible = visible, onDismissRequest = { open = false }, material = null, scrollableContent = false) {
-            CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
-                val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.7f).dp
-                Text(stringResource(R.string.changelog), style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-                Column(Modifier.heightIn(max = maxH).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp)) { content() }
+    if (open) androidx.compose.ui.window.Dialog(
+        onDismissRequest = { open = false },
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.82f).dp
+        Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.padding(horizontal = 10.dp).fillMaxWidth().heightIn(max = maxH)) {
+            Column(Modifier.padding(vertical = 12.dp)) {
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.changelog), style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { open = false }) { Text("✕", style = AppTheme.typography.titleLarge, color = cs.onSurface) }
+                }
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) { content() }
             }
         }
     }
