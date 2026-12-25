@@ -137,7 +137,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
         }
 
         if (page == 0) {
-            item { ToolCard(WrenchIcon, "Flasher Builder", stringResource(R.string.builder_card)) { onOpenFlasher() } }
+            item { ToolCard(FlasherIcons.Build, "Flasher Builder", stringResource(R.string.builder_card)) { onOpenFlasher() } }
             item { ToolCard(FlasherIcons.Download, stringResource(R.string.downloader), stringResource(R.string.downloader_card)) { page = 1 } }
             item { ToolCard(AppIcons.Extract, stringResource(R.string.partition), stringResource(R.string.partition_card)) { page = 2 } }
         }
@@ -315,7 +315,7 @@ private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
     val cs = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(cs.surfaceContainer).clickable(onClick = onClick).padding(8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(24.dp), tint = cs.onSurface)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -325,13 +325,6 @@ private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, titl
         Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
     }
 }
-
-private val WrenchIcon by lazy {
-    androidx.compose.ui.graphics.vector.ImageVector.Builder("Wrench", 24.dp, 24.dp, 24f, 24f)
-        .addPath(pathData = androidx.compose.ui.graphics.vector.addPathNodes("M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"),
-            fill = androidx.compose.ui.graphics.SolidColor(Color.Black)).build()
-}
-
 
 /** From link / local zip switch. */
 @Composable
