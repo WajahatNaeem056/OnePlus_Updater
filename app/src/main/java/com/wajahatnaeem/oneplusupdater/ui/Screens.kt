@@ -789,7 +789,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                 val headText = when (us) {
                     UpdateState.UpToDate -> stringResource(R.string.sys_ok)
                     UpdateState.Available -> stringResource(R.string.new_found)
-                    UpdateState.Unknown -> stringResource(R.string.found)
+                    UpdateState.Unknown -> stringResource(R.string.new_found)
                 }
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Status line: plain row, no box
