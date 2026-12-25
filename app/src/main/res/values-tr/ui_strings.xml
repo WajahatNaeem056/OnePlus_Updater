@@ -21,6 +21,7 @@
     <string name="up_to_date">Güncel</string>
     <string name="checking">Denetleniyor…</string>
     <string name="check_now">Şimdi denetle</string>
+    <string name="update_now">Şimdi güncelle</string>
     <string name="not_checked">Henüz denetlenmedi</string>
     <string name="checked_today">Bugün %s denetlendi</string>
     <string name="checked_on">%1$s %2$s denetlendi</string>

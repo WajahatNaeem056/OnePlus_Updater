@@ -394,25 +394,37 @@ fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
                                 val err = vm.updateCheckMsg?.takeIf { !vm.updateCheckOk }
                                 Text("OnePlus Updater", fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(stringResource(R.string.version, com.wajahatnaeem.oneplusupdater.BuildConfig.VERSION_NAME), fontSize = 13.sp, color = AppTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                                Text(err ?: lastCheckedText(LocalContext.current, vm.appLastChecked), fontSize = 13.sp, lineHeight = 17.sp,
+                                val newer = vm.appNewerVersion
+                                val status = err ?: when {
+                                    newer != null -> stringResource(R.string.update_available, newer)
+                                    vm.updateCheckOk -> stringResource(R.string.up_to_date) + " · " +
+                                        java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date(vm.appLastChecked))
+                                    else -> lastCheckedText(LocalContext.current, vm.appLastChecked)
+                                }
+                                Text(status, fontSize = 13.sp, lineHeight = 17.sp,
                                     maxLines = if (err != null) 2 else 1, overflow = TextOverflow.Ellipsis,
-                                    color = if (err != null) AppTheme.colorScheme.error else AppTheme.colorScheme.onSurfaceVariant)
+                                    color = when {
+                                        err != null -> AppTheme.colorScheme.error
+                                        newer != null -> AppTheme.colorScheme.onSurface
+                                        else -> AppTheme.colorScheme.onSurfaceVariant
+                                    })
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Box(Modifier.weight(1f)) {
-                                when {
-                                    vm.appNewerVersion != null -> StatusChip(stringResource(R.string.update_available, vm.appNewerVersion.toString()), ok = false)
-                                    vm.updateCheckOk -> StatusChip(stringResource(R.string.up_to_date), ok = true)
-                                }
-                            }
-                            FilledTonalButton(onClick = { vm.checkAppUpdate() }, enabled = !vm.checkingApp, modifier = Modifier.height(36.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp)) {
-                                if (vm.checkingApp) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                else Icon(AppIcons.Refresh, null, Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (vm.checkingApp) stringResource(R.string.checking) else stringResource(R.string.check_now), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
-                            }
+                        val update = vm.appNewerVersion != null
+                        // checkAppUpdate() reopens the usual update popup when a newer release exists.
+                        FilledTonalButton(onClick = { vm.checkAppUpdate() }, enabled = !vm.checkingApp,
+                            modifier = Modifier.fillMaxWidth().height(40.dp), contentPadding = PaddingValues(horizontal = 14.dp),
+                            colors = if (update) com.itos.coui.button.CouiButtonColors(
+                                AppTheme.colorScheme.onSurface, AppTheme.colorScheme.surface,
+                                AppTheme.colorScheme.onSurface.copy(alpha = 0.4f), AppTheme.colorScheme.surface) else null) {
+                            if (vm.checkingApp) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                            else Icon(if (update) AppIcons.UpdateAvailable else AppIcons.Refresh, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(when {
+                                vm.checkingApp -> R.string.checking
+                                update -> R.string.update_now
+                                else -> R.string.check_now
+                            }), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -483,20 +495,6 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
           }
         },
     ) { ItemTitle("Check every") }
-}
-
-/** Result of the real app-update check: green "Up to date" or a "vX available" pill. Hidden until a check answers. */
-@Composable
-private fun StatusChip(text: String, ok: Boolean) {
-    val cs = AppTheme.colorScheme
-    val dark = cs.surface.luminance() < 0.5f
-    val bg = if (!ok) cs.primaryContainer else (if (dark) CouiColor.Night.GREEN else CouiColor.Day.GREEN).copy(alpha = 0.16f)
-    val fg = if (!ok) cs.onPrimaryContainer else if (dark) CouiColor.Night.GREEN else CouiColor.Day.GREEN
-    Row(Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = fg, maxLines = 1)
-        Icon(if (ok) AppIcons.Check else AppIcons.UpdateAvailable, null, Modifier.size(14.dp), tint = fg)
-    }
 }
 
 /** "Last checked today, 8:42 AM" / "Last checked 5 Dec, 8:42 AM" / "Not checked yet". */

@@ -21,6 +21,7 @@
     <string name="up_to_date">Последняя версия</string>
     <string name="checking">Проверка…</string>
     <string name="check_now">Проверить</string>
+    <string name="update_now">Обновить</string>
     <string name="not_checked">Ещё не проверялось</string>
     <string name="checked_today">Проверено сегодня, %s</string>
     <string name="checked_on">Проверено %1$s, %2$s</string>

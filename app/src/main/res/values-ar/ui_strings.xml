@@ -21,6 +21,7 @@
     <string name="up_to_date">محدّث</string>
     <string name="checking">جارٍ الفحص…</string>
     <string name="check_now">افحص الآن</string>
+    <string name="update_now">حدّث الآن</string>
     <string name="not_checked">لم يُفحص بعد</string>
     <string name="checked_today">فُحص اليوم، %s</string>
     <string name="checked_on">فُحص %1$s، %2$s</string>

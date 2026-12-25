@@ -79,10 +79,10 @@ fun Button(
 @Composable
 fun FilledTonalButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    shape: Shape? = null, contentPadding: PaddingValues? = null,
+    shape: Shape? = null, contentPadding: PaddingValues? = null, colors: CouiButtonColors? = null,
     content: @Composable RowScope.() -> Unit,
 ) = AppButtonBase(onClick, modifier, enabled, CouiButtonStyle.Secondary,
-    CouiButtonDefaults.secondaryColors(CouiTheme.isDark), contentPadding ?: CouiButtonDefaults.contentPadding, content)
+    colors ?: CouiButtonDefaults.secondaryColors(CouiTheme.isDark), contentPadding ?: CouiButtonDefaults.contentPadding, content)
 
 @Composable
 fun OutlinedButton(
