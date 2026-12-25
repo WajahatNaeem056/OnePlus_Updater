@@ -1018,7 +1018,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     s.note?.let { Text(it, color = cs.tertiary) }
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         FilledTonalButton(onClick = vm::pause, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.pause)) }
-                        TextButton(onClick = vm::cancel, modifier = Modifier) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
+                        FilledTonalButton(onClick = vm::cancel, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
                     }
                 }
                 is DlState.Paused -> {
@@ -1033,7 +1033,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     Text(Str.get(R.string.z_of_saved, fmt(s.done), fmt(s.total)) + " · " + s.reason, style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = vm::resume, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.resume)) }
-                        TextButton(onClick = vm::cancel, modifier = Modifier) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
+                        FilledTonalButton(onClick = vm::cancel, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
                     }
                 }
                 is DlState.Failed -> {
