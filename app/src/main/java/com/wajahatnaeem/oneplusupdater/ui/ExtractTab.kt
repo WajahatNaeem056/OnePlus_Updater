@@ -6,6 +6,24 @@ import com.wajahatnaeem.oneplusupdater.flasher.Str
 
 import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
+import com.wajahatnaeem.oneplusupdater.ui.kit.CircularProgressIndicator
+import com.wajahatnaeem.oneplusupdater.ui.kit.CouiPage
+import com.wajahatnaeem.oneplusupdater.ui.kit.Group
+import com.wajahatnaeem.oneplusupdater.ui.kit.ItemTitle
+import com.wajahatnaeem.oneplusupdater.ui.kit.ItemSummary
+import com.itos.coui.layout.Item
+import com.wajahatnaeem.oneplusupdater.ui.kit.Button
+import com.wajahatnaeem.oneplusupdater.ui.kit.TextButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.FilledTonalButton
+import com.wajahatnaeem.oneplusupdater.ui.kit.Card
+import com.wajahatnaeem.oneplusupdater.ui.kit.Checkbox
+import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
+import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
+import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.sheet.BottomSheet
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
@@ -36,25 +54,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,16 +122,10 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
     val downloader = page == 1
     BackHandler(enabled = page != 0) { page = 0 }
 
-    LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp),
-        verticalArrangement = Arrangement.spacedBy(if (page == 0) 13.dp else 12.dp),
+    CouiPage(
+        title = stringResource(when (page) { 1 -> R.string.downloader; 2 -> R.string.partition; else -> R.string.nav_tools }),
+        onBack = if (page == 0) null else ({ page = 0 }),
     ) {
-        item {
-            if (page != 0) ToolHeader(if (page == 1) stringResource(R.string.downloader) else stringResource(R.string.partition), onBack = { page = 0 })
-            else Text(stringResource(R.string.nav_tools), style = MaterialTheme.typography.headlineMedium, fontSize = 30.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp))
-        }
         item {
             Text(when (page) {
                 1 -> stringResource(R.string.downloader_sub)
@@ -153,9 +154,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                 } else if (fromLink) {
                     OutlinedTextField(
                         value = evm.url, onValueChange = { evm.url = it },
-                        label = { Text(Str.get(R.string.x_ota_link)) }, singleLine = true,
+                        label = Str.get(R.string.x_ota_link), singleLine = true,
                         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
-                        colors = if (isGlassLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
+                        colors = if (isCouiLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
                             else OutlinedTextFieldDefaults.colors(),
                         trailingIcon = {
                             if (evm.url.isNotEmpty()) {
@@ -167,7 +168,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                                     if (text.isNullOrBlank()) Toast.makeText(ctx, Str.get(R.string.clip_empty), Toast.LENGTH_SHORT).show()
                                     else evm.url = text
                                 }
-                                if (isGlassLight()) IconButton(onClick = paste) { Icon(FlasherIcons.Paste, Str.get(R.string.paste)) }
+                                if (isCouiLight()) IconButton(onClick = paste) { Icon(FlasherIcons.Paste, Str.get(R.string.paste)) }
                                 else TextButton(colors = appTextButtonColors(), onClick = paste) { Text(Str.get(R.string.paste)) }
                             }
                         },
@@ -178,7 +179,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                     val busy = evm.loadingSource == evm.url.trim() && evm.url.isNotBlank()
                     Button(
                         onClick = { evm.loadFromUrl() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
-                        shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = pill, modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
                         else { Icon(AppIcons.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
@@ -190,7 +191,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         FilledTonalButton(
                             onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream")) },
-                            shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = pill, modifier = Modifier.fillMaxWidth(),
                         ) { Icon(AppIcons.Extract, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(Str.get(R.string.x_choose)) }
                     } else {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -202,7 +203,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                         val busy = evm.loadingSource == evm.localUri.toString()
                         Button(
                             onClick = { evm.loadFromLocal() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
-                            shape = pill, modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = pill, modifier = Modifier.fillMaxWidth(),
                         ) {
                             if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
                             else { Icon(AppIcons.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
@@ -232,11 +233,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
 
 @Composable
 private fun ExtractCard(content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
-    }
+    Group { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() } }
 }
+
 
 @Composable
 private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
@@ -312,50 +311,22 @@ private fun OutputCard(note: String?) {
     }
 }
 
-/** One entry of the Tools list. */
 @Composable
 private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(30.dp),
-        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
-        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(48.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(24.dp))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                Text(subtitle, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = cs.onSurfaceVariant)
-            }
-            Icon(FlasherIcons.ChevronRight, null, tint = cs.onSurfaceVariant)
-        }
+    Group {
+        Item(
+            onClick = onClick, icon = { Icon(icon, null) }, summary = { ItemSummary(subtitle) },
+            trailing = { Icon(FlasherIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        ) { ItemTitle(title) }
     }
 }
+
 
 /** From link / local zip switch. */
 @Composable
 private fun SourceToggle(selected: Int, onChange: (Int) -> Unit) {
-    val track = if (isGlassLight()) Color(0xFFE4E4E9) else MaterialTheme.colorScheme.surfaceContainerHigh
-    Surface(shape = RoundedCornerShape(99.dp), color = track) {
-        Row(Modifier.fillMaxWidth().padding(3.dp)) {
-            listOf(Str.get(R.string.x_from_link), Str.get(R.string.x_local_zip)).forEachIndexed { i, name ->
-                SourceOption(name, selected == i) { onChange(i) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.SourceOption(name: String, selected: Boolean, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
-    Box(
-        Modifier.weight(1f).clip(RoundedCornerShape(99.dp))
-            .background(if (!selected) Color.Transparent else if (isGlassLight()) Color.White else cs.secondaryContainer)
-            .clickable(onClick = onClick).padding(vertical = 7.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(name, maxLines = 1, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-            color = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant)
-    }
+    SegmentedControl(modifier = Modifier.fillMaxWidth(), labels = listOf(Str.get(R.string.x_from_link), Str.get(R.string.x_local_zip)),
+        selectedIndex = selected, onSelected = onChange)
 }
 
 @Composable
@@ -365,13 +336,15 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
     val shown = remember(sheet, query) {
         sheet.partitions.filter { it.name.contains(query.trim(), ignoreCase = true) }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    val visible = remember(sheet) { mutableStateOf(true) }
+    BottomSheet(visible = visible, onDismissRequest = onDismiss, material = null, scrollableContent = false) {
+      CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(Str.get(R.string.x_select_parts), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(sheet.versionName, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
-                placeholder = { Text(Str.get(R.string.x_search_parts)) }, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth())
+                placeholder = Str.get(R.string.x_search_parts), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Str.get(R.string.x_selected, selected.size), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 TextButton(colors = appTextButtonColors(), onClick = { selected = selected + shown.map { it.name } }) { Text(Str.get(R.string.x_select_all)) }
@@ -396,9 +369,10 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
             Button(
                 onClick = { onExtract(sheet.partitions.map { it.name }.filter { it in selected }) },
                 enabled = selected.isNotEmpty(), shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) { Text(if (selected.isEmpty()) Str.get(R.string.x_extract) else Str.get(R.string.x_extract_n, selected.size)) }
             Spacer(Modifier.height(16.dp))
         }
+      }
     }
 }
