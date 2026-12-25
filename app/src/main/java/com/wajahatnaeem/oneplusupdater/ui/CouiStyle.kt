@@ -28,7 +28,8 @@ internal fun couiMaterialScheme(dark: Boolean, amoled: Boolean): ColorScheme {
         tertiary = c.accent, background = bg, onBackground = c.onSurface, surface = bg, onSurface = c.onSurface,
         onSurfaceVariant = c.onSurfaceVariant, surfaceTint = Color.Transparent,
         surfaceContainerLowest = bg, surfaceContainerLow = card, surfaceContainer = card,
-        surfaceContainerHigh = card, surfaceContainerHighest = c.outlineVariant.compositeOver(card),
+        surfaceContainerHigh = card, surfaceContainerHighest = c.onSurface.copy(alpha = 0.08f).compositeOver(card),
+        primaryContainer = c.container, onPrimaryContainer = c.accent,
         outline = c.outlineVariant, outlineVariant = c.outlineVariant,
         error = if (dark) CouiColor.Night.RED else CouiColor.Day.RED, onError = Color.White,
     )

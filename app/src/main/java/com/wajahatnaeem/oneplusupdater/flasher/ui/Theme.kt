@@ -66,14 +66,14 @@ fun FlasherTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
         darkColorScheme(
             background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
             surfaceVariant = pal.card, onSurfaceVariant = pal.ink, primary = pal.blue, onPrimary = pal.onBlue,
-            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, error = pal.red, onError = Color.White,
+            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, primaryContainer = pal.fill, onPrimaryContainer = pal.blue, error = pal.red, onError = Color.White,
             outline = pal.sep, outlineVariant = pal.sep,
         )
     } else {
         lightColorScheme(
             background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
             surfaceVariant = pal.card, onSurfaceVariant = pal.ink, primary = pal.blue, onPrimary = pal.onBlue,
-            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, error = pal.red, onError = Color.White,
+            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, primaryContainer = pal.fill, onPrimaryContainer = pal.blue, error = pal.red, onError = Color.White,
             outline = pal.sep, outlineVariant = pal.sep,
         )
     }

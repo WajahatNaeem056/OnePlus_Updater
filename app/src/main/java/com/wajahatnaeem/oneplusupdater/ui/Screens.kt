@@ -891,8 +891,8 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
             if (inCard) {
                 Surface(onClick = { open = true }, shape = RoundedCornerShape(21.dp), color = cs.surfaceContainerHighest) {
                     Row(Modifier.height(42.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, fontSize = 18.sp, color = cs.secondary)
-                        Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.secondary)
+                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, fontSize = 18.sp, color = cs.onSurface)
+                        Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.onSurface)
                     }
                 }
             } else {

@@ -1,5 +1,6 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -145,10 +146,11 @@ fun OutlinedTextField(
     shape: Shape? = null, colors: TextFieldColors? = null, keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        Box(modifier.clip(AppCardShape).background(MaterialTheme.colorScheme.surfaceContainer)) {
+        val fieldShape = shape ?: androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+        Box(modifier.clip(fieldShape).border(1.dp, MaterialTheme.colorScheme.outline, fieldShape)) {
             CouiTextField(
                 modifier = Modifier.fillMaxWidth(), value = value, onValueChange = onValueChange, enabled = enabled,
-                maxLines = if (singleLine) 1 else 6, title = label, placeholder = placeholder,
+                maxLines = if (singleLine) 1 else 6, placeholder = label ?: placeholder,
                 leading = leadingIcon, trailing = trailingIcon, keyboardOptions = keyboardOptions,
             )
         }
