@@ -30,12 +30,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.CardColors
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -70,7 +64,7 @@ private fun AppButtonBase(
         contentPadding = padding) {
         CompositionLocalProvider(
             LocalContentColor provides if (enabled) colors.content else colors.disabledContent,
-            LocalTextStyle provides MaterialTheme.typography.labelLarge,
+            LocalTextStyle provides AppTheme.typography.labelLarge,
         ) { content() }
     }
 }
@@ -78,14 +72,14 @@ private fun AppButtonBase(
 @Composable
 fun Button(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    shape: Shape? = null, colors: ButtonColors? = null, content: @Composable RowScope.() -> Unit,
+    shape: Shape? = null, content: @Composable RowScope.() -> Unit,
 ) = AppButtonBase(onClick, modifier, enabled, CouiButtonStyle.Primary,
     CouiButtonDefaults.primaryColors(dark = CouiTheme.isDark), CouiButtonDefaults.contentPadding, content)
 
 @Composable
 fun FilledTonalButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    shape: Shape? = null, colors: ButtonColors? = null, contentPadding: PaddingValues? = null,
+    shape: Shape? = null, contentPadding: PaddingValues? = null,
     content: @Composable RowScope.() -> Unit,
 ) = AppButtonBase(onClick, modifier, enabled, CouiButtonStyle.Secondary,
     CouiButtonDefaults.secondaryColors(CouiTheme.isDark), contentPadding ?: CouiButtonDefaults.contentPadding, content)
@@ -93,22 +87,22 @@ fun FilledTonalButton(
 @Composable
 fun OutlinedButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    shape: Shape? = null, colors: ButtonColors? = null, content: @Composable RowScope.() -> Unit,
+    shape: Shape? = null, content: @Composable RowScope.() -> Unit,
 ) = FilledTonalButton(onClick, modifier, enabled, content = content)
 
 /** Plain text action: no pill, glass or ripple behind it. */
 @Composable
 fun TextButton(
     onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    shape: Shape? = null, colors: ButtonColors? = null, content: @Composable RowScope.() -> Unit,
+    shape: Shape? = null, content: @Composable RowScope.() -> Unit,
 ) {
-    val color = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f)
+    val color = AppTheme.colorScheme.primary.copy(alpha = if (enabled) 1f else 0.4f)
     Row(
         modifier.clickable(interactionSource = null, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompositionLocalProvider(LocalContentColor provides color, LocalTextStyle provides MaterialTheme.typography.labelLarge) { content() }
+        CompositionLocalProvider(LocalContentColor provides color, LocalTextStyle provides AppTheme.typography.labelLarge) { content() }
     }
 }
 
@@ -123,11 +117,11 @@ val AppCardShape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
 
 @Composable
 fun Card(
-    modifier: Modifier = Modifier, shape: Shape? = null, colors: CardColors? = null,
+    modifier: Modifier = Modifier, shape: Shape? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val container = colors?.containerColor ?: MaterialTheme.colorScheme.surfaceContainer
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+    val container = AppTheme.colorScheme.surfaceContainer
+    CompositionLocalProvider(LocalContentColor provides AppTheme.colorScheme.onSurface) {
         Column(modifier.clip(AppCardShape).background(container), content = content)
     }
 }
@@ -155,11 +149,11 @@ fun OutlinedTextField(
     value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     singleLine: Boolean = false, label: String? = null, placeholder: String? = null,
     leadingIcon: (@Composable () -> Unit)? = null, trailingIcon: (@Composable () -> Unit)? = null,
-    shape: Shape? = null, colors: TextFieldColors? = null, keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    shape: Shape? = null, keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+    CompositionLocalProvider(LocalContentColor provides AppTheme.colorScheme.onSurface) {
         val fieldShape = shape ?: androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
-        Box(modifier.clip(fieldShape).border(1.dp, MaterialTheme.colorScheme.outline, fieldShape)) {
+        Box(modifier.clip(fieldShape).border(1.dp, AppTheme.colorScheme.outline, fieldShape)) {
             CouiTextField(
                 modifier = Modifier.fillMaxWidth(), value = value, onValueChange = onValueChange, enabled = enabled,
                 maxLines = if (singleLine) 1 else 6, placeholder = label ?: placeholder,
@@ -183,7 +177,7 @@ fun LinearProgressIndicator(modifier: Modifier = Modifier,
     color: Color = Color.Unspecified, trackColor: Color = Color.Unspecified,
     gapSize: Dp = 0.dp, drawStopIndicator: Any? = null) {
     val accent = CouiTheme.colorScheme.controlAccent
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+    val track = AppTheme.colorScheme.onSurface.copy(alpha = 0.1f)
     val x by rememberInfiniteTransition(label = "bar").animateFloat(
         initialValue = -0.4f, targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(1100, easing = FastOutSlowInEasing)), label = "x",
@@ -199,7 +193,7 @@ fun LinearProgressIndicator(modifier: Modifier = Modifier,
 @Composable
 fun CircularProgressIndicator(modifier: Modifier = Modifier, strokeWidth: Dp = 4.dp, color: Color = Color.Unspecified) {
     val accent = CouiTheme.colorScheme.controlAccent
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    val track = AppTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     val angle by rememberInfiniteTransition(label = "spin").animateFloat(
         initialValue = 0f, targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing)), label = "angle",

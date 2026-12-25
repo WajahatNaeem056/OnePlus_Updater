@@ -13,7 +13,7 @@ import com.wajahatnaeem.oneplusupdater.R
 import androidx.compose.ui.res.stringResource
 import com.wajahatnaeem.oneplusupdater.ui.kit.CircularProgressIndicator
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.LocalContentColor
+import com.wajahatnaeem.oneplusupdater.ui.kit.LocalContentColor
 import com.itos.coui.theme.CouiColor
 import com.itos.coui.sheet.BottomSheet
 import com.wajahatnaeem.oneplusupdater.ui.kit.CouiPage
@@ -40,7 +40,6 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.compose.BackHandler
@@ -80,16 +79,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.wajahatnaeem.oneplusupdater.ui.kit.Icon
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.Crossfade
@@ -157,7 +154,7 @@ fun UpdateTab(vm: OtaViewModel) {
             item {
                 Group {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(vm.device.marketName.ifBlank { vm.device.model }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
+                        Text(vm.device.marketName.ifBlank { vm.device.model }, style = AppTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Chip(vm.device.model)
                             if (vm.device.otaSupport.supported) Chip(Str.get(R.string.x_region, vm.device.regionLabel.ifBlank { regionName(vm.device.regionId) }))
@@ -176,7 +173,7 @@ fun UpdateTab(vm: OtaViewModel) {
 
         if (!vm.device.otaSupport.supported) {
             item {
-                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp)) {
                     Text(vm.device.otaSupport.message, Modifier.padding(16.dp))
                 }
             }
@@ -186,7 +183,7 @@ fun UpdateTab(vm: OtaViewModel) {
         item {
             val checkButton: @Composable () -> Unit = {
                 Button(onClick = vm::checkUpdate, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
-                    colors = appButtonColors(),
+,
                     enabled = vm.check != CheckUi.Loading) {
                     Icon(AppIcons.Refresh, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                     Text(if (vm.check == CheckUi.Loading) stringResource(R.string.checking_servers) else if (vm.check is CheckUi.Result) stringResource(R.string.check_again) else stringResource(R.string.check_update))
@@ -194,7 +191,7 @@ fun UpdateTab(vm: OtaViewModel) {
             }
             if (vm.oldBuilds.isNotEmpty()) {
                 Card(Modifier.fillMaxWidth(), shape = cardShape(30.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+) {
                     Column(Modifier.padding(11.dp)) {
                         AndroidChips(vm.oldBuilds, vm.androidFilter, vm::pickAndroid, inCard = true)
                         checkButton()
@@ -210,7 +207,7 @@ fun UpdateTab(vm: OtaViewModel) {
         // Progress lives inside the card that shows the file; a separate card only when no visible card does.
         val rowShowsDl = vm.androidFilter != null && vm.oldBuilds.any { it.android == vm.androidFilter && dl.isFor(it.toPackage()) }
         if (!rowShowsDl && (vm.androidFilter != null || vm.check.foundPkg()?.let { dl.isFor(it) } != true)) item { DownloadCard(vm, dl) }
-        vm.message?.let { m -> item { Text(m, color = MaterialTheme.colorScheme.secondary) } }
+        vm.message?.let { m -> item { Text(m, color = AppTheme.colorScheme.secondary) } }
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp)) }
     }
 }
@@ -254,9 +251,9 @@ fun OtherTab(vm: OtaViewModel) {
             if (vm.catalogLoading) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() } }
             vm.catalogError?.let { e ->
                 item {
-                    Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(e, color = MaterialTheme.colorScheme.error)
+                            Text(e, color = AppTheme.colorScheme.error)
                             OutlinedButton(onClick = vm::reloadCatalog) { Text(stringResource(R.string.retry)) }
                         }
                     }
@@ -286,18 +283,18 @@ fun OtherTab(vm: OtaViewModel) {
             if (!vm.catalogLoading && vm.catalogError == null && rows.isEmpty()) item { Text(stringResource(R.string.no_devices)) }
         } else {
             item {
-                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         vm.variant?.let { v ->
-                            Text("${sel.name} (${v.code})", style = MaterialTheme.typography.titleMedium)
-                            Text(Str.get(R.string.x_model, "${v.modelShown}", "${v.label}"), style = MaterialTheme.typography.bodySmall)
+                            Text("${sel.name} (${v.code})", style = AppTheme.typography.titleMedium)
+                            Text(Str.get(R.string.x_model, "${v.modelShown}", "${v.label}"), style = AppTheme.typography.bodySmall)
                         }
                     }
                 }
             }
             if (vm.otherOld.isNotEmpty()) item { AndroidChips(vm.otherOld, vm.otherAndroid, vm::pickOtherAndroid) }
             item {
-                Button(onClick = vm::checkOther, modifier = Modifier.fillMaxWidth(), colors = appButtonColors(), enabled = vm.otherCheck != CheckUi.Loading) {
+                Button(onClick = vm::checkOther, modifier = Modifier.fillMaxWidth(), enabled = vm.otherCheck != CheckUi.Loading) {
                     Text(if (vm.otherCheck == CheckUi.Loading) stringResource(R.string.checking_servers) else stringResource(R.string.find_latest))
                 }
             }
@@ -310,7 +307,7 @@ fun OtherTab(vm: OtaViewModel) {
             }
             val otherRowShowsDl = vm.otherAndroid != null && vm.otherOld.any { it.android == vm.otherAndroid && dl.isFor(it.toPackage()) }
             if (!otherRowShowsDl && (vm.otherAndroid != null || vm.otherCheck.foundPkg()?.let { dl.isFor(it) } != true)) item { DownloadCard(vm, dl) }
-            vm.message?.let { m -> item { Text(m, color = MaterialTheme.colorScheme.secondary) } }
+            vm.message?.let { m -> item { Text(m, color = AppTheme.colorScheme.secondary) } }
         }
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp)) }
     }
@@ -319,7 +316,7 @@ fun OtherTab(vm: OtaViewModel) {
 /** Brand selector for the Devices list: COUI category chips on Android 14+, a segmented control below that. */
 @Composable
 private fun BrandTabs(selected: String?, onSelect: (String?) -> Unit) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf<String?>(null, "OnePlus", "Oppo", "Realme").forEach { b ->
             val on = selected == b
@@ -335,7 +332,7 @@ private fun BrandTabs(selected: String?, onSelect: (String?) -> Unit) {
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+    Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = AppTheme.colorScheme.onSurface,
         modifier = Modifier.padding(start = 4.dp))
 }
 
@@ -343,16 +340,16 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun DeviceRow(vm: OtaViewModel, d: CatalogDevice, v: CatalogVariant, mine: Boolean) {
     Row(Modifier.fillMaxWidth().clip(cardShape(18.dp))
-        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .background(AppTheme.colorScheme.surfaceContainer)
         .clickable { if (TapGuard.allowed()) vm.pick(d, v) }.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(d.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                Text(d.name, style = AppTheme.typography.titleMedium, fontWeight = FontWeight.Medium, color = AppTheme.colorScheme.onSurface)
                 Chip(v.code)
             }
             Text(v.modelShown, fontFamily = FontFamily.Monospace, fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = AppTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -397,10 +394,10 @@ fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 val err = vm.updateCheckMsg?.takeIf { !vm.updateCheckOk }
                                 Text("OnePlus Updater", fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(stringResource(R.string.version, com.wajahatnaeem.oneplusupdater.BuildConfig.VERSION_NAME), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                Text(stringResource(R.string.version, com.wajahatnaeem.oneplusupdater.BuildConfig.VERSION_NAME), fontSize = 13.sp, color = AppTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                 Text(err ?: lastCheckedText(LocalContext.current, vm.appLastChecked), fontSize = 13.sp, lineHeight = 17.sp,
                                     maxLines = if (err != null) 2 else 1, overflow = TextOverflow.Ellipsis,
-                                    color = if (err != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                                    color = if (err != null) AppTheme.colorScheme.error else AppTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -410,12 +407,8 @@ fun SettingsTab(vm: OtaViewModel, onLanguage: () -> Unit) {
                                     vm.updateCheckOk -> StatusChip(stringResource(R.string.up_to_date), ok = true)
                                 }
                             }
-                            val checkColors = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
-                                androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = Color(0xFF2E2E2E), contentColor = Color(0xFFE6E6E6))
-                            else androidx.compose.material3.ButtonDefaults.filledTonalButtonColors()
                             FilledTonalButton(onClick = { vm.checkAppUpdate() }, enabled = !vm.checkingApp, modifier = Modifier.height(36.dp),
-                                colors = checkColors, contentPadding = PaddingValues(horizontal = 14.dp)) {
+, contentPadding = PaddingValues(horizontal = 14.dp)) {
                                 if (vm.checkingApp) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                                 else Icon(AppIcons.Refresh, null, Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -472,7 +465,7 @@ private fun intervalLabel(ctx: android.content.Context, minutes: Int): String = 
 @Composable
 private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val ctx = LocalContext.current
     Item(
         modifier = Modifier.alpha(if (enabled) 1f else 0.6f),
@@ -496,7 +489,7 @@ private fun IntervalRow(minutes: Int, enabled: Boolean, onPick: (Int) -> Unit) {
 /** Result of the real app-update check: green "Up to date" or a "vX available" pill. Hidden until a check answers. */
 @Composable
 private fun StatusChip(text: String, ok: Boolean) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val dark = cs.surface.luminance() < 0.5f
     val bg = if (!ok) cs.primaryContainer else (if (dark) CouiColor.Night.GREEN else CouiColor.Day.GREEN).copy(alpha = 0.16f)
     val fg = if (!ok) cs.onPrimaryContainer else if (dark) CouiColor.Night.GREEN else CouiColor.Day.GREEN
@@ -541,7 +534,7 @@ internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boo
     if (divider) Divider()
     Item(
         onClick = onClick, icon = { Icon(icon, null) }, summary = { ItemSummary(sub, maxLines = 1) },
-        trailing = { Icon(trailing, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        trailing = { Icon(trailing, null, Modifier.size(18.dp), tint = AppTheme.colorScheme.onSurfaceVariant) },
     ) { ItemTitle(title) }
 }
 
@@ -552,7 +545,7 @@ internal fun LinkRow(icon: ImageVector, title: String, sub: String, divider: Boo
 @Composable
 private fun InfoLine(text: String, maxLines: Int = 1) {
     Text(text, fontSize = 12.sp, lineHeight = 17.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
+        color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable
@@ -560,19 +553,15 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
     val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
     val shown = (status as? LinkStatus.Live)?.finalUrl ?: pkg.url
 
-    Text(stringResource(R.string.dl_link), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+    Text(stringResource(R.string.dl_link), style = AppTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(shown, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
-                .background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp))
+                .background(AppTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp))
                 .padding(horizontal = 16.dp, vertical = 14.dp))
         // Dark theme: neutral dark button with soft white content, so Copy doesn't compete with the blue Download button.
-        val copyColors = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
-            androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                containerColor = Color(0xFF2E2E2E), contentColor = Color(0xFFE6E6E6))
-        else androidx.compose.material3.ButtonDefaults.filledTonalButtonColors()
         FilledTonalButton(onClick = { vm.copyFreshLink(pkg, other) { LinkTools.copy(ctx, Str.get(R.string.x_fresh_label), it) } },
-            enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(20.dp), colors = copyColors,
+            enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(20.dp),
             contentPadding = PaddingValues(horizontal = 16.dp), modifier = Modifier) {
             Icon(AppIcons.Copy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
             Text(if (status == LinkStatus.Checking) "…" else stringResource(R.string.copy))
@@ -587,8 +576,8 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
 
 @Composable
 internal fun Chip(text: String) {
-    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-        Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+    Surface(shape = RoundedCornerShape(10.dp), color = AppTheme.colorScheme.surfaceContainerHighest) {
+        Text(text, style = AppTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
     }
 }
 
@@ -632,20 +621,20 @@ internal fun ChangelogBody(text: String) {
             val num = numberedItem.find(line)
             val isTitle = raw.startsWith("#") || (num == null && line.length <= 40 && line.last() !in ".:;,!" &&
                 !line.startsWith("•") && !line.startsWith("-") && next != null)
-            if (isTitle) Text(line, style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp), fontWeight = FontWeight.SemiBold,
+            if (isTitle) Text(line, style = AppTheme.typography.titleLarge.copy(fontSize = 18.sp), fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = if (i > 0) 12.dp else 0.dp, bottom = 2.dp))
             else {
                 val bullet = line.startsWith("•") || line.startsWith("-") || line.startsWith("*")
                 if (num != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${num.groupValues[1]}.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.secondary,
+                    Text("${num.groupValues[1]}.", style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.secondary,
                         modifier = Modifier.widthIn(min = 18.dp))
-                    Text(line.substring(num.range.last + 1), style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(line.substring(num.range.last + 1), style = AppTheme.typography.bodyLarge,
+                        color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 } else if (bullet) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("•", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.secondary)
-                    Text(line.trimStart('•', '-', '*', ' '), style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                } else Text(line, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("•", style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.secondary)
+                    Text(line.trimStart('•', '-', '*', ' '), style = AppTheme.typography.bodyLarge,
+                        color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                } else Text(line, style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -655,7 +644,7 @@ internal fun ChangelogBody(text: String) {
 @Composable
 private fun FoldCard(title: String, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     Group(Modifier.animateContentSize()) {
         Item(onClick = { open = !open }, trailing = {
             Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, tint = cs.onSurfaceVariant)
@@ -707,9 +696,9 @@ private fun TranslatableChangelog(text: String) {
 @Composable
 private fun ChangelogRow(content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     Group {
-        Item(onClick = { open = true }, trailing = { Text(stringResource(R.string.view), style = MaterialTheme.typography.labelLarge, color = cs.secondary) }) {
+        Item(onClick = { open = true }, trailing = { Text(stringResource(R.string.view), style = AppTheme.typography.labelLarge, color = cs.secondary) }) {
             ItemTitle(stringResource(R.string.changelog))
         }
     }
@@ -718,7 +707,7 @@ private fun ChangelogRow(content: @Composable () -> Unit) {
         BottomSheet(visible = visible, onDismissRequest = { open = false }, material = null, scrollableContent = false) {
             CompositionLocalProvider(LocalContentColor provides cs.onSurface) {
                 val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.7f).dp
-                Text(stringResource(R.string.changelog), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                Text(stringResource(R.string.changelog), style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 Column(Modifier.heightIn(max = maxH).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp)) { content() }
             }
@@ -733,18 +722,18 @@ private fun OfficialChangelog(url: String) {
         val page by produceState<Result<String>?>(null, url) { value = ChangelogPage.load(url) }
         val res = page
         when {
-            res == null -> Text(stringResource(R.string.loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            res == null -> Text(stringResource(R.string.loading), color = AppTheme.colorScheme.onSurfaceVariant)
             res.isSuccess -> Column(Modifier.fillMaxWidth()) {
                 TranslatableChangelog(res.getOrThrow())
                 // Page link sits small at the end, after the changelog, so the text starts right under the title.
                 val clip = androidx.compose.ui.platform.LocalClipboardManager.current
-                androidx.compose.material3.TextButton(
+                com.wajahatnaeem.oneplusupdater.ui.kit.TextButton(
                     onClick = { clip.setText(androidx.compose.ui.text.AnnotatedString(url)) },
                     modifier = Modifier.align(Alignment.End).padding(top = 6.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                ) { Text(stringResource(R.string.copy_page), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface) }
+                ) { Text(stringResource(R.string.copy_page), style = AppTheme.typography.labelLarge, color = AppTheme.colorScheme.onSurface) }
             }
-            else -> Text(stringResource(R.string.log_failed), color = MaterialTheme.colorScheme.error)
+            else -> Text(stringResource(R.string.log_failed), color = AppTheme.colorScheme.error)
         }
     }
 }
@@ -776,9 +765,9 @@ private fun CheckingIndicator() {
     Column(Modifier.fillMaxWidth().padding(vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         CircularProgressIndicator(Modifier.size(56.dp), strokeWidth = 5.dp)
-        Text(stringResource(R.string.searching), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.searching), style = AppTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Crossfade(step, label = "checkStep") {
-            Text(steps[it], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(steps[it], style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -794,14 +783,13 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                 var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(checkedAt) { now = System.currentTimeMillis(); while (true) { delay(20_000); now = System.currentTimeMillis() } }
                 val us = if (other || current == null) UpdateState.Unknown else updateState(current, r.pkg)
-                val green = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF4CDE8A) else Color(0xFF00A35C)
-                val headColor = if (us == UpdateState.UpToDate) green else MaterialTheme.colorScheme.secondary
+                val green = if (AppTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF4CDE8A) else Color(0xFF00A35C)
+                val headColor = if (us == UpdateState.UpToDate) green else AppTheme.colorScheme.secondary
                 val headText = when (us) {
                     UpdateState.UpToDate -> stringResource(R.string.sys_ok)
                     UpdateState.Available -> stringResource(R.string.new_found)
                     UpdateState.Unknown -> stringResource(R.string.found)
                 }
-                val cardColors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     // Status line: plain row, no box
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -810,17 +798,17 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                         // Glass light: the time sits under the headline so the headline stays on one line.
                         val stacked = isCouiLight()
                         Column(Modifier.weight(1f)) {
-                            Text(headText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headColor)
-                            if (stacked && checkedAt > 0) Text(agoLabel(checkedAt, now), style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(headText, style = AppTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = headColor)
+                            if (stacked && checkedAt > 0) Text(agoLabel(checkedAt, now), style = AppTheme.typography.bodySmall,
+                                color = AppTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (!stacked && checkedAt > 0) Text(agoLabel(checkedAt, now), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (!stacked && checkedAt > 0) Text(agoLabel(checkedAt, now), style = AppTheme.typography.bodySmall,
+                            color = AppTheme.colorScheme.onSurfaceVariant)
                     }
                     // Latest package card (version, chips, download)
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = cardColors) {
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                         Column(Modifier.padding(18.dp)) {
-                            Text(r.pkg.version, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            Text(r.pkg.version, style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                             if (dl.isFor(r.pkg)) Spacer(Modifier.height(14.dp)) else FlowRow(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Chip(fmt(r.pkg.sizeBytes))
@@ -841,25 +829,25 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                         }
                     }
                     // Download link card
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = cardColors) {
+                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { LinkSection(vm, r.pkg, other, ctx) }
                     }
                     // Official changelog page is read and shown here; the backup server text is the fallback.
                     val clUrl = r.pkg.changelogUrl
                     if (clUrl != null) OfficialChangelog(clUrl) else r.pkg.changelog?.let { cl -> ChangelogRow { TranslatableChangelog(cl) } }
                     if (r.notes.isNotEmpty()) FoldCard(stringResource(R.string.source_log)) {
-                        Text(r.notes.joinToString("\n") { "• $it" }, style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(r.notes.joinToString("\n") { "• $it" }, style = AppTheme.typography.bodySmall,
+                            color = AppTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             is CheckResult.NoPackage, is CheckResult.Failed -> {
                 val notes = if (r is CheckResult.NoPackage) r.notes else (r as CheckResult.Failed).notes
-                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(if (r is CheckResult.NoPackage) stringResource(R.string.no_package) else stringResource(R.string.all_failed),
-                            style = MaterialTheme.typography.titleMedium)
-                        notes.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                            style = AppTheme.typography.titleMedium)
+                        notes.forEach { Text("• $it", style = AppTheme.typography.bodySmall) }
                         OutlinedButton(onClick = vm::copyRawResponse) { Text(stringResource(R.string.copy_raw)) }
                     }
                 }
@@ -876,20 +864,20 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
     var open by remember { mutableStateOf(false) }
     val latest = stringResource(R.string.latest)
     fun label(v: Int?) = if (v == null) latest else "Android $v"
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val picker: @Composable () -> Unit = {
         // The menu is anchored here so it opens under the value on the right.
         Box {
             if (inCard) {
                 Surface(onClick = { open = true }, shape = RoundedCornerShape(21.dp), color = cs.surfaceContainerHighest) {
                     Row(Modifier.height(42.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(label(selected), style = MaterialTheme.typography.bodyLarge, fontSize = 18.sp, color = cs.onSurface)
+                        Text(label(selected), style = AppTheme.typography.bodyLarge, fontSize = 18.sp, color = cs.onSurface)
                         Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.onSurface)
                     }
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(label(selected), style = MaterialTheme.typography.bodyLarge, color = cs.secondary)
+                    Text(label(selected), style = AppTheme.typography.bodyLarge, color = cs.secondary)
                     Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(22.dp), tint = cs.secondary)
                 }
             }
@@ -904,14 +892,14 @@ internal fun AndroidChips(builds: List<DanielRelease>, selected: Int?, onPick: (
     }
     if (inCard) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.update_version), style = MaterialTheme.typography.bodyLarge, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.update_version), style = AppTheme.typography.bodyLarge, fontSize = 17.sp, modifier = Modifier.weight(1f))
             picker()
         }
     } else {
         Surface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
             color = cs.surfaceContainer) {
             Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.update_version), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.update_version), style = AppTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 picker()
             }
         }
@@ -925,7 +913,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
     val shown = builds.filter { it.android == selected }
     // All builds start closed; only a build that is downloading starts opened, so its progress stays visible.
     var open by remember(selected) { mutableStateOf(shown.firstOrNull { dl.isFor(it.toPackage()) }?.version) }
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     // ARB of every listed build, one after another (each one range-reads its OTA, so not all at once).
     LaunchedEffect(shown.map { it.version }) { shown.forEach { vm.checkArbAwait(it.toPackage()) } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -934,14 +922,14 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
             val pkg = r.toPackage()
             val isOpen = open == r.version
             val busy = dl.isFor(pkg)
-            Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer)) {
+            Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { open = if (isOpen) null else r.version }
                     .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(r.version, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         if (!isOpen) r.securityPatch?.let {
-                            Text(stringResource(R.string.patch, it), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                            Text(stringResource(R.string.patch, it), style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                         }
                     }
                     Box(Modifier.size(32.dp).clip(CircleShape).background(cs.surfaceContainerHighest), contentAlignment = Alignment.Center) {
@@ -980,7 +968,7 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
 @Composable
 internal fun DownloadCard(vm: OtaViewModel, s: DlState) {
     if (s is DlState.Idle) return
-    Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(Modifier.fillMaxWidth(), shape = cardShape(22.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, s) }
     }
 }
@@ -1003,19 +991,19 @@ internal fun DlState.isFor(pkg: OtaPackage) = pkgOrNull()?.version == pkg.versio
 private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaViewModel, s: DlState) {
             when (s) {
                 is DlState.Active -> {
-                    val cs = MaterialTheme.colorScheme
+                    val cs = AppTheme.colorScheme
                     val pct = if (s.total > 0) (s.done * 100.0 / s.total).coerceIn(0.0, 100.0) else -1.0
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                         Text(if (s.done <= 0) Str.get(R.string.x_start_dl) else if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else Str.get(R.string.downloading),
-                            style = if (s.done <= 0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
+                            style = if (s.done <= 0) AppTheme.typography.titleMedium else AppTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
                         etaText(s.done, s.total, s.bps)?.let {
-                            Text(it, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                            Text(it, style = AppTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
                         }
                     }
                     Progress(s.done, s.total)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${if (s.done <= 0) "0 MB" else fmt(s.done)} of ${fmt(s.total)}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
-                        Text(if (s.bps > 0) "%.1f MB/s".format(s.bps / 1048576.0) else "…", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                        Text("${if (s.done <= 0) "0 MB" else fmt(s.done)} of ${fmt(s.total)}", style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                        Text(if (s.bps > 0) "%.1f MB/s".format(s.bps / 1048576.0) else "…", style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     }
                     s.note?.let { Text(it, color = cs.tertiary) }
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1024,24 +1012,24 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                     }
                 }
                 is DlState.Paused -> {
-                    val cs = MaterialTheme.colorScheme
+                    val cs = AppTheme.colorScheme
                     val pct = if (s.total > 0) (s.done * 100.0 / s.total).coerceIn(0.0, 100.0) else -1.0
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                         Text(if (pct >= 0) (if (pct < 1) "%.2f%%" else "%.1f%%").format(pct) else stringResource(R.string.paused),
-                            style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
-                        Text(stringResource(R.string.paused), style = MaterialTheme.typography.bodyMedium, color = cs.tertiary)
+                            style = AppTheme.typography.headlineMedium, fontWeight = FontWeight.Medium)
+                        Text(stringResource(R.string.paused), style = AppTheme.typography.bodyMedium, color = cs.tertiary)
                     }
                     Progress(s.done, s.total, color = cs.tertiary)
-                    Text("${fmt(s.done)} of ${fmt(s.total)} saved · ${s.reason}", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                    Text("${fmt(s.done)} of ${fmt(s.total)} saved · ${s.reason}", style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(onClick = vm::resume, shape = RoundedCornerShape(24.dp), modifier = Modifier.weight(1f)) { Text(stringResource(R.string.resume)) }
                         TextButton(onClick = vm::cancel, modifier = Modifier) { Text(stringResource(R.string.dl_cancel), color = cs.error) }
                     }
                 }
                 is DlState.Failed -> {
-                    Text(s.pkg.fileName, style = MaterialTheme.typography.titleSmall)
+                    Text(s.pkg.fileName, style = AppTheme.typography.titleSmall)
                     if (s.done > 0) Progress(s.done, s.total)
-                    Text(s.message, color = MaterialTheme.colorScheme.error)
+                    Text(s.message, color = AppTheme.colorScheme.error)
                     if (s.done > 0) Text(Str.get(R.string.x_is_saved, fmt(s.done)))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { if (s.done > 0) vm.resume() else vm.restart(s.pkg) }) { Text(stringResource(R.string.retry)) }
@@ -1054,15 +1042,15 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                 }
                 is DlState.Done -> {
                     val ctx = LocalContext.current
-                    val green = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF4CDE8A) else Color(0xFF00A35C)
+                    val green = if (AppTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF4CDE8A) else Color(0xFF00A35C)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(AppIcons.CheckCircle, null, Modifier.size(22.dp), tint = green)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.complete), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = green)
+                        Text(stringResource(R.string.complete), style = AppTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = green)
                     }
                     Text(when (s.md5Ok) { true -> Str.get(R.string.x_md5_ok); false -> Str.get(R.string.x_md5_bad); null -> Str.get(R.string.x_md5_none) } +
                         if (s.exported) " · Downloads/OnePlus Updater" else "",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        style = AppTheme.typography.bodySmall, color = AppTheme.colorScheme.onSurfaceVariant)
                     if (s.exported) {
                         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = {
@@ -1080,7 +1068,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DownloadBody(vm: OtaV
                             }
                         }
                     } else {
-                        Text(s.path, style = MaterialTheme.typography.bodySmall)
+                        Text(s.path, style = AppTheme.typography.bodySmall)
                         Button(onClick = { vm.exportToDownloads(s.path) }) { Text(stringResource(R.string.save_dl)) }
                     }
                 }
@@ -1102,19 +1090,19 @@ internal fun etaText(done: Long, total: Long, bps: Long): String? {
 }
 
 @Composable
-private fun Progress(done: Long, total: Long, color: Color = MaterialTheme.colorScheme.primary) {
+private fun Progress(done: Long, total: Long, color: Color = AppTheme.colorScheme.primary) {
     val m = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp))
     if (total > 0) LinearProgressIndicator(progress = { (done.toFloat() / total).coerceIn(0f, 1f) }, modifier = m,
-        color = color, trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp, drawStopIndicator = {})
+        color = color, trackColor = AppTheme.colorScheme.surfaceContainerHighest, gapSize = 0.dp, drawStopIndicator = {})
     else LinearProgressIndicator(m, color = color)
 }
 
 @Composable
 private fun DeviceInfoRow(icon: ImageVector, label: String, value: String, mono: Boolean = true) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
+        Icon(icon, null, Modifier.size(22.dp), tint = AppTheme.colorScheme.onSurface)
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = AppTheme.typography.labelSmall, color = AppTheme.colorScheme.onSurfaceVariant)
             Text(value, fontFamily = if (mono) FontFamily.Monospace else null, fontSize = if (mono) 13.sp else 14.sp,
                 fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
         }

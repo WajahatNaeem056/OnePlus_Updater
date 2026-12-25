@@ -25,10 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -56,17 +52,17 @@ fun CouiTitlePage(
 ) {
     val room = bottom + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val padding = PaddingValues(start = 16.dp, end = 16.dp, bottom = room)
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+    CompositionLocalProvider(LocalContentColor provides AppTheme.colorScheme.onSurface) {
+        Column(Modifier.fillMaxSize().background(AppTheme.colorScheme.background).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(36.dp).clip(CircleShape).background(AppTheme.colorScheme.surfaceContainerHigh)) {
                         Icon(AppIcons.ArrowBack, "Back", Modifier.size(20.dp))
                     }
                     Spacer(Modifier.width(14.dp))
                 }
-                Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
+                Text(title, style = AppTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
             content(Modifier.weight(1f).fillMaxWidth(), padding)
@@ -82,15 +78,15 @@ fun CouiPage(
     if (onBack == null) {
         // Root tabs: compact large title that scrolls with the page, as in the oppo branch.
         val bottom = 104.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-            LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(),
+        CompositionLocalProvider(LocalContentColor provides AppTheme.colorScheme.onSurface) {
+            LazyColumn(Modifier.fillMaxSize().background(AppTheme.colorScheme.background).statusBarsPadding(),
                 state = state, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottom),
                 verticalArrangement = Arrangement.spacedBy(spacing)) {
                 item {
                     Column(Modifier.padding(top = 8.dp, start = 4.dp, bottom = if (subtitle != null) 12.dp else 0.dp)) {
-                        Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                        if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                        Text(title, style = AppTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                        if (subtitle != null) Text(subtitle, style = AppTheme.typography.bodyMedium,
+                            color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
                 content()
@@ -101,7 +97,7 @@ fun CouiPage(
             verticalArrangement = Arrangement.spacedBy(spacing)) {
             if (subtitle != null) item {
                 CouiText(modifier = Modifier.padding(start = 16.dp), text = subtitle,
-                    kind = CouiTextKind.GroupTitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    kind = CouiTextKind.GroupTitle, color = AppTheme.colorScheme.onSurfaceVariant)
             }
             content()
         }
@@ -112,28 +108,28 @@ fun CouiPage(
 @Composable
 fun GroupTitle(text: String, modifier: Modifier = Modifier) {
     CouiText(modifier = modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp), text = text,
-        kind = CouiTextKind.GroupTitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        kind = CouiTextKind.GroupTitle, color = AppTheme.colorScheme.onSurfaceVariant)
 }
 
 /** COUI's Group card. The page already has the side margin, so only the card itself is drawn here. */
 @Composable
 fun Group(modifier: Modifier = Modifier, title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+    CompositionLocalProvider(LocalContentColor provides AppTheme.colorScheme.onSurface) {
         Column(modifier.fillMaxWidth()) {
             if (title != null) GroupTitle(title)
             Column(Modifier.fillMaxWidth().clip(AppCardShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer), content = content)
+                .background(AppTheme.colorScheme.surfaceContainer), content = content)
         }
     }
 }
 
 @Composable
-fun ItemTitle(text: String, color: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface) {
+fun ItemTitle(text: String, color: androidx.compose.ui.graphics.Color = AppTheme.colorScheme.onSurface) {
     CouiText(text = text, kind = CouiTextKind.ItemTitle, color = color)
 }
 
 @Composable
 fun ItemSummary(text: String, maxLines: Int = Int.MAX_VALUE) {
-    CouiText(text = text, kind = CouiTextKind.ItemSummary, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    CouiText(text = text, kind = CouiTextKind.ItemSummary, color = AppTheme.colorScheme.onSurfaceVariant,
         maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }

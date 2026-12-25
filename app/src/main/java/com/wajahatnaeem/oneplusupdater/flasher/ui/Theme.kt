@@ -1,13 +1,12 @@
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.ColorScheme
 import com.itos.coui.theme.CouiColor
 import com.itos.coui.theme.CouiPresets
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.LocalContentColor
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -62,23 +61,18 @@ fun FlasherTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
     // Material3's default colour scheme assumes dark text (even in dark mode).
     // Here we map the scheme to the iOS palette and fix the text colour too; otherwise in Dark Mode
     // some text without an explicit light colour (titles, alert text, log) stays black.
-    val scheme = if (isDark) {
-        darkColorScheme(
-            background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
-            surfaceVariant = pal.card, onSurfaceVariant = pal.ink, primary = pal.blue, onPrimary = pal.onBlue,
-            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, primaryContainer = pal.fill, onPrimaryContainer = pal.blue, error = pal.red, onError = Color.White,
-            outline = pal.sep, outlineVariant = pal.sep,
-        )
-    } else {
-        lightColorScheme(
-            background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
-            surfaceVariant = pal.card, onSurfaceVariant = pal.ink, primary = pal.blue, onPrimary = pal.onBlue,
-            secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, primaryContainer = pal.fill, onPrimaryContainer = pal.blue, error = pal.red, onError = Color.White,
-            outline = pal.sep, outlineVariant = pal.sep,
-        )
-    }
+    val scheme = ColorScheme(
+        primary = pal.blue, onPrimary = pal.onBlue, secondary = pal.blue,
+        secondaryContainer = pal.fill, onSecondaryContainer = pal.ink, tertiary = pal.blue,
+        background = pal.bg, onBackground = pal.ink, surface = pal.card, onSurface = pal.ink,
+        surfaceVariant = pal.card, onSurfaceVariant = pal.ink,
+        surfaceContainerLowest = pal.bg, surfaceContainerLow = pal.card, surfaceContainer = pal.card,
+        surfaceContainerHigh = pal.card, surfaceContainerHighest = pal.fill,
+        primaryContainer = pal.fill, onPrimaryContainer = pal.blue,
+        outline = pal.sep, outlineVariant = pal.sep, error = pal.red, onError = Color.White,
+    )
     CompositionLocalProvider(LocalIosPalette provides pal) {
-        MaterialTheme(colorScheme = scheme, typography = type) {
+        AppTheme(colorScheme = scheme, typography = type) {
             CompositionLocalProvider(LocalContentColor provides pal.ink, content = content)
         }
     }

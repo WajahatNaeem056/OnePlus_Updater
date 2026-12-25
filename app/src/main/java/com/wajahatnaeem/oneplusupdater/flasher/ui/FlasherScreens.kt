@@ -1,4 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
@@ -25,10 +24,9 @@ import com.wajahatnaeem.oneplusupdater.ui.kit.AppSegmentedControl
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.dialog.Dialog
 import com.itos.coui.dialog.CouiDialogAction
-import androidx.compose.material3.LocalContentColor
+import com.wajahatnaeem.oneplusupdater.ui.kit.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import com.wajahatnaeem.oneplusupdater.ui.isCouiLight
-import com.wajahatnaeem.oneplusupdater.ui.appTextButtonColors
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -56,7 +54,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import com.wajahatnaeem.oneplusupdater.ui.kit.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -110,11 +108,11 @@ fun rememberFlasherNav(): FlasherNav = remember { FlasherNav() }
 fun FlasherPage(vm: MainViewModel, nav: FlasherNav, page: Int, onPage: (Int) -> Unit, dark: Boolean?, onBack: (() -> Unit)? = null) {
     // Build/Log pages use the app's own Material 3 colours (AMOLED/Dark/Light/dynamic); only the title and
     // the pill switches keep the original Flasher look (they read LocalIosPalette directly).
-    val appScheme = MaterialTheme.colorScheme
-    val appType = MaterialTheme.typography
+    val appScheme = AppTheme.colorScheme
+    val appType = AppTheme.typography
     FlasherTheme(dark = dark) {
-      MaterialTheme(colorScheme = appScheme, typography = appType) {
-       // FlasherTheme's text style carries a fixed colour; MaterialTheme only merges into it, so reset it here,
+      AppTheme(colorScheme = appScheme, typography = appType) {
+       // FlasherTheme's text style carries a fixed colour; AppTheme only merges into it, so reset it here,
        // otherwise every Text (button labels too) is forced to that colour.
        CompositionLocalProvider(LocalContentColor provides appScheme.onSurface, LocalTextStyle provides appType.bodyLarge) {
         val scroll = rememberScrollState()
@@ -150,9 +148,9 @@ fun FlasherOverlays(vm: MainViewModel, nav: FlasherNav, visible: Boolean, dark: 
         if (nav.push != Push.None) nav.push = Push.None else nav.showDevices = false
     }
 
-    val appBackground = MaterialTheme.colorScheme.surface // read before FlasherTheme replaces it
-    val appScheme = MaterialTheme.colorScheme
-    val appType = MaterialTheme.typography
+    val appBackground = AppTheme.colorScheme.surface // read before FlasherTheme replaces it
+    val appScheme = AppTheme.colorScheme
+    val appType = AppTheme.typography
     FlasherTheme(dark = dark) {
         Box(Modifier.fillMaxSize()) {
             AnimatedVisibility(
@@ -218,9 +216,9 @@ private fun IosRow(
     trailingText: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     showChevron: Boolean = false,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    titleColor: Color = AppTheme.colorScheme.onSurface,
 ) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val muted = AppTheme.colorScheme.onSurfaceVariant
     Item(
         icon = leading, iconSize = 30.dp, onClick = onClick,
         trailing = {
@@ -313,7 +311,7 @@ private fun M3Row(
     supporting: String? = null,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     onClick: (() -> Unit)? = null,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    titleColor: Color = AppTheme.colorScheme.onSurface,
     chevron: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -323,7 +321,7 @@ private fun M3Row(
         icon = iconSlot, summary = summarySlot, onClick = onClick,
         trailing = {
             trailing?.invoke()
-            if (chevron) Icon(FlasherIcons.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (chevron) Icon(FlasherIcons.ChevronRight, null, tint = AppTheme.colorScheme.onSurfaceVariant)
         },
     ) { ItemTitle(title, titleColor) }
 }
@@ -346,8 +344,6 @@ private fun M3LinkField(label: String, value: String, onValue: (String) -> Unit)
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
-        colors = if (isCouiLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
-            else OutlinedTextFieldDefaults.colors(),
     )
 }
 
@@ -388,7 +384,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
     val form = vm.form
     val scan by vm.scan.collectAsState()
     var sourceMode by nav::sourceMode   // 0: link, 1: file
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val ui by vm.ui.collectAsState()
     var freeGb by remember { mutableStateOf(0.0) }
     var totalGb by remember { mutableStateOf(0.0) }
@@ -416,10 +412,10 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 Icon(FlasherIcons.PhoneAndroid, null, tint = cs.onPrimaryContainer)
             }
             Column(Modifier.weight(1f)) {
-                Text(Str.get(R.string.z_device), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                Text(form.device, style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
+                Text(Str.get(R.string.z_device), style = AppTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+                Text(form.device, style = AppTheme.typography.titleMedium, color = cs.onSurface)
             }
-            TextButton(onClick = onOpenDevices, colors = appTextButtonColors()) { Text(Str.get(R.string.x_change)) }
+            TextButton(onClick = onOpenDevices) { Text(Str.get(R.string.x_change)) }
         }
     }
 
@@ -453,7 +449,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
     }
 
     if (vm.changeImage) {
-        Text(stringResource(R.string.img_hint), modifier = Modifier.padding(start = 4.dp, top = 8.dp, end = 4.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+        Text(stringResource(R.string.img_hint), modifier = Modifier.padding(start = 4.dp, top = 8.dp, end = 4.dp), style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
 
         if (vm.images.isNotEmpty()) {
             M3Header(stringResource(R.string.img_replacing))
@@ -499,8 +495,8 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Icon(FlasherIcons.Storage, null, tint = cs.onSurfaceVariant)
-                Text(stringResource(R.string.free_label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text("%.1f GB".format(freeGb), style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
+                Text(stringResource(R.string.free_label), Modifier.weight(1f), style = AppTheme.typography.bodyLarge)
+                Text("%.1f GB".format(freeGb), style = AppTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
             }
             if (totalGb > 0) {
                 LinearProgressIndicator(
@@ -514,7 +510,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
         M3Row(stringResource(R.string.clear_workspace_action), sizeLabel(wsBytes) + " used", FlasherIcons.DeleteSweep,
             onClick = { nav.push = Push.Storage }, chevron = true)
     }
-    Text(stringResource(R.string.local_hint), modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+    Text(stringResource(R.string.local_hint), modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp), style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
 
     M3Header(stringResource(R.string.diagnostics_header))
     M3Card {
@@ -524,7 +520,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
             M3Row(
                 r.name, supporting = if (r.ok) null else r.detail, icon = if (r.ok) FlasherIcons.Check else FlasherIcons.Close,
                 titleColor = if (r.ok) cs.onSurface else cs.error,
-                trailing = if (r.ok) ({ Text(stringResource(R.string.probe_running), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }) else null,
+                trailing = if (r.ok) ({ Text(stringResource(R.string.probe_running), style = AppTheme.typography.bodyMedium, color = cs.onSurfaceVariant) }) else null,
             )
         }
     }
@@ -536,7 +532,7 @@ private fun BuildTabContent(vm: MainViewModel, nav: FlasherNav, onOpenKind: () -
                 notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             } else vm.start()
         },
-        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), colors = com.wajahatnaeem.oneplusupdater.ui.appButtonColors(),
+        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp),
     ) {
         Icon(FlasherIcons.Play, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.start_build))
     }
@@ -548,7 +544,7 @@ private fun SourceBlock(
     label: String, mode: Int, url: String, onUrl: (String) -> Unit,
     staged: LocalInbox.Staged?, onPick: () -> Unit, onClear: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     Spacer(Modifier.height(14.dp))
     when {
         mode == 0 -> M3LinkField(label, url, onUrl)
@@ -564,7 +560,7 @@ private fun SourceBlock(
 
 @Composable
 private fun LogTabContent(vm: MainViewModel) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val ctx = LocalContext.current
     val log by vm.log.collectAsState()
     if (log.isEmpty()) {
@@ -591,7 +587,7 @@ private fun LogTabContent(vm: MainViewModel) {
 
 @Composable
 private fun DeviceSheet(vm: MainViewModel, onClose: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val pal = LocalIosPalette.current
     var query by remember { mutableStateOf("") }
     var detecting by remember { mutableStateOf(false) }
@@ -620,7 +616,7 @@ private fun DeviceSheet(vm: MainViewModel, onClose: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         IconBadge(pal.green, FlasherIcons.PhoneAndroid)
-                        Text(stringResource(if (detecting) R.string.detecting else R.string.detect_device), style = MaterialTheme.typography.bodyLarge, color = cs.secondary, fontWeight = FontWeight.Medium)
+                        Text(stringResource(if (detecting) R.string.detecting else R.string.detect_device), style = AppTheme.typography.bodyLarge, color = cs.secondary, fontWeight = FontWeight.Medium)
                     }
                 }
                 detectMsg?.let { Text(it, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), color = cs.onSurfaceVariant, fontSize = 13.sp) }
@@ -642,13 +638,12 @@ private fun DeviceSheet(vm: MainViewModel, onClose: () -> Unit) {
 
 @Composable
 private fun SearchField(value: String, onValue: (String) -> Unit) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     OutlinedTextField(
         value = value, onValueChange = onValue, singleLine = true,
         placeholder = stringResource(R.string.device_search),
         leadingIcon = { Icon(FlasherIcons.Search, null) },
         shape = RoundedCornerShape(28.dp),
-        colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = cs.outlineVariant, focusedBorderColor = cs.primary),
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -660,7 +655,7 @@ private fun OptionPushScreen(
     title: String, options: List<String>, current: String, showCode: Boolean = false,
     labelFor: @Composable (String) -> String = { it }, onBack: () -> Unit, onSelect: (String) -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)) {
         CouiTitlePage(title, scroll, onBack, bottom = 40.dp) { modifier, padding ->
@@ -669,7 +664,7 @@ private fun OptionPushScreen(
                     options.forEachIndexed { i, opt ->
                         if (i > 0) M3Divider()
                         M3Row(labelFor(opt), onClick = { onSelect(opt) }, trailing = {
-                            if (showCode) Text(opt, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
+                            if (showCode) Text(opt, style = AppTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
                             if (opt == current) Icon(FlasherIcons.Check, null, tint = cs.secondary)
                         })
                     }
@@ -683,13 +678,13 @@ private fun OptionPushScreen(
 @Composable
 private fun StorageSizeRow(title: String, bytes: Long) {
     M3Row(title, trailing = {
-        Text(sizeLabel(bytes), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(sizeLabel(bytes), style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.onSurfaceVariant)
     })
 }
 
 @Composable
 private fun StorageScreen(vm: MainViewModel, onBack: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val ui by vm.ui.collectAsState()
@@ -718,7 +713,7 @@ private fun StorageScreen(vm: MainViewModel, onBack: () -> Unit) {
                 Text(
                     stringResource(R.string.workspace_hint),
                     modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp),
-                    style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant,
+                    style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(40.dp))
             }
@@ -745,7 +740,7 @@ private fun StorageScreen(vm: MainViewModel, onBack: () -> Unit) {
 /** Re-applies the app's own Material 3 theme inside FlasherTheme (same trick as FlasherPage). */
 @Composable
 private fun AppMaterial(scheme: ColorScheme, type: Typography, content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = scheme, typography = type) {
+    AppTheme(colorScheme = scheme, typography = type) {
         CompositionLocalProvider(LocalContentColor provides scheme.onSurface, LocalTextStyle provides type.bodyLarge, content = content)
     }
 }
@@ -912,19 +907,19 @@ private fun SideTaskBanner(ui: Ui, onCancel: () -> Unit) {
     if (!ui.busy && ui.phase != Phase.Idle) return
     // "Cancelled" is not a success: don't show it with a green tick.
     if (!ui.busy && ui.message == stringResource(R.string.cancelled)) return
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     M3Card(Modifier.padding(bottom = 12.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (ui.busy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
             else Icon(FlasherIcons.Check, null, tint = pal.green, modifier = Modifier.size(18.dp))
-            Text(ui.message, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = cs.onSurface)
+            Text(ui.message, Modifier.weight(1f), style = AppTheme.typography.bodyMedium, color = cs.onSurface)
             if (ui.busy) TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), color = cs.error) }
         }
         val barValue = ui.progress
         if (ui.busy && barValue != null) {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LinearProgressIndicator(progress = { barValue }, modifier = Modifier.weight(1f))
-                Text("${(barValue * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                Text("${(barValue * 100).toInt()}%", style = AppTheme.typography.bodySmall, color = cs.onSurfaceVariant)
             }
         }
     }

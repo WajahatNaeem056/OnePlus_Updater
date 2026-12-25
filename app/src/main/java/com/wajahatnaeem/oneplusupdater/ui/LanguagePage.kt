@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Icon
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -42,7 +42,7 @@ fun currentLanguageName(): String = currentLanguage().second.ifEmpty { stringRes
 @Composable
 fun LanguagePage(onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     val selected = currentLanguage().first
     val scroll = rememberScrollState()
     // pointerInput stops touches from reaching the Settings page underneath.

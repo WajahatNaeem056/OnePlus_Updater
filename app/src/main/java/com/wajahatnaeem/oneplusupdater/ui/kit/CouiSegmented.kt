@@ -5,7 +5,6 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -22,7 +21,7 @@ import com.itos.coui.segmentbutton.SegmentedControl
  */
 @Composable
 internal fun AppSegmentedControl(labels: List<String>, selectedIndex: Int, onSelected: (Int) -> Unit) {
-    val dark = MaterialTheme.colorScheme.background.luminance() <= 0.5f
+    val dark = AppTheme.colorScheme.background.luminance() <= 0.5f
     if (dark && Build.VERSION.SDK_INT >= 34) {
         GlassSegmentedControl(labels, selectedIndex, onSelected)
     } else {
@@ -40,7 +39,7 @@ private fun GlassSegmentedControl(labels: List<String>, selectedIndex: Int, onSe
     val renderer = remember { runCatching { CouiFloatingRenderer.standalone() }.getOrNull() }
     Box(Modifier.fillMaxWidth()) {
         // The blur source must be a sibling of the control, never its parent.
-        Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(MaterialTheme.colorScheme.background))
+        Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(AppTheme.colorScheme.background))
         SegmentedControl(
             modifier = Modifier.fillMaxWidth(), labels = labels,
             selectedIndex = selectedIndex, onSelected = onSelected,

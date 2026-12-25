@@ -34,12 +34,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
+import com.wajahatnaeem.oneplusupdater.ui.kit.Icon
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -102,16 +99,14 @@ fun DownloaderPage() {
     }
 
     val shape = RoundedCornerShape(22.dp)
-    val fieldColors = if (isCouiLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
-        else OutlinedTextFieldDefaults.colors()
     val paused = state is AriaState.Paused
     val busy = running || paused
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(url, { url = it }, label = stringResource(R.string.file_link), singleLine = true, enabled = !running,
-            shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth(),
+            shape = shape, modifier = Modifier.fillMaxWidth(),
             trailingIcon = {
-                TextButton(colors = appTextButtonColors(), enabled = !running, onClick = {
+                TextButton(enabled = !running, onClick = {
                     if (url.isNotEmpty()) url = "" else {
                         val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip
                         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
@@ -121,10 +116,10 @@ fun DownloaderPage() {
                 }) { Text(if (url.isNotEmpty()) stringResource(R.string.clear) else stringResource(R.string.paste)) }
             })
         OutlinedTextField(name, { name = it }, label = stringResource(R.string.file_name), singleLine = true, enabled = !running,
-            shape = shape, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+            shape = shape, modifier = Modifier.fillMaxWidth())
 
         Card(Modifier.fillMaxWidth(), shape = shape,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+) {
             NumberRow(stringResource(R.string.connections), connections, "", listOf(1, 4, 8, 16), !running) { connections = it }
             HorizontalDivider(Modifier.padding(horizontal = 18.dp))
             NumberRow(stringResource(R.string.min_split), minSplit, " MiB", listOf(4, 8, 16, 32, 64, 128, 256, 512), !running) { minSplit = it }
@@ -137,20 +132,20 @@ fun DownloaderPage() {
             val fileName = ((s as? AriaState.Running)?.name ?: (s as? AriaState.Paused)?.name).orEmpty().ifBlank { name.trim() }
             val total = detail.substringBefore(" ").let { if ('/' in it) it.substringAfter('/').substringBefore('(') else "" }
             Card(Modifier.fillMaxWidth(), shape = shape,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (fileName.isNotBlank() || total.isNotBlank()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                            Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(AppTheme.colorScheme.surfaceContainerHighest),
                                 contentAlignment = Alignment.Center) {
                                 Icon(AppIcons.Extract, null, Modifier.size(26.dp))
                             }
                             Column(Modifier.weight(1f)) {
-                                Text(fileName.ifBlank { stringResource(R.string.file) }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
-                                if (total.isNotBlank()) Text(total, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(fileName.ifBlank { stringResource(R.string.file) }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = AppTheme.typography.titleMedium)
+                                if (total.isNotBlank()) Text(total, style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        HorizontalDivider(color = AppTheme.colorScheme.outlineVariant)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(if (paused) stringResource(R.string.paused) else stringResource(R.string.downloading), fontWeight = FontWeight.SemiBold)
@@ -159,7 +154,7 @@ fun DownloaderPage() {
                     Progress(if (paused) percent ?: 0 else percent, detail)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(onClick = { if (paused) start() else Aria2Service.send(ctx, Aria2Service.ACTION_PAUSE) },
-                            colors = appButtonColors(), modifier = Modifier.weight(1f).height(46.dp)) {
+, modifier = Modifier.weight(1f).height(46.dp)) {
                             Text(if (paused) stringResource(R.string.resume) else stringResource(R.string.pause))
                         }
                         OutlinedButton(onClick = { Aria2Service.send(ctx, Aria2Service.ACTION_CANCEL) },
@@ -168,7 +163,7 @@ fun DownloaderPage() {
                 }
             }
         } else {
-            Button(onClick = { start() }, colors = appButtonColors(),
+            Button(onClick = { start() },
                 shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth().height(50.dp)) {
                 Icon(FlasherIcons.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.download))
             }
@@ -176,7 +171,7 @@ fun DownloaderPage() {
         when (val s = state) {
             is AriaState.Done -> Text(Str.get(R.string.x_saved_to, s.path), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 4.dp))
             is AriaState.Failed -> SelectionContainer {
-                Text(s.message, fontSize = 12.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 4.dp))
+                Text(s.message, fontSize = 12.sp, color = AppTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 4.dp))
             }
             else -> {}
         }
@@ -188,14 +183,14 @@ private fun Progress(percent: Int?, detail: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (percent != null) LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
         else LinearProgressIndicator(Modifier.fillMaxWidth())
-        Text(detail, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(detail, fontSize = 12.sp, color = AppTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
 private fun NumberRow(label: String, value: Int, unit: String, options: List<Int>, enabled: Boolean, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { open = true }.padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))

@@ -96,7 +96,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.foundation:foundation")
 
     implementation("io.github.itoseo:coui:17.0.2")   // COUI-Kit theme and components (MPL-2.0)
     implementation("io.github.itoseo:coui-icons:17.0.2")

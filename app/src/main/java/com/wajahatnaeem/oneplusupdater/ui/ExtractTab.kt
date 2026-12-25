@@ -1,4 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.wajahatnaeem.oneplusupdater.ui
 
@@ -23,7 +22,7 @@ import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
 import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
 import com.wajahatnaeem.oneplusupdater.ui.kit.AppSegmentedControl
 import com.itos.coui.sheet.BottomSheet
-import androidx.compose.material3.LocalContentColor
+import com.wajahatnaeem.oneplusupdater.ui.kit.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import android.Manifest
 import android.content.ClipboardManager
@@ -55,12 +54,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.wajahatnaeem.oneplusupdater.ui.kit.Icon
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -130,7 +126,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                 1 -> stringResource(R.string.downloader_sub)
                 2 -> stringResource(R.string.partition_sub)
                 else -> stringResource(R.string.tools_sub)
-            }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            }, style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.onSurfaceVariant,
                 fontSize = if (page == 0) 12.sp else TextUnit.Unspecified, lineHeight = if (page == 0) 17.sp else TextUnit.Unspecified,
                 fontWeight = if (page == 0) FontWeight.Medium else null,
                 modifier = Modifier.padding(horizontal = 4.dp))
@@ -155,11 +151,9 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                         value = evm.url, onValueChange = { evm.url = it },
                         label = Str.get(R.string.x_ota_link), singleLine = true,
                         shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
-                        colors = if (isCouiLight()) OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White)
-                            else OutlinedTextFieldDefaults.colors(),
                         trailingIcon = {
                             if (evm.url.isNotEmpty()) {
-                                TextButton(colors = appTextButtonColors(), onClick = { evm.url = "" }) { Text(Str.get(R.string.clear)) }
+                                TextButton(onClick = { evm.url = "" }) { Text(Str.get(R.string.clear)) }
                             } else {
                                 val paste = {
                                     val clip = ctx.getSystemService(ClipboardManager::class.java).primaryClip
@@ -168,16 +162,16 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                                     else evm.url = text
                                 }
                                 if (isCouiLight()) IconButton(onClick = paste) { Icon(FlasherIcons.Paste, Str.get(R.string.paste)) }
-                                else TextButton(colors = appTextButtonColors(), onClick = paste) { Text(Str.get(R.string.paste)) }
+                                else TextButton(onClick = paste) { Text(Str.get(R.string.paste)) }
                             }
                         },
                     )
                     Text(Str.get(R.string.x_parts_only), fontSize = 12.sp,
-                        lineHeight = 17.sp, letterSpacing = 0.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 17.sp, letterSpacing = 0.sp, color = AppTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp))
                     val busy = evm.loadingSource == evm.url.trim() && evm.url.isNotBlank()
                     Button(
-                        onClick = { evm.loadFromUrl() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
+                        onClick = { evm.loadFromUrl() }, enabled = evm.loadingSource == null,
                         shape = pill, modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
@@ -187,7 +181,7 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                 } else {
                     if (evm.localUri == null) {
                         Text(Str.get(R.string.x_pick_hint), fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            color = AppTheme.colorScheme.onSurfaceVariant)
                         FilledTonalButton(
                             onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream")) },
                             shape = pill, modifier = Modifier.fillMaxWidth(),
@@ -196,12 +190,12 @@ fun ExtractTab(evm: ExtractViewModel = viewModel(), onOpenFlasher: () -> Unit = 
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(evm.localName.ifBlank { Str.get(R.string.x_selected_zip) }, fontWeight = FontWeight.Medium, maxLines = 1,
                                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            TextButton(colors = appTextButtonColors(), onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text(Str.get(R.string.x_change)) }
-                            TextButton(colors = appTextButtonColors(), onClick = { evm.pickLocal(null) }) { Text(Str.get(R.string.x_remove)) }
+                            TextButton(onClick = { pickZip.launch(arrayOf("application/zip", "application/octet-stream")) }) { Text(Str.get(R.string.x_change)) }
+                            TextButton(onClick = { evm.pickLocal(null) }) { Text(Str.get(R.string.x_remove)) }
                         }
                         val busy = evm.loadingSource == evm.localUri.toString()
                         Button(
-                            onClick = { evm.loadFromLocal() }, colors = appButtonColors(), enabled = evm.loadingSource == null,
+                            onClick = { evm.loadFromLocal() }, enabled = evm.loadingSource == null,
                             shape = pill, modifier = Modifier.fillMaxWidth(),
                         ) {
                             if (busy) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
@@ -247,7 +241,7 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
 
     ExtractCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(Str.get(R.string.x_extraction), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(Str.get(R.string.x_extraction), style = AppTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text(
                 when (state) {
                     WorkInfo.State.SUCCEEDED -> Str.get(R.string.x_completed)
@@ -256,14 +250,14 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
                     else -> if (evm.paused) Str.get(R.string.paused) else Str.get(R.string.x_progress)
                 },
                 fontWeight = FontWeight.SemiBold, color = when (state) {
-                    WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.secondary
+                    WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> AppTheme.colorScheme.error
+                    else -> AppTheme.colorScheme.secondary
                 },
             )
         }
         Text(evm.workNames.joinToString(", "), fontFamily = FontFamily.Monospace, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         if (evm.paused) {
-            Text(Str.get(R.string.x_paused_saved), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(Str.get(R.string.x_paused_saved), fontSize = 12.sp, color = AppTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = { evm.resume() }, shape = RoundedCornerShape(20.dp)) { Text(Str.get(R.string.resume)) }
                 OutlinedButton(onClick = { evm.cancel(); evm.dismissStatus() }, shape = RoundedCornerShape(20.dp)) { Text(Str.get(R.string.dl_cancel)) }
@@ -273,7 +267,7 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
             else LinearProgressIndicator(Modifier.fillMaxWidth())
             Text(
                 (current?.let { "$it · " } ?: "") + (progress?.let { "$it%" } ?: Str.get(R.string.x_starting)),
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp, color = AppTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = { evm.pause() }, shape = RoundedCornerShape(20.dp)) { Text(Str.get(R.string.pause)) }
@@ -288,7 +282,7 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
                 }, shape = RoundedCornerShape(20.dp)) { Text(Str.get(R.string.open_dl)) }
             }
             if (state == WorkInfo.State.FAILED && error != null)
-                Text(error, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                Text(error, fontSize = 12.sp, color = AppTheme.colorScheme.error)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state == WorkInfo.State.FAILED)
                     FilledTonalButton(onClick = { evm.resume() }, shape = RoundedCornerShape(20.dp)) { Text(Str.get(R.string.resume)) }
@@ -302,17 +296,17 @@ private fun StatusCard(evm: ExtractViewModel, info: WorkInfo?) {
 private fun OutputCard(note: String?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Icon(AppIcons.Folder, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)
+        Icon(AppIcons.Folder, null, Modifier.size(28.dp), tint = AppTheme.colorScheme.secondary)
         Column {
             Text(Str.get(R.string.x_saved_dl), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            if (note != null) Text(note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (note != null) Text(note, fontSize = 12.sp, color = AppTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
 private fun ToolCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    val cs = MaterialTheme.colorScheme
+    val cs = AppTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(cs.surfaceContainer).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
@@ -342,17 +336,17 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
     }
     val visible = remember(sheet) { mutableStateOf(true) }
     BottomSheet(visible = visible, onDismissRequest = onDismiss, material = null, scrollableContent = false) {
-      CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+      CompositionLocalProvider(LocalContentColor provides AppTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(Str.get(R.string.x_select_parts), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(Str.get(R.string.x_select_parts), style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(sheet.versionName, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = AppTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
                 placeholder = Str.get(R.string.x_search_parts), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth())
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Str.get(R.string.x_selected, selected.size), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(colors = appTextButtonColors(), onClick = { selected = selected + shown.map { it.name } }) { Text(Str.get(R.string.x_select_all)) }
-                TextButton(colors = appTextButtonColors(), onClick = { selected = emptySet() }) { Text(Str.get(R.string.clear)) }
+                Text(Str.get(R.string.x_selected, selected.size), color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                TextButton(onClick = { selected = selected + shown.map { it.name } }) { Text(Str.get(R.string.x_select_all)) }
+                TextButton(onClick = { selected = emptySet() }) { Text(Str.get(R.string.clear)) }
             }
             LazyColumn(Modifier.height(380.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(shown, key = { it.name }) { p ->
@@ -365,7 +359,7 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
                         Checkbox(checked = on, onCheckedChange = { toggle() })
                         Column(Modifier.weight(1f)) {
                             Text(p.name, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
-                            Text(p.formattedSize, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(p.formattedSize, fontSize = 12.sp, color = AppTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }

@@ -64,13 +64,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import com.wajahatnaeem.oneplusupdater.ui.kit.ColorScheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppTheme
+import com.wajahatnaeem.oneplusupdater.ui.kit.Icon
+import com.wajahatnaeem.oneplusupdater.ui.kit.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
@@ -142,9 +139,9 @@ class MainActivity : ComponentActivity() {
                 c.isAppearanceLightStatusBars = !dark
                 c.isAppearanceLightNavigationBars = !dark
             }
-            val scheme = couiMaterialScheme(dark)
+            val scheme = couiScheme(dark)
             CouiTheme(darkTheme = dark) {
-            MaterialTheme(
+            AppTheme(
                 colorScheme = scheme,
             ) {
                 Surface(Modifier.fillMaxSize()) { Root(vm) }
@@ -232,7 +229,7 @@ private fun Root(vm: OtaViewModel) {
         // The floating COUI bar needs Android 14; Android 13 gets a plain bar.
         if (Build.VERSION.SDK_INT >= 34) {
             CouiScaffold(
-                containerColor = MaterialTheme.colorScheme.background,
+                containerColor = AppTheme.colorScheme.background,
                 bottomBar = {
                     // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
                     CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar)
@@ -260,9 +257,9 @@ private fun Root(vm: OtaViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (downloading) {
                     LinearProgressIndicator(progress = { vm.updateProgress / 100f }, modifier = Modifier.fillMaxWidth())
-                    Text(Str.get(R.string.x_app_dl, "${vm.updateProgress}"), color = MaterialTheme.colorScheme.onSurface)
+                    Text(Str.get(R.string.x_app_dl, "${vm.updateProgress}"), color = AppTheme.colorScheme.onSurface)
                 }
-                vm.updateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                vm.updateError?.let { Text(it, color = AppTheme.colorScheme.error) }
             }
         }
     }
