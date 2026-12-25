@@ -1,10 +1,10 @@
 # OnePlus Updater
 
-A native Android app (Kotlin + Jetpack Compose) that finds, downloads and unpacks full OTA firmware for OnePlus phones, straight from OnePlus update servers. It also builds flashable packages on the phone (**Flasher Builder**) and downloads any file link with several connections (**Downloader**).
+A native Android app (Kotlin + Jetpack Compose) that finds, downloads and unpacks full OTA firmware for OnePlus, OPPO and realme devices. It also builds flashable packages on the phone (**Flasher Builder**) and downloads any file link with several connections (**Downloader**).
 
 Maintained by [WajahatNaeem056](https://github.com/WajahatNaeem056).
 
-**Requires Android 13 or newer.** Works only on OnePlus devices. Flasher Builder needs an arm64 device.
+**Requires Android 12 or newer.** Supports OnePlus, OPPO and realme devices. Flasher Builder needs an arm64 device.
 
 ## Download
 
@@ -17,13 +17,14 @@ Every push to `main` also builds a signed test APK on GitHub Actions: open the *
 ### Updates
 
 - **Latest full OTA lookup** with a fresh link on every check, so links are never stale.
-- **Three sources, checked together**: OnePlus Early Access, your device's own region server on OnePlus, and a backup server. The newest verified package is shown, and on the same version the official OnePlus source wins.
-- **Early Access**: newer builds that OnePlus is still rolling out. They are labelled in the app.
-- **Regions**: Global, EU, India and China.
+- **Three sources, checked together**: Early Access, your device's own region server and a backup server. The newest verified package is shown, and on the same version the official source wins.
+- **Early Access**: newer builds that are still rolling out. They are labelled in the app.
+- **Regions**: Global, EU, India and China, plus Singapore for OPPO.
 - **Backup server**: used for every device. China devices accept only CN builds from it, and other devices never get a CN build.
 - **Region guard**: a package is shown only if its own metadata matches your device and region. If it carries no readable model, it is marked unverified, not guessed.
 - **Changelog and Source log**: the official changelog opens in a popup (with a translate chip for Chinese), and the Source log shows which version each source found.
-- **Background check**: looks for a new OTA every 6 hours and notifies you. On by default.
+- **Background check**: looks for a new OTA every 1 to 24 hours (your choice) and notifies you. On by default.
+- **Languages**: Russian, Chinese, Turkish and Arabic (in-app choice needs Android 13).
 
 ### Downloading
 
@@ -45,9 +46,9 @@ Builds a flasher package on the phone from a full OTA (link or local ZIP). See t
 | Tab | What it does |
 |---|---|
 | Home | Detects your device and region and checks for the latest full OTA. Changelog, Source log, download link (copy), Download / Pause / Resume / Cancel. |
-| Devices | Per-region device list with search, to fetch the OTA for other OnePlus devices. |
+| Devices | Per-region device list with search, to fetch the OTA for other OnePlus, OPPO and realme devices. |
 | Tools | Flasher Builder, Downloader and Partition Extraction. |
-| Settings | Theme (AMOLED, Dark, Auto, Light), background check, app update. |
+| Settings | Language, background check, app update, links. |
 
 ## Flasher Builder
 
@@ -86,97 +87,6 @@ Turn on **Change image** to replace images in the package with images from anoth
 - You can cancel a running build. Turn on the log (Log page, with Copy and Clear log) if a build fails.
 - **Check native tools** (Diagnostics) runs `otaripper` and `lpmake` once and shows their output, to confirm they work on your device.
 
-## Project structure
-
-```
-OnePlus_Updater/
-├─ app/
-│  ├─ build.gradle.kts                  # App module: version, dependencies, Chaquopy (Python 3.12)
-│  └─ src/
-│     ├─ main/
-│     │  ├─ java/com/wajahatnaeem/oneplusupdater/
-│     │  │  ├─ ServiceLocator.kt        # Creates and shares the app's services (source chain, HTTP, downloader)
-│     │  │  ├─ background/
-│     │  │  │  └─ UpdateCheckWorker.kt  # Checks for a new OTA every 6 hours and sends the notification
-│     │  │  ├─ data/                    # Where OTA info comes from
-│     │  │  │  ├─ OtaSource.kt          # SourceChain: asks all sources together, newest verified package wins
-│     │  │  │  ├─ OplusSource.kt        # OnePlus server of the device's own region
-│     │  │  │  ├─ OplusEarlySource.kt   # Early Access: newer builds still being rolled out
-│     │  │  │  ├─ OxygenUpdaterSource.kt# Backup server, with the CN region lock
-│     │  │  │  ├─ OplusV5Client.kt      # OnePlus /update/v5 gateway client
-│     │  │  │  ├─ OplusV6Client.kt      # OnePlus /update/v6 gateway client
-│     │  │  │  ├─ OplusServers.kt       # Server list per region, with RSA public keys
-│     │  │  │  ├─ OplusCrypto.kt        # Request encryption (AES-256-CTR, RSA-wrapped key)
-│     │  │  │  ├─ DanielCatalog.kt      # Public catalog of older real builds, used by Early Access
-│     │  │  │  ├─ RegionGuard.kt        # Rejects a package that does not match your model and region
-│     │  │  │  ├─ LinkResolver.kt       # Fresh download links and link status
-│     │  │  │  ├─ DeviceCatalog.kt      # Device and region list
-│     │  │  │  ├─ ChangelogPage.kt      # Loads the official changelog page
-│     │  │  │  ├─ ChangelogTranslator.kt# Chinese to English translation for changelogs
-│     │  │  │  ├─ AppUpdate.kt          # Checks for a new app release
-│     │  │  │  └─ Models.kt             # OtaPackage, SourceType and other shared models
-│     │  │  ├─ device/
-│     │  │  │  ├─ DeviceInfo.kt         # Reads the phone's model, product name and region
-│     │  │  │  └─ OtaSupport.kt         # Decides whether a device has an OTA source
-│     │  │  ├─ download/
-│     │  │  │  ├─ DownloadService.kt    # Foreground service for OTA downloads
-│     │  │  │  ├─ ResumableDownloader.kt# HTTP Range resume with If-Range, keeps the .part file
-│     │  │  │  ├─ Aria2Service.kt       # Foreground service that runs aria2c for the Downloader
-│     │  │  │  └─ DownloadState.kt      # Download progress and state
-│     │  │  ├─ extract/                 # Partition extraction
-│     │  │  │  ├─ PartitionExtractorWorker.kt  # Background extraction job with saved progress
-│     │  │  │  ├─ ExtractPaths.kt       # Output folders under Downloads
-│     │  │  │  ├─ arb/                  # Anti-rollback index (ArbChecker, XblConfigParser)
-│     │  │  │  ├─ engine/               # OtaExtractor and local ZIP access
-│     │  │  │  ├─ network/              # Range HTTP client and server capability check
-│     │  │  │  ├─ payload/              # payload.bin manifest and partition extractor
-│     │  │  │  ├─ resume/               # Saved extraction state for Pause/Resume
-│     │  │  │  ├─ utils/                # BsDiffApplier
-│     │  │  │  └─ zip/                  # Remote ZIP central directory parser
-│     │  │  ├─ flasher/                 # Flasher Builder
-│     │  │  │  ├─ BuildService.kt       # Foreground service that runs a build
-│     │  │  │  ├─ data/                 # LocalEngine (build engine), Catalog, DeviceDetector, NativeTools,
-│     │  │  │  │                        # LocalInbox (OTA and image inbox), LocalExport (Save to Downloads),
-│     │  │  │  │                        # RepoBundle, Prefs, UiState, MainViewModel
-│     │  │  │  └─ ui/                   # Flasher Builder Compose screens, icons and theme
-│     │  │  └─ ui/                      # Compose screens
-│     │  │     ├─ MainActivity.kt       # App entry, glass navigation bar, tab pages
-│     │  │     ├─ Screens.kt            # Home, Devices and Settings screens
-│     │  │     ├─ OtaViewModel.kt       # State for Home, Settings and app update
-│     │  │     ├─ ExtractTab.kt         # Tools list and Partition Extraction screen
-│     │  │     ├─ ExtractViewModel.kt   # Extraction state, Pause/Resume
-│     │  │     ├─ DownloaderPage.kt     # Downloader screen
-│     │  │     ├─ ToolHeader.kt         # Header with back button for tool pages
-│     │  │     ├─ GlassStyle.kt         # Glass colors, cards and theme (AMOLED, Dark, Auto, Light)
-│     │  │     ├─ GlassShape.kt         # Continuous rounded corner shapes
-│     │  │     ├─ LinkTools.kt          # Copy, open and share helpers for links
-│     │  │     ├─ TapGuard.kt           # Prevents accidental double taps
-│     │  │     ├─ AppIcons.kt           # App icon set
-│     │  │     └─ glass/                # Glass bar, floating bottom bar, pill dropdown menu,
-│     │  │                              # plus animation/, liquid/ and modifier/ helpers
-│     │  ├─ python/
-│     │  │  └─ android_entry.py         # Chaquopy entry point that adapts Flasher_Builder to Android
-│     │  ├─ assets/
-│     │  │  ├─ oneplus_devices.json     # Device list bundled in the app (same as devices/oneplus.json)
-│     │  │  └─ catalog.json             # Flasher Builder devices, types and regions
-│     │  └─ res/                        # Icons and resources
-│     └─ test/                          # Unit tests (OtaSupportTest)
-├─ devices/
-│  └─ oneplus.json                      # Device and region catalog
-├─ tools/
-│  ├─ fetch_arm64_tools.sh              # Downloads otaripper, lpmake and aria2c (arm64), SHA-256 checked
-│  ├─ bundle_repo.py                    # Packs the needed Flasher_Builder files into the app
-│  ├─ validate_catalog.py               # Checks that the two device lists are identical
-│  └─ check_new_devices.py              # Lists OnePlus models missing from devices/oneplus.json
-├─ .github/workflows/
-│  ├─ build.yml                         # Test release APK on every push
-│  ├─ release.yml                       # Manual signed release
-│  └─ new-devices.yml                   # Daily check for new devices
-├─ build.gradle.kts
-├─ gradle.properties
-└─ settings.gradle.kts
-```
-
 ## Build
 
 CI builds automatically (see Download). A local build needs JDK 17, Gradle 8.13 and Python 3.12.
@@ -187,7 +97,7 @@ Flasher Builder and the Downloader need files that are not stored in git. CI run
 |---|---|
 | `bash tools/fetch_arm64_tools.sh` | Downloads `otaripper`, `lpmake` and `aria2c` (arm64), checks SHA-256 and puts them in `jniLibs`. |
 | `python3 tools/bundle_repo.py` | Packs the needed part of Flasher_Builder into `assets/repo.tar.xz`. |
-| `python3 tools/validate_catalog.py` | Checks that the two device lists are identical. |
+| `python3 tools/validate_catalog.py` | Checks the OnePlus device list. |
 | `gradle assembleDebug` | Builds a debug APK. |
 | `gradle testDebugUnitTest` | Runs the unit tests. |
 
@@ -195,7 +105,7 @@ To publish a release, bump `versionName` / `versionCode` in `app/build.gradle.kt
 
 ## Device list
 
-`devices/oneplus.json` is the device and region catalog. A copy is bundled at `app/src/main/assets/oneplus_devices.json`, and both files must be identical (CI checks this). `tools/check_new_devices.py` lists models that exist online but not in the catalog; a person adds the market name and region.
+`devices/oneplus.json`, `devices/oppo.json` and `devices/realme.json` are the device and region lists. A copy of each is bundled in `app/src/main/assets/`.
 
 ## Credits
 
@@ -208,16 +118,3 @@ To publish a release, bump `versionName` / `versionCode` in `app/build.gradle.kt
 - Chaquopy: Python on Android.
 
 Their licenses are bundled in the APK where required.
-
-## Rules for changes
-
-- Keep the `.part` file on download errors.
-- Keep `Accept-Encoding: identity` and `If-Range` on resume.
-- Keep sources asked together: the newest verified package wins, and official beats backup on the same version.
-- Keep the CN region lock on the backup source.
-- Keep the OnePlus-only gate.
-- Ask a device only on its own region's server.
-- Keep the SHA-256 check in `fetch_arm64_tools.sh` when updating `otaripper`, `lpmake` or `aria2c`.
-- Keep Flasher Builder arm64-only, and keep the native tools as `lib*.so` in `jniLibs`.
-- Keep the blocked images (`vbmeta*`, `super`) non-replaceable in Change image.
-- Do not edit the upstream Flasher_Builder sources; adapt them in `android_entry.py`.
