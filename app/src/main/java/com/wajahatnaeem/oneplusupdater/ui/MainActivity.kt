@@ -174,10 +174,11 @@ private fun Root(vm: OtaViewModel) {
     val navTools = stringResource(R.string.nav_tools)
     val navSettings = stringResource(R.string.nav_settings)
     // Theme Store style: the selected tab has a filled icon, the others are outlined.
+    val devicesIcon = com.itos.coui.icons.CouiIcons.Filled.MultiPhone
     val navItems = remember(navHome, navDevices, navTools, navSettings) {
         listOf(
             CouiNavigationItem(navHome, NavIcons.HomeLargeOutline, NavIcons.HomeLarge),
-            CouiNavigationItem(navDevices, NavIcons.Devices, NavIcons.DevicesFilled),
+            CouiNavigationItem(navDevices, devicesIcon),
             CouiNavigationItem(navTools, NavIcons.Tools, NavIcons.ToolsFilled),
             CouiNavigationItem(navSettings, NavIcons.Settings, NavIcons.SettingsFilled),
         )
