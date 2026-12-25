@@ -20,7 +20,7 @@ import com.wajahatnaeem.oneplusupdater.ui.kit.Card
 import com.wajahatnaeem.oneplusupdater.ui.kit.Checkbox
 import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
 import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
-import com.itos.coui.segmentbutton.SegmentedControl
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppSegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
@@ -337,7 +337,7 @@ private val WrenchIcon by lazy {
 /** From link / local zip switch. */
 @Composable
 private fun SourceToggle(selected: Int, onChange: (Int) -> Unit) {
-    SegmentedControl(modifier = Modifier.fillMaxWidth(), labels = listOf(Str.get(R.string.x_from_link), Str.get(R.string.x_local_zip)),
+    AppSegmentedControl(labels = listOf(Str.get(R.string.x_from_link), Str.get(R.string.x_local_zip)),
         selectedIndex = selected, onSelected = onChange)
 }
 

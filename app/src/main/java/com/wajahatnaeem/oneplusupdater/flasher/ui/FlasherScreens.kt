@@ -19,7 +19,7 @@ import com.wajahatnaeem.oneplusupdater.ui.kit.Checkbox
 import com.wajahatnaeem.oneplusupdater.ui.kit.HorizontalDivider
 import com.wajahatnaeem.oneplusupdater.ui.kit.OutlinedTextField
 import com.wajahatnaeem.oneplusupdater.ui.kit.LinearProgressIndicator
-import com.itos.coui.segmentbutton.SegmentedControl
+import com.wajahatnaeem.oneplusupdater.ui.kit.AppSegmentedControl
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.dialog.Dialog
 import com.itos.coui.dialog.CouiDialogAction
@@ -258,8 +258,8 @@ private fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Un
 
 @Composable
 private fun SegmentedRow(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
-    SegmentedControl(
-        modifier = Modifier.fillMaxWidth(), labels = options.map { it.first },
+    AppSegmentedControl(
+        labels = options.map { it.first },
         selectedIndex = options.indexOfFirst { it.second == selected }.coerceAtLeast(0),
         onSelected = { onSelect(options[it].second) },
     )
