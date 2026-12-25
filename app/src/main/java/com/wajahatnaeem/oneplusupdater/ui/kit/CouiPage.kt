@@ -1,5 +1,10 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
+import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.backdrop.couiBackdrop
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +15,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
@@ -39,14 +45,29 @@ import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.LargeTopAppBar
+import com.itos.coui.topappbar.TopAppBarButton
 import com.wajahatnaeem.oneplusupdater.ui.AppIcons
 import com.itos.coui.text.Text as CouiText
 
-/** Flat round back button: no glass sampling or drop shadow. */
+/** COUI's round back button on Android 14+ (press motion and light), a plain circle below that. */
 @Composable
 private fun BackButton(onBack: () -> Unit) {
-    IconButton(onClick = onBack, modifier = Modifier.size(44.dp).clip(CircleShape).background(AppTheme.colorScheme.surfaceContainer)) {
-        Icon(AppIcons.ArrowBack, "Back", Modifier.size(22.dp), tint = AppTheme.colorScheme.onSurface)
+    val background = AppTheme.colorScheme.background
+    if (Build.VERSION.SDK_INT >= 34) {
+        val backdrop = rememberCouiBackdrop()
+        val style = CouiTopAppBarButtonDefaults.style(dark = background.luminance() <= 0.5f)
+        Box {
+            // The button samples what is behind it, so the source is a sibling and not its parent.
+            Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(background))
+            TopAppBarButton(onClick = onBack, backdrop = backdrop,
+                style = style.copy(contentColor = AppTheme.colorScheme.onSurface)) {
+                Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+            }
+        }
+    } else {
+        IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(AppTheme.colorScheme.surfaceContainerHigh)) {
+            Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+        }
     }
 }
 

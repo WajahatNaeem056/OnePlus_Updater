@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.button.CouiButtonColors
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.menu.CouiMenuDefaults
+import com.itos.coui.shape.CouiCapsuleShape
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.button.Button as CouiButton
@@ -214,5 +216,6 @@ fun PillDropdown(expanded: Boolean, onDismiss: () -> Unit, labels: List<String>,
         expanded = expanded, onDismissRequest = onDismiss,
         items = labels.mapIndexed { i, text -> CouiMenuItem(value = i, text = text) },
         onItemClick = { onPick(it.value) },
+        style = CouiMenuDefaults.style().copy(itemShape = CouiCapsuleShape),
     )
 }
