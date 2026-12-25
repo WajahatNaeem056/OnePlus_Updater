@@ -1,5 +1,10 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
+import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.backdrop.couiBackdrop
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +49,28 @@ import com.itos.coui.topappbar.TopAppBarButton
 import com.wajahatnaeem.oneplusupdater.ui.AppIcons
 import com.itos.coui.text.Text as CouiText
 
+/** COUI's round back button on Android 14+ (press motion and light), a plain circle below that. */
+@Composable
+private fun BackButton(onBack: () -> Unit) {
+    val background = AppTheme.colorScheme.background
+    if (Build.VERSION.SDK_INT >= 34) {
+        val backdrop = rememberCouiBackdrop()
+        val style = CouiTopAppBarButtonDefaults.style(dark = background.luminance() <= 0.5f)
+        Box {
+            // The button samples what is behind it, so the source is a sibling and not its parent.
+            Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(background))
+            TopAppBarButton(onClick = onBack, backdrop = backdrop,
+                style = style.copy(contentColor = AppTheme.colorScheme.onSurface)) {
+                Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+            }
+        }
+    } else {
+        IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(AppTheme.colorScheme.surfaceContainerHigh)) {
+            Icon(AppIcons.ArrowBack, "Back", Modifier.size(24.dp))
+        }
+    }
+}
+
 /** A sub page with the back button and large title on one line. [content] gets the padding its scrolling body must apply. */
 @Composable
 fun CouiTitlePage(
@@ -57,9 +84,7 @@ fun CouiTitlePage(
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack, modifier = Modifier.size(36.dp).clip(CircleShape).background(AppTheme.colorScheme.surfaceContainerHigh)) {
-                        Icon(AppIcons.ArrowBack, "Back", Modifier.size(20.dp))
-                    }
+                    BackButton(onBack)
                     Spacer(Modifier.width(14.dp))
                 }
                 Text(title, style = AppTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
