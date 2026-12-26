@@ -36,4 +36,6 @@ check "$TMP/aria2/aria2c" "$ARIA2_SHA256"
 install -m 755 "$TMP/aria2/aria2c" "$JNI/libaria2c.so"
 cp "$TMP/aria2/COPYING" "$LIC/aria2-COPYING.txt"
 
+cp LICENSE THIRD-PARTY-NOTICES.md "$LIC/"
+
 echo "Done: $(ls "$JNI" | tr '\n' ' ')"
