@@ -89,7 +89,7 @@ Turn on **Change image** to replace images in the package with images from anoth
 
 ## Build
 
-CI builds automatically (see Download). A local build needs JDK 17, Gradle 8.13 and Python 3.12.
+CI builds automatically (see Download). A local build needs JDK 17, Gradle 9.8.1 and Python 3.12.
 
 Flasher Builder and the Downloader need files that are not stored in git. CI runs these steps itself; for a local build run them first:
 
@@ -118,3 +118,17 @@ To publish a release, bump `versionName` / `versionCode` in `app/build.gradle.kt
 - Chaquopy: Python on Android.
 
 Their licenses are bundled in the APK where required.
+
+## Privacy
+
+The app contacts OnePlus/OPPO/realme update servers, Oxygen Updater, Daniel Springer's catalog and GitHub. Using the translate chip sends the changelog text to Google Translate.
+
+## Disclaimer
+
+This is an unofficial app, not affiliated with or endorsed by OnePlus, OPPO or realme. Flashing wrong firmware can brick your device or erase data. Use it at your own risk.
+
+## License
+
+Copyright (C) 2026 WajahatNaeem056
+
+The app's original code is licensed under [GPL-3.0](LICENSE). Third-party components are not covered by it and keep their own terms.
