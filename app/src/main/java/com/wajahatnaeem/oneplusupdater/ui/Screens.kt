@@ -147,6 +147,7 @@ fun UpdateTab(vm: OtaViewModel) {
     val dl by vm.dl.collectAsState()
     val start = rememberStarter(vm)
     LaunchedEffect(Unit) { vm.loadOldBuilds() }
+    val banner = rememberBanner()
 
     CouiPage("OnePlus Updater", subtitle = stringResource(R.string.tagline)) {
         run {
@@ -207,6 +208,7 @@ fun UpdateTab(vm: OtaViewModel) {
         val rowShowsDl = vm.androidFilter != null && vm.oldBuilds.any { it.android == vm.androidFilter && dl.isFor(it.toPackage()) }
         if (!rowShowsDl && (vm.androidFilter != null || vm.check.foundPkg()?.let { dl.isFor(it) } != true)) item { DownloadCard(vm, dl) }
         vm.message?.let { m -> item { Text(m, color = AppTheme.colorScheme.secondary) } }
+        item { banner() }
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp)) }
     }
 }

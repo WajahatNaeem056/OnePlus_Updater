@@ -110,5 +110,9 @@ dependencies {
     implementation("org.brotli:dec:0.1.2")
     implementation("org.tukaani:xz:1.12")
 
+    // AdMob banner and consent form
+    implementation("com.google.android.gms:play-services-ads:25.0.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+
     testImplementation("junit:junit:4.13.2")
 }

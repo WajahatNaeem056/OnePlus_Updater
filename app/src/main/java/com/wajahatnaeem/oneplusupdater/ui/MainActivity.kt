@@ -120,6 +120,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Ads.start(this)
         // The background check is on by default, so ask for notification permission once (Android 13+) unless it was switched off.
         // The background-running prompt comes right after, so the two system dialogs never stack.
         if (Build.VERSION.SDK_INT >= 33 &&

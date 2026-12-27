@@ -21,6 +21,11 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.OnePlusUpdater">
 
+        <!-- Google's test App ID: replace with the real one before release. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
         <activity
             android:name=".ui.MainActivity"
             android:exported="true">
