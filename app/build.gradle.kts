@@ -110,7 +110,8 @@ dependencies {
     implementation("org.brotli:dec:0.1.2")
     implementation("org.tukaani:xz:1.12")
 
-    // AdMob banner and consent form
+    // AdMob banner and consent form (the ads SDK pulls an old Fragment that fails release lint)
+    implementation("androidx.fragment:fragment:1.8.9")
     implementation("com.google.android.gms:play-services-ads:25.0.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 
