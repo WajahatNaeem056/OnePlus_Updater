@@ -562,20 +562,26 @@ private fun FileInfoCard(pkg: OtaPackage) {
         ?.destructured?.let { (y, mo, d) -> "$y-$mo-$d" }
     val name = pkg.fileName.takeIf { it.isNotBlank() && !it.equals("downloadCheck", ignoreCase = true) }
     if (date == null && name == null && pkg.md5 == null) return
+    val rows = listOfNotNull(
+        date?.let { stringResource(R.string.info_build_date) to it },
+        name?.let { stringResource(R.string.info_file_name) to it },
+        pkg.md5?.let { "MD5" to it },
+    )
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            date?.let { FileInfoRow(stringResource(R.string.info_build_date), it) }
-            name?.let { FileInfoRow(stringResource(R.string.info_file_name), it) }
-            pkg.md5?.let { FileInfoRow("MD5", it) }
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 4.dp)) {
+            rows.forEachIndexed { i, (label, value) ->
+                if (i > 0) HorizontalDivider()
+                FileInfoRow(label, value)
+            }
         }
     }
 }
 
 @Composable
 private fun FileInfoRow(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, fontSize = 12.sp, color = AppTheme.colorScheme.onSurfaceVariant)
-        Text(value, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(label, fontSize = 12.sp, lineHeight = 16.sp, color = AppTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
