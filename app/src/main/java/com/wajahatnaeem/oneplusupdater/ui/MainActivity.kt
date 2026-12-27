@@ -233,7 +233,7 @@ private fun Root(vm: OtaViewModel) {
                     containerColor = AppTheme.colorScheme.background,
                     bottomBar = {
                         // COUI keeps 136dp free for side buttons; the extra width lets all four labels fit.
-                        CouiNavigationBar(modifier = Modifier.requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
+                        CouiNavigationBar(modifier = Modifier.padding(bottom = 8.dp).requiredWidth(LocalConfiguration.current.screenWidthDp.dp + 136.dp), items = navItems, selectedIndex = barIndex, onSelection = openBar,
                             selectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 1f),
                             unselectedColor = AppTheme.colorScheme.onSurface.copy(alpha = 0.55f))
                     },
