@@ -140,6 +140,13 @@ class OplusClient(private val http: OkHttpClient) {
         return null
     }
 
+    /** Value of a "key=value" line in this package's vabInfo header. */
+    private fun headerValue(packet: JSONObject, key: String): String? {
+        val header = packet.optJSONObject("vabInfo")?.optJSONObject("data")?.optJSONArray("header") ?: return null
+        return (0 until header.length()).map { header.optString(it) }
+            .firstOrNull { it.startsWith("$key=") }?.substringAfter('=')?.ifBlank { null }
+    }
+
     private fun findString(o: Any?, key: String): String? {
         when (o) {
             is JSONObject -> {
@@ -185,6 +192,7 @@ class OplusClient(private val http: OkHttpClient) {
                 changelog = null,
                 securityPatch = findString(json, "securityPatch"),
                 changelogUrl = findString(json, "panelUrl"),
+                targetVersion = headerValue(p, "ota_target_version"),
                 // Heuristic: not marked as patch AND big enough. Calibrate with raw JSON on the real device.
                 isFull = !incremental && size >= FULL_MIN_BYTES,
                 source = source,

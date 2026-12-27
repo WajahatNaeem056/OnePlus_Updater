@@ -74,6 +74,8 @@
     <string name="translating">جارٍ الترجمة…</string>
     <string name="to_english">ترجمة إلى الإنجليزية</string>
     <string name="changelog">سجل التغييرات</string>
+    <string name="changelog_sub">الجديد في هذا الإصدار</string>
+    <string name="copy_link">نسخ الرابط</string>
     <string name="view">عرض</string>
     <string name="loading">جارٍ التحميل…</string>
     <string name="copy_page">نسخ رابط الصفحة</string>
@@ -101,4 +103,6 @@
     <string name="ago_now">فُحص الآن</string>
     <string name="ago_min">فُحص قبل %d دقيقة</string>
     <string name="ago_hour">فُحص قبل %d ساعة</string>
+    <string name="info_build_date">تاريخ الإصدار</string>
+    <string name="info_file_name">اسم الملف</string>
 </resources>

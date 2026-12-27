@@ -79,7 +79,7 @@
     <string name="x_model">Model %1$s · Region: %2$s</string>
     <string name="x_fresh_label">Fresh link</string>
     <string name="x_file_name">File name: %s</string>
-    <string name="x_source">Source: %s · Link may expire in 15–30 minutes. Tap Check again for a fresh one.</string>
+    <string name="x_source">Link may expire in 15–30 minutes. Tap Check again for a fresh one.</string>
     <string name="x_s1">Contacting the update server…</string>
     <string name="x_s2">Checking the backup server…</string>
     <string name="x_s3">Comparing versions…</string>

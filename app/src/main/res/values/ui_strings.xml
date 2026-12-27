@@ -74,6 +74,8 @@
     <string name="translating">Translating…</string>
     <string name="to_english">Translate to English</string>
     <string name="changelog">Changelog</string>
+    <string name="changelog_sub">What\'s new in this build</string>
+    <string name="copy_link">Copy link</string>
     <string name="view">View</string>
     <string name="loading">Loading…</string>
     <string name="copy_page">Copy page link</string>
@@ -101,4 +103,6 @@
     <string name="ago_now">Checked just now</string>
     <string name="ago_min">Checked %d min ago</string>
     <string name="ago_hour">Checked %d h ago</string>
+    <string name="info_build_date">Build Date</string>
+    <string name="info_file_name">File name</string>
 </resources>

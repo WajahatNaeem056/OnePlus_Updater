@@ -79,7 +79,7 @@
     <string name="x_model">Модель %1$s · Регион: %2$s</string>
     <string name="x_fresh_label">Новая ссылка</string>
     <string name="x_file_name">Имя файла: %s</string>
-    <string name="x_source">Источник: %s · Ссылка может устареть через 15–30 минут. Нажмите «Проверить снова», чтобы получить новую.</string>
+    <string name="x_source">Ссылка может устареть через 15–30 минут. Нажмите «Проверить снова», чтобы получить новую.</string>
     <string name="x_s1">Подключение к серверу обновлений…</string>
     <string name="x_s2">Проверка резервного сервера…</string>
     <string name="x_s3">Сравнение версий…</string>

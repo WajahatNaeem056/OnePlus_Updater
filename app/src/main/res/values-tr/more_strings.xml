@@ -79,7 +79,7 @@
     <string name="x_model">Model %1$s · Bölge: %2$s</string>
     <string name="x_fresh_label">Yeni bağlantı</string>
     <string name="x_file_name">Dosya adı: %s</string>
-    <string name="x_source">Kaynak: %s · Bağlantının süresi 15–30 dakikada dolabilir. Yenisi için Tekrar denetle\'ye dokunun.</string>
+    <string name="x_source">Bağlantının süresi 15–30 dakikada dolabilir. Yenisi için Tekrar denetle\'ye dokunun.</string>
     <string name="x_s1">Güncelleme sunucusuna bağlanılıyor…</string>
     <string name="x_s2">Yedek sunucu denetleniyor…</string>
     <string name="x_s3">Sürümler karşılaştırılıyor…</string>

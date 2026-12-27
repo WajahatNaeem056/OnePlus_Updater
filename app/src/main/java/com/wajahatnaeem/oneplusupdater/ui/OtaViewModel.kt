@@ -34,6 +34,8 @@ import com.wajahatnaeem.oneplusupdater.download.DlJob
 import com.wajahatnaeem.oneplusupdater.download.DownloadCenter
 import com.wajahatnaeem.oneplusupdater.download.DownloadService
 import com.wajahatnaeem.oneplusupdater.download.DownloadStore
+import kotlinx.coroutines.async
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -187,14 +189,40 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     var linkStatus by mutableStateOf<LinkStatus>(LinkStatus.Idle)
         private set
 
+    /** Direct links resolved in the background as soon as a result is on screen, keyed by the package URL. */
+    private val prepared = HashMap<String, Pair<Long, Deferred<String?>>>()
+
+    /** Starts resolving a /downloadCheck link early, so Copy doesn't have to wait for it. Other links need no work. */
+    fun prepareLink(url: String) {
+        if (!url.contains("/downloadCheck", ignoreCase = true)) return
+        val now = System.currentTimeMillis()
+        prepared[url]?.let { if (now - it.first < READY_LINK_MS) return }
+        prepared[url] = now to viewModelScope.async {
+            withTimeoutOrNull(COPY_RESOLVE_TIMEOUT_MS) { (ServiceLocator.linkResolver.resolve(url) as? LinkStatus.Live)?.finalUrl }
+        }
+    }
+
     /**
-     * Always copies a FRESH link: asks the sources again (same device, same region), swaps the new package into the card,
+     * A recently checked result is copied from the prepared link. An older one gets a FRESH link: asks the sources again (same device, same region), swaps the new package into the card,
      * resolves OnePlus "/downloadCheck" links to the real direct link, then runs [action].
      * If a fresh link can't be fetched, the current link is used and a message says so.
      */
     fun copyFreshLink(pkg: OtaPackage, other: Boolean, action: (String) -> Unit) {
         viewModelScope.launch {
-            linkFor = pkg.url; linkStatus = LinkStatus.Checking
+            linkFor = pkg.url
+            if (System.currentTimeMillis() - (if (other) otherCheckedAt else checkedAt) < READY_LINK_MS) {
+                prepareLink(pkg.url)
+                val job = prepared[pkg.url]?.second
+                if (job != null && !job.isCompleted) linkStatus = LinkStatus.Checking
+                val direct = if (job == null) pkg.url else job.await()
+                if (direct != null) {
+                    linkStatus = LinkStatus.Idle
+                    action(direct)
+                    return@launch
+                }
+                prepared.remove(pkg.url)
+            }
+            linkStatus = LinkStatus.Checking
             val spec = if (other) otherSpec else updateSpec
             var use = pkg
             val shown = ((if (other) otherCheck else check) as? CheckUi.Result)?.r as? CheckResult.Found
@@ -242,8 +270,9 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     fun copyOldLink(url: String, action: (String) -> Unit) {
         if (!url.contains("/downloadCheck", ignoreCase = true)) { action(url); return }
         viewModelScope.launch {
-            val s = ServiceLocator.linkResolver.resolve(url)
-            if (s is LinkStatus.Live) action(s.finalUrl) else message = Str.get(R.string.z_link_fail)
+            prepareLink(url)
+            val direct = prepared[url]?.second?.await()
+            if (direct != null) action(direct) else { prepared.remove(url); message = Str.get(R.string.z_link_fail) }
         }
     }
 
@@ -433,3 +462,6 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
 
 /** Turning the fresh package into the direct link never waits longer than this. */
 private const val COPY_RESOLVE_TIMEOUT_MS = 15_000L
+
+/** How long after a check its link is copied as is; OTA links can expire after 15-30 minutes. */
+private const val READY_LINK_MS = 10 * 60_000L

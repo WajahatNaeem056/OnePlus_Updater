@@ -1,6 +1,7 @@
 
 package com.wajahatnaeem.oneplusupdater.flasher.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CouiSearchField
 import com.wajahatnaeem.oneplusupdater.ui.kit.IconButton
 import com.wajahatnaeem.oneplusupdater.ui.kit.Surface
 import com.wajahatnaeem.oneplusupdater.ui.kit.CircularProgressIndicator
@@ -639,13 +640,9 @@ private fun DeviceSheet(vm: MainViewModel, onClose: () -> Unit) {
 @Composable
 private fun SearchField(value: String, onValue: (String) -> Unit) {
     val cs = AppTheme.colorScheme
-    OutlinedTextField(
-        value = value, onValueChange = onValue, singleLine = true,
-        placeholder = stringResource(R.string.device_search),
-        leadingIcon = { Icon(FlasherIcons.Search, null) },
-        shape = RoundedCornerShape(28.dp),
-        modifier = Modifier.fillMaxWidth(),
-    )
+    CouiSearchField(value, onValue, stringResource(R.string.device_search)) {
+        Icon(FlasherIcons.Search, null, Modifier.size(22.dp))
+    }
 }
 
 // ───────────────────────── Option pages (kind / region / language) ─────────────────────────

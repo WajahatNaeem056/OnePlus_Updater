@@ -74,6 +74,8 @@
     <string name="translating">Перевод…</string>
     <string name="to_english">Перевести на английский</string>
     <string name="changelog">Список изменений</string>
+    <string name="changelog_sub">Что нового в этой сборке</string>
+    <string name="copy_link">Копировать ссылку</string>
     <string name="view">Открыть</string>
     <string name="loading">Загрузка…</string>
     <string name="copy_page">Копировать ссылку</string>
@@ -101,4 +103,6 @@
     <string name="ago_now">Проверено только что</string>
     <string name="ago_min">Проверено %d мин назад</string>
     <string name="ago_hour">Проверено %d ч назад</string>
+    <string name="info_build_date">Дата сборки</string>
+    <string name="info_file_name">Имя файла</string>
 </resources>

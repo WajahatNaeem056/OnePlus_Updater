@@ -74,6 +74,8 @@
     <string name="translating">Çevriliyor…</string>
     <string name="to_english">İngilizceye çevir</string>
     <string name="changelog">Değişiklikler</string>
+    <string name="changelog_sub">Bu sürümdeki yenilikler</string>
+    <string name="copy_link">Bağlantıyı kopyala</string>
     <string name="view">Görüntüle</string>
     <string name="loading">Yükleniyor…</string>
     <string name="copy_page">Sayfa bağlantısını kopyala</string>
@@ -101,4 +103,6 @@
     <string name="ago_now">Az önce denetlendi</string>
     <string name="ago_min">%d dk önce denetlendi</string>
     <string name="ago_hour">%d sa önce denetlendi</string>
+    <string name="info_build_date">Derleme tarihi</string>
+    <string name="info_file_name">Dosya adı</string>
 </resources>

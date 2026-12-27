@@ -100,7 +100,7 @@ fun CouiTitlePage(
 @Composable
 fun CouiPage(
     title: String, onBack: (() -> Unit)? = null, state: LazyListState = rememberLazyListState(),
-    spacing: Dp = 12.dp, subtitle: String? = null, content: LazyListScope.() -> Unit,
+    spacing: Dp = 12.dp, subtitle: String? = null, hideHeader: Boolean = false, content: LazyListScope.() -> Unit,
 ) {
     if (onBack == null) {
         // Root tabs: compact large title that scrolls with the page, as in the oppo branch.
@@ -110,7 +110,7 @@ fun CouiPage(
                 state = state, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottom),
                 verticalArrangement = Arrangement.spacedBy(spacing)) {
                 item {
-                    Column(Modifier.padding(top = 8.dp, start = 4.dp, bottom = if (subtitle != null) 12.dp else 0.dp)) {
+                    if (!hideHeader) Column(Modifier.padding(top = 8.dp, start = 4.dp, bottom = if (subtitle != null) 12.dp else 0.dp)) {
                         Text(title, style = AppTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                         if (subtitle != null) Text(subtitle, style = AppTheme.typography.bodyMedium,
                             color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))

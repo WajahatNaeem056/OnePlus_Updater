@@ -1,6 +1,7 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CouiSearchField
 import com.wajahatnaeem.oneplusupdater.ui.kit.IconButton
 import com.wajahatnaeem.oneplusupdater.flasher.Str
 
@@ -345,8 +346,9 @@ private fun PartitionPicker(sheet: PartitionSheet, onDismiss: () -> Unit, onExtr
             Text(Str.get(R.string.x_select_parts), style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(sheet.versionName, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 color = AppTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
-                placeholder = Str.get(R.string.x_search_parts), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth())
+            CouiSearchField(query, { query = it }, Str.get(R.string.x_search_parts)) {
+                Icon(AppIcons.Search, null, Modifier.size(22.dp))
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Str.get(R.string.x_selected, selected.size), color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 TextButton(onClick = { selected = selected + shown.map { it.name } }) { Text(Str.get(R.string.x_select_all)) }

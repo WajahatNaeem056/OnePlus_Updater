@@ -2,6 +2,8 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.wajahatnaeem.oneplusupdater.ui.kit.couiSearchHeader
 import com.wajahatnaeem.oneplusupdater.ui.kit.Surface
 import com.itos.coui.chip.CouiChipTabItem
 import com.itos.coui.chip.ChipTabRow
@@ -243,18 +245,15 @@ fun OtherTab(vm: OtaViewModel) {
     // The phone's own back gesture / button returns to the list too.
     BackHandler(enabled = sel != null) { vm.select(null) }
 
+    var searching by rememberSaveable { mutableStateOf(vm.query.isNotEmpty()) }
     CouiPage(if (sel == null) stringResource(R.string.nav_devices) else "OnePlus Updater", state = activeState,
         onBack = if (sel == null) null else ({ vm.select(null) }),
-        subtitle = if (sel == null) stringResource(R.string.devices_sub) else null) {
+        subtitle = if (sel == null) stringResource(R.string.devices_sub) else null,
+        hideHeader = searching) {
 
         if (sel == null) {
-            item {
-                OutlinedTextField(
-                    value = vm.query, onValueChange = { vm.query = it }, singleLine = true,
-                    label = stringResource(R.string.search_devices), modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-                    leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(22.dp)) },
-                )
-            }
+            couiSearchHeader(searching, { searching = it }, vm.query, { vm.query = it },
+                { Str.get(R.string.search_devices) })
             item {
                 BrandTabs(vm.brandFilter) { vm.brandFilter = it }
             }
@@ -556,10 +555,42 @@ private fun InfoLine(text: String, maxLines: Int = 1) {
         color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
 }
 
+/** Build date (from the OTA version's trailing yyyyMMddHHmm), file name and MD5, in that order. */
+@Composable
+private fun FileInfoCard(pkg: OtaPackage) {
+    val date = listOfNotNull(pkg.targetVersion, pkg.otaVersion)
+        .firstNotNullOfOrNull { Regex("_(20\\d{2})(\\d{2})(\\d{2})\\d{4}$").find(it) }
+        ?.destructured?.let { (y, mo, d) -> "$y-$mo-$d" }
+    val name = pkg.fileName.takeIf { it.isNotBlank() && !it.equals("downloadCheck", ignoreCase = true) }
+    if (date == null && name == null && pkg.md5 == null) return
+    val rows = listOfNotNull(
+        date?.let { stringResource(R.string.info_build_date) to it },
+        name?.let { stringResource(R.string.info_file_name) to it },
+        pkg.md5?.let { "MD5" to it },
+    )
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 4.dp)) {
+            rows.forEachIndexed { i, (label, value) ->
+                if (i > 0) HorizontalDivider()
+                FileInfoRow(label, value)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FileInfoRow(label: String, value: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(label, fontSize = 12.sp, lineHeight = 16.sp, color = AppTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 @Composable
 private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: android.content.Context) {
     val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
     val shown = (status as? LinkStatus.Live)?.finalUrl ?: pkg.url
+    LaunchedEffect(pkg.url) { vm.prepareLink(pkg.url) }
 
     Text(stringResource(R.string.dl_link), style = AppTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -579,6 +610,34 @@ private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: 
         pkg.fileName.takeIf { !it.equals("downloadCheck", ignoreCase = true) }?.let { InfoLine(Str.get(R.string.x_file_name, it)) }
         pkg.md5?.let { InfoLine("MD5: $it") }
         InfoLine(Str.get(R.string.x_source, pkg.source.label.replace("backup", Str.get(R.string.backup))), maxLines = 3)
+    }
+}
+
+/** One row of the Home result cards: blue icon, title, one-line value and an optional trailing control. */
+@Composable
+private fun DetailRow(icon: ImageVector, title: String, value: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
+    val cs = AppTheme.colorScheme
+    Row(modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(icon, null, Modifier.size(20.dp), tint = cs.secondary)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(value, fontSize = 12.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        trailing?.invoke()
+    }
+}
+
+/** "Copy link" button, next to Download. */
+@Composable
+private fun CopyLinkButton(vm: OtaViewModel, pkg: OtaPackage, ctx: android.content.Context, other: Boolean, modifier: Modifier = Modifier) {
+    val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
+    LaunchedEffect(pkg.url) { vm.prepareLink(pkg.url) }
+    FilledTonalButton(onClick = { vm.copyFreshLink(pkg, other) { LinkTools.copy(ctx, Str.get(R.string.x_fresh_label), it) } },
+        enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(26.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp), modifier = modifier) {
+        Icon(AppIcons.Copy, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+        Text(if (status == LinkStatus.Checking) "…" else stringResource(R.string.copy_link), maxLines = 1, softWrap = false)
     }
 }
 
@@ -629,20 +688,20 @@ internal fun ChangelogBody(text: String) {
             val num = numberedItem.find(line)
             val isTitle = raw.startsWith("#") || (num == null && line.length <= 40 && line.last() !in ".:;,!" &&
                 !line.startsWith("•") && !line.startsWith("-") && next != null)
-            if (isTitle) Text(line, style = AppTheme.typography.titleLarge.copy(fontSize = 18.sp), fontWeight = FontWeight.SemiBold,
+            if (isTitle) Text(line, style = AppTheme.typography.titleLarge.copy(fontSize = 16.sp), fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = if (i > 0) 12.dp else 0.dp, bottom = 2.dp))
             else {
                 val bullet = line.startsWith("•") || line.startsWith("-") || line.startsWith("*")
                 if (num != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${num.groupValues[1]}.", style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.secondary,
+                    Text("${num.groupValues[1]}.", style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.secondary,
                         modifier = Modifier.widthIn(min = 18.dp))
-                    Text(line.substring(num.range.last + 1), style = AppTheme.typography.bodyLarge,
+                    Text(line.substring(num.range.last + 1), style = AppTheme.typography.bodyMedium,
                         color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 } else if (bullet) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("•", style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.secondary)
-                    Text(line.trimStart('•', '-', '*', ' '), style = AppTheme.typography.bodyLarge,
+                    Text("•", style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.secondary)
+                    Text(line.trimStart('•', '-', '*', ' '), style = AppTheme.typography.bodyMedium,
                         color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                } else Text(line, style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.onSurfaceVariant)
+                } else Text(line, style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -700,37 +759,34 @@ private fun TranslatableChangelog(text: String) {
     }
 }
 
-/** "Changelog  View" row; the text opens in a scrollable popup with a fixed title and close button. */
+/** Changelog row that opens in place: the text shows under it, inside the same card. */
 @Composable
-private fun ChangelogRow(content: @Composable () -> Unit) {
+private fun ChangelogRow(inCard: Boolean = false, detailed: Boolean = false, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = AppTheme.colorScheme
-    Group {
-        Item(onClick = { open = true }, trailing = { Text(stringResource(R.string.view), style = AppTheme.typography.labelLarge, color = cs.secondary) }) {
-            ItemTitle(stringResource(R.string.changelog))
-        }
-    }
-    if (open) androidx.compose.ui.window.Dialog(
-        onDismissRequest = { open = false },
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.82f).dp
-        Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.padding(horizontal = 10.dp).fillMaxWidth().heightIn(max = maxH)) {
-            Column(Modifier.padding(vertical = 12.dp)) {
-                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.changelog), style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { open = false }) { Text("✕", style = AppTheme.typography.titleLarge, color = cs.onSurface) }
-                }
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) { content() }
+    val body: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth()) {
+            if (detailed) DetailRow(AppIcons.ListLines, stringResource(R.string.changelog), stringResource(R.string.changelog_sub),
+                Modifier.clickable { open = !open }) {
+                Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.onSurfaceVariant)
+            } else Item(onClick = { open = !open }, trailing = { Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, tint = cs.secondary) }) {
+                ItemTitle(stringResource(R.string.changelog))
+                if (inCard) ItemSummary(stringResource(R.string.changelog_sub))
+            }
+            if (open) {
+                Divider()
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) { content() }
             }
         }
     }
+    // Inside another card the row sits directly on it; on its own it gets its own group.
+    if (inCard) body() else Group { body() }
 }
 
 /** Official changelog of a build: the page is loaded when the popup is opened. */
 @Composable
-private fun OfficialChangelog(url: String) {
-    ChangelogRow {
+private fun OfficialChangelog(url: String, inCard: Boolean = false, detailed: Boolean = false) {
+    ChangelogRow(inCard, detailed) {
         val page by produceState<Result<String>?>(null, url) { value = ChangelogPage.load(url) }
         val res = page
         when {
@@ -834,23 +890,19 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                             }
                             if (dl.isFor(r.pkg)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, dl) }
-                            } else Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth()) {
-                                Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.download))
+                            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.weight(1f)) {
+                                    Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.download))
+                                }
+                                CopyLinkButton(vm, r.pkg, ctx, other)
                             }
                         }
                     }
-                    // Download link card
-                    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { LinkSection(vm, r.pkg, other, ctx) }
-                    }
+                    FileInfoCard(r.pkg)
                     // Official changelog page is read and shown here; the backup server text is the fallback.
                     val clUrl = r.pkg.changelogUrl
-                    if (clUrl != null) OfficialChangelog(clUrl) else r.pkg.changelog?.let { cl -> ChangelogRow { TranslatableChangelog(cl) } }
-                    if (r.notes.isNotEmpty()) FoldCard(stringResource(R.string.source_log)) {
-                        Text(r.notes.joinToString("\n") { "• $it" }, style = AppTheme.typography.bodySmall,
-                            color = AppTheme.colorScheme.onSurfaceVariant)
-                    }
+                    if (clUrl != null) OfficialChangelog(clUrl, detailed = true) else r.pkg.changelog?.let { cl -> ChangelogRow(detailed = true) { TranslatableChangelog(cl) } }
                 }
             }
             is CheckResult.NoPackage, is CheckResult.Failed -> {
@@ -949,7 +1001,8 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                     }
                 }
                 if (isOpen) {
-                    Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LaunchedEffect(r.url) { vm.prepareLink(r.url) }
+                    Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = if (r.changelogUrl != null) 8.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (busy) DownloadBody(vm, dl) else {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (r.sizeBytes > 0) Chip(fmt(r.sizeBytes))
@@ -967,8 +1020,8 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                                 }
                             }
                         }
-                        r.changelogUrl?.let { OfficialChangelog(it) }
                     }
+                    r.changelogUrl?.let { Divider(); OfficialChangelog(it, inCard = true) }
                 }
             }
             // Heading under the opened build: everything below it is older.

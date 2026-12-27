@@ -1,5 +1,9 @@
 package com.wajahatnaeem.oneplusupdater.ui.kit
 
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
@@ -201,7 +205,7 @@ fun CircularProgressIndicator(modifier: Modifier = Modifier, strokeWidth: Dp = 4
         initialValue = 0f, targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing)), label = "angle",
     )
-    Canvas(modifier.defaultMinSize(40.dp, 40.dp)) {
+    Canvas(modifier.size(40.dp)) {
         val width = strokeWidth.toPx()
         val arcSize = Size(size.width - width, size.height - width)
         val origin = Offset(width / 2f, width / 2f)
@@ -217,5 +221,32 @@ fun PillDropdown(expanded: Boolean, onDismiss: () -> Unit, labels: List<String>,
         items = labels.mapIndexed { i, text -> CouiMenuItem(value = i, text = text) },
         onItemClick = { onPick(it.value) },
         style = CouiMenuDefaults.style().copy(itemShape = CouiCapsuleShape),
+    )
+}
+
+/** Filled capsule search field in the style of the COUI-Kit demo search bar. */
+@Composable
+fun CouiSearchField(value: String, onValueChange: (String) -> Unit, hint: String,
+    leading: @Composable () -> Unit) {
+    val colors = com.itos.coui.search.CouiSearchBarDefaults.colors()
+    val style = AppTheme.typography.bodyLarge
+    BasicTextField(
+        value = value, onValueChange = onValueChange, singleLine = true,
+        textStyle = style.copy(color = colors.foreground),
+        cursorBrush = SolidColor(CouiTheme.colorScheme.controlAccent),
+        modifier = Modifier.fillMaxWidth(),
+        decorationBox = { field ->
+            Row(Modifier.fillMaxWidth().height(47.dp)
+                .background(colors.fallbackBackground, CircleShape)
+                .border(1.dp, colors.foreground.copy(alpha = 0.08f), CircleShape)
+                .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                leading()
+                Spacer(Modifier.width(10.dp))
+                Box {
+                    if (value.isEmpty()) androidx.compose.foundation.text.BasicText(hint, style = style.copy(color = colors.secondary))
+                    field()
+                }
+            }
+        },
     )
 }

@@ -5,7 +5,7 @@ package com.wajahatnaeem.oneplusupdater.data
  * Gateway ids are the same as [OplusServers]: 0 Global (sg host), 1 China, 2 India, 3 Europe.
  * A region that is not listed here is never queried and never guessed.
  *
- * OTA-Pulse serves SG and RU from the eu host while the CLI binary lists the sg host, so those are asked on both (sg first).
+ * SG and RU may be served from the eu host or the sg host, so those are asked on both (sg first).
  * Documented gateways (read from the OplusUpdater CLI binary): GL, SG, RU, TR -> sg host; EU -> eu; IN -> in; CN -> cn.
  * For every other region no server is documented, so [gateways] lists the candidates (sg, then eu) that are asked in order
  * with the region's own tag, and [documented] is false.
