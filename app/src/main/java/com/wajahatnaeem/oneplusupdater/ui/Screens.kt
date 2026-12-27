@@ -699,37 +699,30 @@ private fun TranslatableChangelog(text: String) {
     }
 }
 
-/** "Changelog  View" row; the text opens in a scrollable popup with a fixed title and close button. */
+/** Changelog row that opens in place: the text shows under it, inside the same card. */
 @Composable
-private fun ChangelogRow(content: @Composable () -> Unit) {
+private fun ChangelogRow(inCard: Boolean = false, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val cs = AppTheme.colorScheme
-    Group {
-        Item(onClick = { open = true }, trailing = { Text(stringResource(R.string.view), style = AppTheme.typography.labelLarge, color = cs.secondary) }) {
-            ItemTitle(stringResource(R.string.changelog))
-        }
-    }
-    if (open) androidx.compose.ui.window.Dialog(
-        onDismissRequest = { open = false },
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.82f).dp
-        Surface(shape = RoundedCornerShape(28.dp), color = cs.surfaceContainerHigh, modifier = Modifier.padding(horizontal = 10.dp).fillMaxWidth().heightIn(max = maxH)) {
-            Column(Modifier.padding(vertical = 12.dp)) {
-                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.changelog), style = AppTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { open = false }) { Text("✕", style = AppTheme.typography.titleLarge, color = cs.onSurface) }
-                }
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp)) { content() }
+    val body: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth()) {
+            Item(onClick = { open = !open }, trailing = { Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, tint = cs.secondary) }) {
+                ItemTitle(stringResource(R.string.changelog))
+            }
+            if (open) {
+                Divider()
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) { content() }
             }
         }
     }
+    // Inside another card the row sits directly on it; on its own it gets its own group.
+    if (inCard) body() else Group { body() }
 }
 
 /** Official changelog of a build: the page is loaded when the popup is opened. */
 @Composable
-private fun OfficialChangelog(url: String) {
-    ChangelogRow {
+private fun OfficialChangelog(url: String, inCard: Boolean = false) {
+    ChangelogRow(inCard) {
         val page by produceState<Result<String>?>(null, url) { value = ChangelogPage.load(url) }
         val res = page
         when {
@@ -948,7 +941,8 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                     }
                 }
                 if (isOpen) {
-                    Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LaunchedEffect(r.url) { vm.prepareLink(r.url) }
+                    Column(Modifier.padding(start = 18.dp, end = 18.dp, bottom = if (r.changelogUrl != null) 8.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (busy) DownloadBody(vm, dl) else {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (r.sizeBytes > 0) Chip(fmt(r.sizeBytes))
@@ -966,8 +960,8 @@ internal fun OldBuildsCard(vm: OtaViewModel, builds: List<DanielRelease>, select
                                 }
                             }
                         }
-                        r.changelogUrl?.let { OfficialChangelog(it) }
                     }
+                    r.changelogUrl?.let { Divider(); OfficialChangelog(it, inCard = true) }
                 }
             }
             // Heading under the opened build: everything below it is older.

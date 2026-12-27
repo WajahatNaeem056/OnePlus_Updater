@@ -190,15 +190,15 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
         private set
 
     /** Direct links resolved in the background as soon as a result is on screen, keyed by the package URL. */
-    private val prepared = HashMap<String, Deferred<String?>>()
+    private val prepared = HashMap<String, Pair<Long, Deferred<String?>>>()
 
     /** Starts resolving a /downloadCheck link early, so Copy doesn't have to wait for it. Other links need no work. */
     fun prepareLink(url: String) {
         if (!url.contains("/downloadCheck", ignoreCase = true)) return
-        prepared.getOrPut(url) {
-            viewModelScope.async {
-                withTimeoutOrNull(COPY_RESOLVE_TIMEOUT_MS) { (ServiceLocator.linkResolver.resolve(url) as? LinkStatus.Live)?.finalUrl }
-            }
+        val now = System.currentTimeMillis()
+        prepared[url]?.let { if (now - it.first < READY_LINK_MS) return }
+        prepared[url] = now to viewModelScope.async {
+            withTimeoutOrNull(COPY_RESOLVE_TIMEOUT_MS) { (ServiceLocator.linkResolver.resolve(url) as? LinkStatus.Live)?.finalUrl }
         }
     }
 
@@ -212,7 +212,7 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
             linkFor = pkg.url
             if (System.currentTimeMillis() - (if (other) otherCheckedAt else checkedAt) < READY_LINK_MS) {
                 prepareLink(pkg.url)
-                val job = prepared[pkg.url]
+                val job = prepared[pkg.url]?.second
                 if (job != null && !job.isCompleted) linkStatus = LinkStatus.Checking
                 val direct = if (job == null) pkg.url else job.await()
                 if (direct != null) {
@@ -270,8 +270,9 @@ class OtaViewModel(private val app: Application) : AndroidViewModel(app) {
     fun copyOldLink(url: String, action: (String) -> Unit) {
         if (!url.contains("/downloadCheck", ignoreCase = true)) { action(url); return }
         viewModelScope.launch {
-            val s = ServiceLocator.linkResolver.resolve(url)
-            if (s is LinkStatus.Live) action(s.finalUrl) else message = Str.get(R.string.z_link_fail)
+            prepareLink(url)
+            val direct = prepared[url]?.second?.await()
+            if (direct != null) action(direct) else { prepared.remove(url); message = Str.get(R.string.z_link_fail) }
         }
     }
 
