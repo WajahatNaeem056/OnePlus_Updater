@@ -79,7 +79,7 @@
     <string name="x_model">الطراز %1$s · المنطقة: %2$s</string>
     <string name="x_fresh_label">رابط جديد</string>
     <string name="x_file_name">اسم الملف: %s</string>
-    <string name="x_source">المصدر: %s · قد تنتهي صلاحية الرابط خلال 15–30 دقيقة. اضغط «تحقق مجدداً» للحصول على رابط جديد.</string>
+    <string name="x_source">قد تنتهي صلاحية الرابط خلال 15–30 دقيقة. اضغط «تحقق مجدداً» للحصول على رابط جديد.</string>
     <string name="x_s1">جارٍ الاتصال بخادم التحديث…</string>
     <string name="x_s2">جارٍ فحص الخادم الاحتياطي…</string>
     <string name="x_s3">جارٍ مقارنة الإصدارات…</string>

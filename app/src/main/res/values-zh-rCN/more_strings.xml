@@ -79,7 +79,7 @@
     <string name="x_model">型号 %1$s · 地区：%2$s</string>
     <string name="x_fresh_label">新链接</string>
     <string name="x_file_name">文件名：%s</string>
-    <string name="x_source">来源：%s · 链接可能在 15–30 分钟后过期。点按重新检查获取新链接。</string>
+    <string name="x_source">链接可能在 15–30 分钟后过期。点按重新检查获取新链接。</string>
     <string name="x_s1">正在连接更新服务器…</string>
     <string name="x_s2">正在检查备用服务器…</string>
     <string name="x_s3">正在比较版本…</string>

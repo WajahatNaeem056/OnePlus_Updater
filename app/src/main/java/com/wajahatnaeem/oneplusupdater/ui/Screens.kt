@@ -596,14 +596,14 @@ private fun DetailRow(icon: ImageVector, title: String, value: String, modifier:
     }
 }
 
-/** Home "Copy link" button, next to Download. */
+/** "Copy link" button, next to Download. */
 @Composable
-private fun CopyLinkButton(vm: OtaViewModel, pkg: OtaPackage, ctx: android.content.Context, modifier: Modifier = Modifier) {
+private fun CopyLinkButton(vm: OtaViewModel, pkg: OtaPackage, ctx: android.content.Context, other: Boolean, modifier: Modifier = Modifier) {
     val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
     LaunchedEffect(pkg.url) { vm.prepareLink(pkg.url) }
-    FilledTonalButton(onClick = { vm.copyFreshLink(pkg, false) { LinkTools.copy(ctx, Str.get(R.string.x_fresh_label), it) } },
+    FilledTonalButton(onClick = { vm.copyFreshLink(pkg, other) { LinkTools.copy(ctx, Str.get(R.string.x_fresh_label), it) } },
         enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(26.dp),
-        contentPadding = PaddingValues(horizontal = 18.dp), modifier = modifier) {
+        contentPadding = PaddingValues(horizontal = 12.dp), modifier = modifier) {
         Icon(AppIcons.Copy, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
         Text(if (status == LinkStatus.Checking) "…" else stringResource(R.string.copy_link))
     }
@@ -859,28 +859,21 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                             if (dl.isFor(r.pkg)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, dl) }
                             } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.weight(1f)) {
+                                Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.weight(1.65f)) {
                                     Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.download))
                                 }
-                                if (!other) CopyLinkButton(vm, r.pkg, ctx)
+                                CopyLinkButton(vm, r.pkg, ctx, other, Modifier.weight(1f))
                             }
                         }
                     }
-                    // Home: only the source / expiry note. The Devices tab keeps its link card.
-                    if (!other) Box(Modifier.padding(horizontal = 16.dp)) {
+                    // Source / expiry note
+                    Box(Modifier.padding(horizontal = 16.dp)) {
                         InfoLine(Str.get(R.string.x_source, r.pkg.source.label.replace("backup", Str.get(R.string.backup))), maxLines = 3)
-                    }
-                    else Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { LinkSection(vm, r.pkg, other, ctx) }
                     }
                     // Official changelog page is read and shown here; the backup server text is the fallback.
                     val clUrl = r.pkg.changelogUrl
-                    if (clUrl != null) OfficialChangelog(clUrl, detailed = !other) else r.pkg.changelog?.let { cl -> ChangelogRow(detailed = !other) { TranslatableChangelog(cl) } }
-                    if (other && r.notes.isNotEmpty()) FoldCard(stringResource(R.string.source_log)) {
-                        Text(r.notes.joinToString("\n") { "• $it" }, style = AppTheme.typography.bodySmall,
-                            color = AppTheme.colorScheme.onSurfaceVariant)
-                    }
+                    if (clUrl != null) OfficialChangelog(clUrl, detailed = true) else r.pkg.changelog?.let { cl -> ChangelogRow(detailed = true) { TranslatableChangelog(cl) } }
                 }
             }
             is CheckResult.NoPackage, is CheckResult.Failed -> {
