@@ -605,7 +605,7 @@ private fun CopyLinkButton(vm: OtaViewModel, pkg: OtaPackage, ctx: android.conte
         enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(26.dp),
         contentPadding = PaddingValues(horizontal = 12.dp), modifier = modifier) {
         Icon(AppIcons.Copy, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-        Text(if (status == LinkStatus.Checking) "…" else stringResource(R.string.copy_link))
+        Text(if (status == LinkStatus.Checking) "…" else stringResource(R.string.copy_link), maxLines = 1, softWrap = false)
     }
 }
 
@@ -859,11 +859,11 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                             if (dl.isFor(r.pkg)) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, dl) }
                             } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.weight(1.65f)) {
+                                Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.weight(1f)) {
                                     Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.download))
                                 }
-                                CopyLinkButton(vm, r.pkg, ctx, other, Modifier.weight(1f))
+                                CopyLinkButton(vm, r.pkg, ctx, other)
                             }
                         }
                     }
