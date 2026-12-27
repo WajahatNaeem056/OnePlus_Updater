@@ -2,7 +2,8 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
-import com.wajahatnaeem.oneplusupdater.ui.kit.CouiSearchField
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.wajahatnaeem.oneplusupdater.ui.kit.couiSearchHeader
 import com.wajahatnaeem.oneplusupdater.ui.kit.Surface
 import com.itos.coui.chip.CouiChipTabItem
 import com.itos.coui.chip.ChipTabRow
@@ -242,16 +243,15 @@ fun OtherTab(vm: OtaViewModel) {
     // The phone's own back gesture / button returns to the list too.
     BackHandler(enabled = sel != null) { vm.select(null) }
 
+    var searching by rememberSaveable { mutableStateOf(vm.query.isNotEmpty()) }
     CouiPage(if (sel == null) stringResource(R.string.nav_devices) else "OnePlus Updater", state = activeState,
         onBack = if (sel == null) null else ({ vm.select(null) }),
-        subtitle = if (sel == null) stringResource(R.string.devices_sub) else null) {
+        subtitle = if (sel == null) stringResource(R.string.devices_sub) else null,
+        hideHeader = searching) {
 
         if (sel == null) {
-            item {
-                CouiSearchField(vm.query, { vm.query = it }, stringResource(R.string.search_devices)) {
-                    Icon(AppIcons.Search, null, Modifier.size(22.dp))
-                }
-            }
+            couiSearchHeader(searching, { searching = it }, vm.query, { vm.query = it },
+                { Str.get(R.string.search_devices) })
             item {
                 BrandTabs(vm.brandFilter) { vm.brandFilter = it }
             }
