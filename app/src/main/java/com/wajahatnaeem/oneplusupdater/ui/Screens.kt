@@ -596,40 +596,16 @@ private fun DetailRow(icon: ImageVector, title: String, value: String, modifier:
     }
 }
 
+/** Home "Copy link" button, next to Download. */
 @Composable
-private fun RowDivider() {
-    Box(Modifier.fillMaxWidth().padding(start = 52.dp, end = 16.dp).height(0.5.dp).background(AppTheme.colorScheme.outlineVariant))
-}
-
-/** Home version of the link block: link, file name and MD5 rows in one card, the expiry note under it. */
-@Composable
-private fun LinkRows(vm: OtaViewModel, pkg: OtaPackage, ctx: android.content.Context) {
+private fun CopyLinkButton(vm: OtaViewModel, pkg: OtaPackage, ctx: android.content.Context, modifier: Modifier = Modifier) {
     val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
-    val shown = (status as? LinkStatus.Live)?.finalUrl ?: pkg.url
     LaunchedEffect(pkg.url) { vm.prepareLink(pkg.url) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-            DetailRow(AppIcons.Link, stringResource(R.string.dl_link), shown.substringAfter("://")) {
-                if (status == LinkStatus.Checking) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Box(Modifier.size(40.dp).clip(CircleShape)
-                    .clickable(role = Role.Button) { vm.copyFreshLink(pkg, false) { LinkTools.copy(ctx, Str.get(R.string.x_fresh_label), it) } },
-                    contentAlignment = Alignment.Center) {
-                    Icon(AppIcons.Copy, stringResource(R.string.copy), Modifier.size(20.dp), tint = AppTheme.colorScheme.secondary)
-                }
-            }
-            pkg.fileName.takeIf { !it.equals("downloadCheck", ignoreCase = true) }?.let {
-                RowDivider()
-                // x_file_name is "File name: %s"; here the label and the value are on separate lines.
-                DetailRow(AppIcons.FileDoc, Str.get(R.string.x_file_name, "").trim().trimEnd(':', '：').trim(), it)
-            }
-            pkg.md5?.let {
-                RowDivider()
-                DetailRow(AppIcons.Shield, "MD5", it)
-            }
-        }
-        Box(Modifier.padding(horizontal = 16.dp)) {
-            InfoLine(Str.get(R.string.x_source, pkg.source.label.replace("backup", Str.get(R.string.backup))), maxLines = 3)
-        }
+    FilledTonalButton(onClick = { vm.copyFreshLink(pkg, false) { LinkTools.copy(ctx, Str.get(R.string.x_fresh_label), it) } },
+        enabled = status != LinkStatus.Checking, shape = RoundedCornerShape(26.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp), modifier = modifier) {
+        Icon(AppIcons.Copy, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+        Text(if (status == LinkStatus.Checking) "…" else stringResource(R.string.copy_link))
     }
 }
 
@@ -880,15 +856,23 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                                 vm.arbText[r.pkg.version]?.let { Chip(it) }
                             }
                             if (dl.isFor(r.pkg)) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, dl) }
-                            } else Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth()) {
-                                Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
-                                Text(stringResource(R.string.download))
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    DownloadBody(vm, dl)
+                                    if (!other) CopyLinkButton(vm, r.pkg, ctx, Modifier.fillMaxWidth())
+                                }
+                            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.weight(1f)) {
+                                    Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.download))
+                                }
+                                if (!other) CopyLinkButton(vm, r.pkg, ctx)
                             }
                         }
                     }
-                    // Download link: Home shows rows, the Devices tab keeps its card
-                    if (!other) LinkRows(vm, r.pkg, ctx)
+                    // Home: only the source / expiry note. The Devices tab keeps its link card.
+                    if (!other) Box(Modifier.padding(horizontal = 16.dp)) {
+                        InfoLine(Str.get(R.string.x_source, r.pkg.source.label.replace("backup", Str.get(R.string.backup))), maxLines = 3)
+                    }
                     else Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { LinkSection(vm, r.pkg, other, ctx) }
                     }

@@ -75,6 +75,7 @@
     <string name="to_english">翻译成英文</string>
     <string name="changelog">更新日志</string>
     <string name="changelog_sub">此版本的更新内容</string>
+    <string name="copy_link">复制链接</string>
     <string name="view">查看</string>
     <string name="loading">加载中…</string>
     <string name="copy_page">复制页面链接</string>

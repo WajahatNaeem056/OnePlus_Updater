@@ -75,6 +75,7 @@
     <string name="to_english">İngilizceye çevir</string>
     <string name="changelog">Değişiklikler</string>
     <string name="changelog_sub">Bu sürümdeki yenilikler</string>
+    <string name="copy_link">Bağlantıyı kopyala</string>
     <string name="view">Görüntüle</string>
     <string name="loading">Yükleniyor…</string>
     <string name="copy_page">Sayfa bağlantısını kopyala</string>

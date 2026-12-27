@@ -75,6 +75,7 @@
     <string name="to_english">Translate to English</string>
     <string name="changelog">Changelog</string>
     <string name="changelog_sub">What\'s new in this build</string>
+    <string name="copy_link">Copy link</string>
     <string name="view">View</string>
     <string name="loading">Loading…</string>
     <string name="copy_page">Copy page link</string>

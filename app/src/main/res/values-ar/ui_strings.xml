@@ -75,6 +75,7 @@
     <string name="to_english">ترجمة إلى الإنجليزية</string>
     <string name="changelog">سجل التغييرات</string>
     <string name="changelog_sub">الجديد في هذا الإصدار</string>
+    <string name="copy_link">نسخ الرابط</string>
     <string name="view">عرض</string>
     <string name="loading">جارٍ التحميل…</string>
     <string name="copy_page">نسخ رابط الصفحة</string>

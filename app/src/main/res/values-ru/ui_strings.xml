@@ -75,6 +75,7 @@
     <string name="to_english">Перевести на английский</string>
     <string name="changelog">Список изменений</string>
     <string name="changelog_sub">Что нового в этой сборке</string>
+    <string name="copy_link">Копировать ссылку</string>
     <string name="view">Открыть</string>
     <string name="loading">Загрузка…</string>
     <string name="copy_page">Копировать ссылку</string>
