@@ -856,10 +856,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                                 vm.arbText[r.pkg.version]?.let { Chip(it) }
                             }
                             if (dl.isFor(r.pkg)) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    DownloadBody(vm, dl)
-                                    if (!other) CopyLinkButton(vm, r.pkg, ctx, Modifier.fillMaxWidth())
-                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { DownloadBody(vm, dl) }
                             } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Button(onClick = { onDownload(r.pkg) }, shape = RoundedCornerShape(26.dp), modifier = Modifier.weight(1f)) {
                                     Icon(AppIcons.Download, null, Modifier.size(22.dp)); Spacer(Modifier.width(8.dp))
