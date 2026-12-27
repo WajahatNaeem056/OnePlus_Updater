@@ -628,20 +628,20 @@ internal fun ChangelogBody(text: String) {
             val num = numberedItem.find(line)
             val isTitle = raw.startsWith("#") || (num == null && line.length <= 40 && line.last() !in ".:;,!" &&
                 !line.startsWith("•") && !line.startsWith("-") && next != null)
-            if (isTitle) Text(line, style = AppTheme.typography.titleLarge.copy(fontSize = 18.sp), fontWeight = FontWeight.SemiBold,
+            if (isTitle) Text(line, style = AppTheme.typography.titleLarge.copy(fontSize = 16.sp), fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(top = if (i > 0) 12.dp else 0.dp, bottom = 2.dp))
             else {
                 val bullet = line.startsWith("•") || line.startsWith("-") || line.startsWith("*")
                 if (num != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${num.groupValues[1]}.", style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.secondary,
+                    Text("${num.groupValues[1]}.", style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.secondary,
                         modifier = Modifier.widthIn(min = 18.dp))
-                    Text(line.substring(num.range.last + 1), style = AppTheme.typography.bodyLarge,
+                    Text(line.substring(num.range.last + 1), style = AppTheme.typography.bodyMedium,
                         color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 } else if (bullet) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("•", style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.secondary)
-                    Text(line.trimStart('•', '-', '*', ' '), style = AppTheme.typography.bodyLarge,
+                    Text("•", style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.secondary)
+                    Text(line.trimStart('•', '-', '*', ' '), style = AppTheme.typography.bodyMedium,
                         color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                } else Text(line, style = AppTheme.typography.bodyLarge, color = AppTheme.colorScheme.onSurfaceVariant)
+                } else Text(line, style = AppTheme.typography.bodyMedium, color = AppTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
