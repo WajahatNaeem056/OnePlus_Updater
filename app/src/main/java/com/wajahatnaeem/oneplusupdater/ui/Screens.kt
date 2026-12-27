@@ -558,6 +558,7 @@ private fun InfoLine(text: String, maxLines: Int = 1) {
 private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: android.content.Context) {
     val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
     val shown = (status as? LinkStatus.Live)?.finalUrl ?: pkg.url
+    LaunchedEffect(pkg.url) { vm.prepareLink(pkg.url) }
 
     Text(stringResource(R.string.dl_link), style = AppTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
