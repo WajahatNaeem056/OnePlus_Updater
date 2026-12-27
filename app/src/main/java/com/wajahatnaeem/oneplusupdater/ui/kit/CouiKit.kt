@@ -201,7 +201,7 @@ fun CircularProgressIndicator(modifier: Modifier = Modifier, strokeWidth: Dp = 4
         initialValue = 0f, targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing)), label = "angle",
     )
-    Canvas(modifier.defaultMinSize(40.dp, 40.dp)) {
+    Canvas(modifier.size(40.dp)) {
         val width = strokeWidth.toPx()
         val arcSize = Size(size.width - width, size.height - width)
         val origin = Offset(width / 2f, width / 2f)
