@@ -103,4 +103,6 @@
     <string name="ago_now">Checked just now</string>
     <string name="ago_min">Checked %d min ago</string>
     <string name="ago_hour">Checked %d h ago</string>
+    <string name="info_build_date">Build Date</string>
+    <string name="info_file_name">File name</string>
 </resources>

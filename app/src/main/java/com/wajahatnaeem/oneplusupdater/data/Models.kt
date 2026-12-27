@@ -32,6 +32,8 @@ data class OtaPackage(
     val securityPatch: String? = null,
     /** Official changelog page from the server (description.panelUrl). Usually Chinese for CN builds. */
     val changelogUrl: String? = null,
+    /** "ota_target_version" from the package's own header, when the server sends it. */
+    val targetVersion: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("version", version).put("otaVersion", otaVersion ?: JSONObject.NULL)

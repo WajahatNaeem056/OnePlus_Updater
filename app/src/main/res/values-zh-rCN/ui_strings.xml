@@ -103,4 +103,6 @@
     <string name="ago_now">刚刚检查过</string>
     <string name="ago_min">%d 分钟前检查</string>
     <string name="ago_hour">%d 小时前检查</string>
+    <string name="info_build_date">构建日期</string>
+    <string name="info_file_name">文件名</string>
 </resources>

@@ -103,4 +103,6 @@
     <string name="ago_now">Az önce denetlendi</string>
     <string name="ago_min">%d dk önce denetlendi</string>
     <string name="ago_hour">%d sa önce denetlendi</string>
+    <string name="info_build_date">Derleme tarihi</string>
+    <string name="info_file_name">Dosya adı</string>
 </resources>

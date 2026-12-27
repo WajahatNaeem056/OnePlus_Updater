@@ -554,6 +554,31 @@ private fun InfoLine(text: String, maxLines: Int = 1) {
         color = AppTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth())
 }
 
+/** Build date (from the OTA version's trailing yyyyMMddHHmm), file name and MD5, in that order. */
+@Composable
+private fun FileInfoCard(pkg: OtaPackage) {
+    val date = listOfNotNull(pkg.targetVersion, pkg.otaVersion)
+        .firstNotNullOfOrNull { Regex("_(20\\d{2})(\\d{2})(\\d{2})\\d{4}$").find(it) }
+        ?.destructured?.let { (y, mo, d) -> "$y-$mo-$d" }
+    val name = pkg.fileName.takeIf { it.isNotBlank() && !it.equals("downloadCheck", ignoreCase = true) }
+    if (date == null && name == null && pkg.md5 == null) return
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            date?.let { FileInfoRow(stringResource(R.string.info_build_date), it) }
+            name?.let { FileInfoRow(stringResource(R.string.info_file_name), it) }
+            pkg.md5?.let { FileInfoRow("MD5", it) }
+        }
+    }
+}
+
+@Composable
+private fun FileInfoRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, fontSize = 12.sp, color = AppTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 @Composable
 private fun LinkSection(vm: OtaViewModel, pkg: OtaPackage, other: Boolean, ctx: android.content.Context) {
     val status = if (vm.linkFor == pkg.url) vm.linkStatus else LinkStatus.Idle
@@ -867,10 +892,7 @@ internal fun CheckCard(vm: OtaViewModel, state: CheckUi, other: Boolean, checked
                             }
                         }
                     }
-                    // Source / expiry note
-                    Box(Modifier.padding(horizontal = 16.dp)) {
-                        InfoLine(Str.get(R.string.x_source, r.pkg.source.label.replace("backup", Str.get(R.string.backup))), maxLines = 3)
-                    }
+                    FileInfoCard(r.pkg)
                     // Official changelog page is read and shown here; the backup server text is the fallback.
                     val clUrl = r.pkg.changelogUrl
                     if (clUrl != null) OfficialChangelog(clUrl, detailed = true) else r.pkg.changelog?.let { cl -> ChangelogRow(detailed = true) { TranslatableChangelog(cl) } }
