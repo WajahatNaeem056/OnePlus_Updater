@@ -2,6 +2,7 @@
 
 package com.wajahatnaeem.oneplusupdater.ui
 
+import com.wajahatnaeem.oneplusupdater.ui.kit.CouiSearchField
 import com.wajahatnaeem.oneplusupdater.ui.kit.Surface
 import com.itos.coui.chip.CouiChipTabItem
 import com.itos.coui.chip.ChipTabRow
@@ -247,11 +248,9 @@ fun OtherTab(vm: OtaViewModel) {
 
         if (sel == null) {
             item {
-                OutlinedTextField(
-                    value = vm.query, onValueChange = { vm.query = it }, singleLine = true,
-                    label = stringResource(R.string.search_devices), modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
-                    leadingIcon = { Icon(AppIcons.Search, null, Modifier.size(22.dp)) },
-                )
+                CouiSearchField(vm.query, { vm.query = it }, stringResource(R.string.search_devices)) {
+                    Icon(AppIcons.Search, null, Modifier.size(22.dp))
+                }
             }
             item {
                 BrandTabs(vm.brandFilter) { vm.brandFilter = it }
