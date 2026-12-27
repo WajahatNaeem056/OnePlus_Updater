@@ -739,6 +739,7 @@ private fun ChangelogRow(inCard: Boolean = false, detailed: Boolean = false, con
                 Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, Modifier.size(20.dp), tint = cs.onSurfaceVariant)
             } else Item(onClick = { open = !open }, trailing = { Icon(if (open) AppIcons.ExpandLess else AppIcons.ExpandMore, null, tint = cs.secondary) }) {
                 ItemTitle(stringResource(R.string.changelog))
+                if (inCard) ItemSummary(stringResource(R.string.changelog_sub))
             }
             if (open) {
                 Divider()
