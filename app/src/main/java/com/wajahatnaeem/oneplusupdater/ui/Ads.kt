@@ -23,8 +23,8 @@ import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import kotlin.concurrent.thread
 
-// Google's test banner ID: replace with the real one before release.
-private const val BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
+// AdMob Home banner ID
+private const val BANNER_ID = "ca-app-pub-3956625592986881/8159473148"
 
 object Ads {
     var ready by mutableStateOf(false)
